@@ -1,7 +1,5 @@
 __all__ = [
     # Route exceptions
-    "ApplicationNoJobRetrievedError",
-    "Application_CRUD_Error",
     "DomoJob_Base",
     "DomoTrigger",
     "DomoTrigger_Schedule",
@@ -19,7 +17,6 @@ from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import application as application_routes
 from ...routes.application import (
-    Application_CRUD_Error,
     ApplicationNoJobRetrievedError,
 )
 from ...utils import convert as cc

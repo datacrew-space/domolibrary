@@ -53,8 +53,6 @@ Example:
 """
 
 __all__ = [
-    "ConcatDataframeError",
-    "InvalidEmailError",
     "concat_list_dataframe",
     "convert_datetime_to_epoch_millisecond",
     "convert_epoch_millisecond_to_datetime",

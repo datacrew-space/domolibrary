@@ -1,8 +1,5 @@
 __all__ = [
     "ApiClient",
-    "ApiClient_CRUD_Error",
-    "ApiClient_GET_Error",
-    "SearchApiClientNotFoundError",
 ]
 
 import contextlib
@@ -25,8 +22,6 @@ from ...routes.instance_config.api_client import (
     revoke_api_client,
 )
 from ...routes.instance_config.exceptions import (
-    ApiClient_CRUD_Error,
-    ApiClient_GET_Error,
     SearchApiClientNotFoundError,
 )
 from ...utils import chunk_execution as dmce

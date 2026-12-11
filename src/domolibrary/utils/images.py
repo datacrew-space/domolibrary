@@ -41,7 +41,7 @@ import io
 
 import numpy as np
 import PIL
-from PIL import Image, UnidentifiedImageError
+from PIL import UnidentifiedImageError
 
 from .exceptions import ImageProcessingError
 from .logging.colored_logger import get_colored_logger
@@ -49,7 +49,6 @@ from .logging.colored_logger import get_colored_logger
 logger = get_colored_logger()
 
 __all__ = [
-    "Image",
     "ImageUtils",
     "are_same_image",
     "handle_string_to_bytes_and_decode",

@@ -13,9 +13,10 @@ from unittest.mock import MagicMock
 import pytest
 
 import domolibrary.routes.dataset as dataset_routes
-from domolibrary.classes.DomoDataset.core import DomoDataset, DomoDatasetView
+from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.classes.DomoDataset.data_model_definition import DataModelTemplate
 from domolibrary.classes.DomoDataset.semantic_model import DomoSemanticModel
+from domolibrary.classes.DomoDataset.view import DomoDatasetView
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.datacenter.core import generate_semantic_model_search_body
 from domolibrary.routes.dataset import core as dataset_routes_core

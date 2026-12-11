@@ -5,7 +5,8 @@ from dataclasses import dataclass, fields
 from typing import Any
 
 from ..auth.base import DomoAuth
-from ..classes.DomoAccount.config import AccountConfig, DomoAccount_Config
+from ..classes.DomoAccount.account_configs._base import DomoAccount_Config
+from ..classes.DomoAccount.config import AccountConfig
 from ..classes.DomoAccount.core import DomoAccount, DomoAccounts
 from ..client.context import RouteContext
 from ..utils.logging.colored_logger import get_colored_logger, log_call

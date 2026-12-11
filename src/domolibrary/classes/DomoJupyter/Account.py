@@ -25,6 +25,7 @@ from ...utils import xkcd_password as dmxkcd
 from ...utils.logging.colored_logger import get_colored_logger
 from .. import DomoAccount as dmac
 from ..DomoAccount import core as dmac_core
+from ..DomoAccount.account_credential import DomoAccountCredential
 
 logger = get_colored_logger()
 
@@ -226,8 +227,7 @@ class DomoJupyter_Account(DomoBase):
         self.creds = creds
 
         if not (
-            self.domo_account
-            and isinstance(self.domo_account, dmac.DomoAccount_Credential)
+            self.domo_account and isinstance(self.domo_account, DomoAccountCredential)
         ):
             return self.creds
 

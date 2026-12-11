@@ -84,7 +84,6 @@ from .context import RouteContext
 from .protocols import AuthProtocol
 
 __all__ = [
-    "GetDataError",
     "LooperError",
     "RouteFunctionResponseTypeError",
     "get_data",

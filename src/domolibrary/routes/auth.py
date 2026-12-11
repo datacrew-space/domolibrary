@@ -18,7 +18,6 @@ from ..utils.logging.processors import ResponseGetDataProcessor
 
 __all__ = [
     "AccountLockedError",
-    "AuthError",
     "InvalidAuthTypeError",
     "InvalidCredentialsError",
     "InvalidInstanceError",

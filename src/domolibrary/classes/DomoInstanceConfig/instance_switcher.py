@@ -1,8 +1,6 @@
 __all__ = [
     "InstanceSwitcher",
-    "InstanceSwitcher_CRUD_Error",
     # Route exceptions
-    "InstanceSwitcher_GET_Error",
     "InstanceSwitcher_Mapping",
 ]
 
@@ -16,10 +14,6 @@ import httpx
 from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes.instance_config import instance_switcher as instance_switcher_routes
-from ...routes.instance_config.instance_switcher import (
-    InstanceSwitcher_CRUD_Error,
-    InstanceSwitcher_GET_Error,
-)
 
 
 @dataclass

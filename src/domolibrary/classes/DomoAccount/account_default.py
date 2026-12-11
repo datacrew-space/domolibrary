@@ -33,7 +33,8 @@ from ...utils.logging.colored_logger import (
     log_call,
 )
 from ...utils.logging.processors import ResponseGetDataProcessor
-from .config import AccountConfig, DomoAccount_Config
+from .account_configs._base import DomoAccount_Config
+from .config import AccountConfig
 
 logger = get_colored_logger()
 

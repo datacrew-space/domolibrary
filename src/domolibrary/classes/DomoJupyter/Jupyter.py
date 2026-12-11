@@ -42,10 +42,8 @@ from ...utils import (
 from ...utils.logging.colored_logger import get_colored_logger
 from .. import DomoUser as dmdu
 from ..DomoAccount import core as domo_account_classes_core
+from ..DomoAccount.account_default import DomoAccount_Default
 from ..DomoDataset import core as dmds_core
-from . import (
-    Account as dmac,
-)
 from .Account import DomoJupyter_Account
 from .Content import DomoJupyter_Content, JupyterNotebook
 from .DataSource import DomoJupyter_DataSource
@@ -1147,7 +1145,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
     async def add_account(
         self,
-        domo_account: dmac.DomoAccount,
+        domo_account: domo_account_classes_core.DomoAccount,
         dja_account: Any = None,
         domo_user: dmdu.DomoUser = None,
         is_update_config: bool = True,
@@ -1165,7 +1163,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        if not dja_account and not isinstance(domo_account, dmac.DomoAccount_Default):
+        if not dja_account and not isinstance(domo_account, DomoAccount_Default):
             raise DJW_InvalidClass(
                 message="must pass domo_account as class DomoAccount", cls_instance=self
             )

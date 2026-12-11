@@ -21,7 +21,6 @@ from .exceptions import Config_GET_Error
 
 __all__ = [
     "AllowlistUnableToUpdate",
-    "Config_GET_Error",
     "get_allowlist",
     "get_allowlist_is_filter_all_traffic_enabled",
     "set_allowlist",

@@ -7,7 +7,8 @@ from typing import Any
 import httpx
 
 from ...auth.base import DomoAuth
-from ...base.entities import DomoBase, DomoManager
+from ...base.base import DomoBase
+from ...base.entities import DomoManager
 from ...client.context import RouteContext
 from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import convert as cd

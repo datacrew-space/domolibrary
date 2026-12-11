@@ -30,10 +30,8 @@ from __future__ import annotations
 
 __all__ = [
     "ColumnMapping",
-    "ColumnRef",
     "ColumnSchema",
     "Filter",
-    "Formula",
     "GroupByColumn",
     "KpiDefinition",
     "SortColumn",
@@ -48,7 +46,7 @@ from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import beastmode as beastmode_routes
 from ...utils.logging.colored_logger import get_colored_logger
-from ..DomoBeastMode.formula import ColumnRef, Formula, _extra_keys, _strip_backticks
+from ..DomoBeastMode.formula import Formula, _extra_keys, _strip_backticks
 from ..DomoBeastMode.template_definition import BeastModeTemplate
 
 logger = get_colored_logger()

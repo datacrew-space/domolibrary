@@ -2,9 +2,6 @@
 
 __all__ = [
     "DomoDataset",
-    "DomoDatasetView",
-    "DomoDataset_Default",
-    "DomoSemanticModel",
 ]
 
 

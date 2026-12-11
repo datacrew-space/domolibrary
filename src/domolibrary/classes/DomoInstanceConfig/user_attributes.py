@@ -10,7 +10,7 @@ from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...client.context import RouteContext
 from ...routes.instance_config import user_attributes as user_attribute_routes
-from ...routes.instance_config.user_attributes import (
+from ...routes.user.exceptions import (
     UserAttributes_CRUD_Error,
     UserAttributes_GET_Error,
 )

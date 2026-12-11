@@ -1,19 +1,10 @@
 """DomoUser module for managing Domo users."""
 
 __all__ = [
-    "DeleteUserError",
     "DomoUser",
     "DomoUser_NoSearchError",
     "DomoUsers",
-    "DownloadAvatar_Error",
-    "ResetPasswordPasswordUsedError",
-    "SearchUserNotFoundError",
-    "UserAttributes_CRUD_Error",
-    "UserAttributes_GET_Error",
-    "UserSharing_Error",
-    "User_CRUD_Error",
     # User Route Exceptions
-    "User_GET_Error",
     "domo_default_img",
 ]
 
@@ -23,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 import httpx
+from PIL import Image
 
 from ..auth.base import DomoAuth
 from ..base.entities import DomoEntity, DomoManager
@@ -33,19 +25,11 @@ from ..routes.instance_config import sso as sso_routes
 from ..routes.user import core as user_routes_core
 from ..routes.user import properties as user_routes_properties
 from ..routes.user.exceptions import (
-    DeleteUserError,
-    DownloadAvatar_Error,
-    ResetPasswordPasswordUsedError,
     SearchUserNotFoundError,
-    User_CRUD_Error,
-    User_GET_Error,
-    UserAttributes_CRUD_Error,
-    UserAttributes_GET_Error,
-    UserSharing_Error,
 )
 from ..routes.user.properties import UserProperty
 from ..utils.convert import convert_epoch_millisecond_to_datetime, is_valid_email
-from ..utils.images import Image, ImageUtils, are_same_image
+from ..utils.images import ImageUtils, are_same_image
 from ..utils.logging.colored_logger import get_colored_logger, log_call
 
 # User route exceptions are now imported from ..routes.user.exceptions

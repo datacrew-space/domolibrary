@@ -18,11 +18,10 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 from domolibrary.auth import token as dmda_token
-from domolibrary.base.exceptions import TransportError
+from domolibrary.base.exceptions import GetDataError, TransportError
 from domolibrary.client import get_data as gd
 from domolibrary.client.context import RouteContext
 from domolibrary.client.get_data import (
-    GetDataError,
     _response_may_contain_domo_html_block_page,
     get_data_stream,
     looper,

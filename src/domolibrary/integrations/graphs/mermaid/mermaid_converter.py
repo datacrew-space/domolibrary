@@ -6,9 +6,9 @@ __all__ = ["MermaidConverter"]
 
 from typing import Literal
 
+from ....classes.subentity.lineage.graph import LineageGraph
 from ....classes.subentity.lineage.lineage_link import DomoLineage_Link
 from ..converter import GraphConverter
-from ..graph import LineageGraph
 from .mermaid_diagram import MermaidDiagram
 from .mermaid_node import MermaidNode
 from .mermaid_relationship import MermaidRelationship

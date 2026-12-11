@@ -378,8 +378,6 @@ class DomoRole(DomoEntity):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from .. import DomoUser
-
         auth = auth or self.auth
         role_id = role_id or self.id
 

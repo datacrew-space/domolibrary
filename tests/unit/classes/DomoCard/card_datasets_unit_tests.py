@@ -95,7 +95,7 @@ def test_card_datasets_export():
     assert not hasattr(dmdc, "DomoCard_DatasetsManager")
 
     # Verify it can be imported
-    from domolibrary.classes.DomoCard.card_default import DomoCard_DatasetsManager
+    from domolibrary.classes.DomoCard.manager_dataset import DomoCard_DatasetsManager
 
     assert DomoCard_DatasetsManager is dmdc_card_default.DomoCard_DatasetsManager
 

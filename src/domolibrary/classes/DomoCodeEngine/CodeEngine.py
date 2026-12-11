@@ -131,15 +131,12 @@ Classes:
 from __future__ import annotations
 
 __all__ = [
-    "CodeEngine_CRUD_Error",
     # Re-export route exceptions
-    "CodeEngine_GET_Error",
     "DomoCodeEngine_ConfigError",
     "DomoCodeEngine_Package",
     "DomoCodeEngine_PackageVersion",
     "DomoCodeEngine_Packages",
     "ExportExtension",
-    "SearchCodeEngineNotFoundError",
 ]
 
 import builtins
@@ -161,7 +158,6 @@ from ...routes.codeengine import crud as codeengine_routes_crud
 from ...routes.codeengine.crud import increment_version, upsert_package
 from ...routes.codeengine.exceptions import (
     CodeEngine_CRUD_Error,
-    CodeEngine_GET_Error,
     SearchCodeEngineNotFoundError,
 )
 from ...routes.datacenter import core as datacenter_routes_core

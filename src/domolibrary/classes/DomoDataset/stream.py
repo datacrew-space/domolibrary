@@ -14,7 +14,6 @@ from ...client.context import RouteContext
 from ...routes.datacenter import core as datacenter_routes_core
 from ...routes.dataset import core as dataset_routes_core
 from ...routes.dataset import stream as stream_routes
-from ...routes.dataset.stream import Stream_CRUD_Error, Stream_GET_Error
 from ...utils import chunk_execution as dmce
 from ...utils.logging.colored_logger import get_colored_logger
 from ..subentity.schedule import DomoSchedule
@@ -29,9 +28,7 @@ from .stream_configs._repr import (
 __all__ = [
     "DomoStream",
     "DomoStreams",
-    "Stream_CRUD_Error",
     # Stream Route Exceptions
-    "Stream_GET_Error",
 ]
 
 logger = get_colored_logger()

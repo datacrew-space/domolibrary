@@ -103,7 +103,7 @@ def test_card_composition():
 
 
 def test_card_exports():
-    """Test that all classes are exported"""
+    """Test that the package re-exports nothing"""
 
     print("\n" + "=" * 80)
     print("TEST: Card Exports")
@@ -117,8 +117,8 @@ def test_card_exports():
     ]
 
     for export in expected_exports:
-        assert export in dmdc.__all__, f"{export} should be in __all__"
-        print(f"✓ {export} exported")
+        assert not hasattr(dmdc, export), f"{export} must not be re-exported"
+        print(f"✓ {export} not re-exported by the package")
 
     print("\n" + "=" * 80)
     print("✓ All export tests passed!")

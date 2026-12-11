@@ -16,7 +16,7 @@ from .providers import (
     EnvironmentAuthProvider,
     OnePasswordAuthProvider,
 )
-from .types import AuthMethod, AuthProvider, AuthResult
+from .types import AuthProvider, AuthResult
 
 logger = get_colored_logger()
 
@@ -110,8 +110,5 @@ async def get_auth_with_providers(
 
 
 __all__ = [
-    "AuthMethod",
-    "AuthProvider",
-    "AuthResult",
     "get_auth_with_providers",
 ]

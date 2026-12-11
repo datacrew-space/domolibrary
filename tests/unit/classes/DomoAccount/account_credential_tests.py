@@ -39,7 +39,7 @@ async def test_cell_1(token_auth=token_auth) -> dmac.DomoAccountCredential:
         print("Skipping test_cell_1: ACCOUNT_CREDENTIAL_ID_1 not set in environment")
         return None
 
-    account_credential = await dmac.DomoAccount_Credential.get_by_id(
+    account_credential = await dmac.DomoAccountCredential.get_by_id(
         auth=token_auth,
         account_id=TEST_ACCOUNT_ID_1,
         is_suppress_no_config=True,

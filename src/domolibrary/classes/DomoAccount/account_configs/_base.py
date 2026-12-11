@@ -3,7 +3,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from ....base.entities import DomoBase
+from ....base.base import DomoBase
 from ....base.exceptions import ClassError
 from ....utils import convert as dmcv
 

@@ -36,7 +36,6 @@ from ...utils.logging.processors import ResponseGetDataProcessor
 from .exceptions import AccountSharing_Error
 
 __all__ = [
-    "Access",
     "AccountAccess_v1",
     "generate_share_account_payload",
     "generate_share_account_v1_payload",

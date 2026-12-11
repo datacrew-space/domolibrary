@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from .errors import ScriptAnalysisError
 from .script_analyzer_graph import run_workflow
 
-__all__ = ["ScriptAnalysisError", "analyze_python_script"]
+__all__ = ["analyze_python_script"]
 
 
 def analyze_python_script(script: str) -> dict[str, Any]:

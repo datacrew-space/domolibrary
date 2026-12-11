@@ -13,6 +13,7 @@ from ...utils import (
     DictDot as util_dd,
 )
 from . import Job as dmdj
+from .Job_Base import DomoTrigger_Schedule
 
 
 @dataclass
@@ -26,7 +27,7 @@ class DomoApplication:
     execution_class: str = None
     grants: list[str] = None
     jobs: list[dmdj.DomoJob] = field(default=None)
-    jobs_schedule: list[dmdj.DomoTrigger_Schedule] = field(default=None, repr=False)
+    jobs_schedule: list[DomoTrigger_Schedule] = field(default=None, repr=False)
 
     @classmethod
     def from_dict(cls, auth: DomoAuth, obj: dict[str, Any]):
@@ -147,12 +148,12 @@ class DomoApplication:
 
     async def find_next_job_schedule(
         self, return_raw: bool = False
-    ) -> dmdj.DomoTrigger_Schedule:
+    ) -> DomoTrigger_Schedule:
         await self.get_jobs()
         await self.get_schedules()
 
         if self.jobs_schedule is None:
-            return dmdj.DomoTrigger_Schedule(hour=0, minute=0)
+            return DomoTrigger_Schedule(hour=0, minute=0)
 
         df_all_hours = pd.DataFrame(range(23), columns=["hour"])
         df_all_minutes = pd.DataFrame(range(60), columns=["minute"])
@@ -187,7 +188,7 @@ class DomoApplication:
         if return_raw:
             return schedules_interpolated
 
-        return dmdj.DomoTrigger_Schedule(
+        return DomoTrigger_Schedule(
             hour=int(schedules_interpolated.loc[0].get("hour")),
             minute=int(schedules_interpolated.loc[0].get("minute")),
         )

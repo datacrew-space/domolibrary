@@ -57,11 +57,9 @@ async def test_backwards_compatibility():
     print("✓ DomoCard.from_dict() works")
 
     # Test 2: Can import specific classes
-    from domolibrary.classes.DomoCard.card_default import (
-        DomoCard_DatasetsManager,
-        DomoCard_Default,
-    )
+    from domolibrary.classes.DomoCard.card_default import DomoCard_Default
     from domolibrary.classes.DomoCard.core import DomoCard
+    from domolibrary.classes.DomoCard.manager_dataset import DomoCard_DatasetsManager
 
     assert DomoCard is not None
     assert DomoCard_Default is not None
