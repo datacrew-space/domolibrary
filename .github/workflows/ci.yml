@@ -1,50 +1,84 @@
+# Caller for the shared CI.
+# Pin every `uses:` and `tooling-ref` to the same reviewed commit SHA of datacrew-space/ci-workflows
+# (change both together when you bump). A bump is then one reviewed change per repository.
 name: CI
 
 on:
+  # No `branches` filter on pull_request: a stacked PR (whose base is another PR branch) must also get
+  # `ci-ok`, or a required check that never reports blocks it.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  test:
-    name: Lint, tests and build
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  # Chooses the runner for every job below: trusted accounts on a same-repository branch of a private
+  # repository may use the self-hosted label in the repository variable CI_RUNS_ON; every other run, and
+  # every run while a variable is unset, uses GitHub-hosted ubuntu-latest. The owner sets CI_RUNS_ON (the
+  # runner label as JSON) and CI_TRUSTED_ACTORS (a JSON array of logins).
+  # Never attach self-hosted runners to a public repository: a pull request there can edit this file.
+  runner:
+    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@bf6614864af505d3f3a7f8a61814cca637b3fbb8
+    permissions:
+      contents: read
+    with:
+      tooling-ref: bf6614864af505d3f3a7f8a61814cca637b3fbb8
+      trusted-runs-on: ${{ vars.CI_RUNS_ON }}
+      trusted-actors: ${{ vars.CI_TRUSTED_ACTORS || '[]' }}
+
+  python:
+    needs: runner
+    uses: datacrew-space/ci-workflows/.github/workflows/python-ci.yml@bf6614864af505d3f3a7f8a61814cca637b3fbb8
+    with:
+      runs-on: ${{ needs.runner.outputs.runs-on }}
+      sync-args: --locked --extra mcp --extra analysis
+      pytest-args: tests -m "not integration" -q
+      tooling-ref: bf6614864af505d3f3a7f8a61814cca637b3fbb8
+
+
+  # The shared workflow has no build step, so the package build is a local job.
+  build:
+    needs: runner
+    runs-on: ${{ fromJSON(needs.runner.outputs.runs-on) }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.13"
-
-      - run: uv sync --locked --extra mcp --extra analysis
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run pytest tests -m "not integration" -q
       - run: uv build
 
+  # The single required status check. It lives in the caller, not in the reusable workflow, so the
+  # check name stays `ci-ok`. `if: always()` runs it even when a needed job failed, where a skipped
+  # gate would count as a pass for branch protection. A job skipped on purpose does not fail it.
   ci-ok:
     name: ci-ok
+    needs:
+      - runner
+      - python
+      - build
     if: always()
-    needs: [test]
+    # Always GitHub-hosted, so the gate starts whatever the selector answers.
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: All required jobs passed
+      # No hand-kept list: this reads every job in `needs`, so a job you add there is gated automatically.
+      # The gate fails unless the selector succeeded, and when a needed job failed or was cancelled; a job
+      # skipped on purpose does not fail it. A skipped or failed selector skips every job after it, so the
+      # selector's own result must be tested.
+      - name: Fail unless the selector succeeded and no needed job failed or was cancelled
+        if: ${{ needs.runner.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         env:
-          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          if [ "$FAILED" = "true" ]; then
-            echo "::error::A CI job failed or was cancelled."
-            exit 1
-          fi
+          echo "::error::A needed job did not pass. Results: $NEEDS"
+          exit 1

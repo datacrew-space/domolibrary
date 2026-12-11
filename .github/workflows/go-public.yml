@@ -1,0 +1,51 @@
+# Caller for the go-public workflow. Copy it into the repository that is about to become public.
+# It runs only when started by hand. A run with `flip` unchecked is a dry run: every check runs and
+# nothing changes. Both ref lines below carry the same reviewed commit SHA of
+# datacrew-space/ci-workflows: never a branch name, because the scripts it runs decide what goes public.
+#
+# Before the first run (OWNER): repository secret PRIVATE_TERMS (the denylist); an environment named
+# `go-public` with yourself as required reviewer and an ENVIRONMENT secret GO_PUBLIC_TOKEN (an admin
+# token for this repository only), which GitHub releases only after you approve the flip; optionally a
+# repository secret GO_PUBLIC_READ_TOKEN (read-only, can read settings, environments and issues). See
+# skills/go-public/SKILL.md.
+name: Go public
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type this repository's owner/name to confirm.
+        required: true
+      flip:
+        description: Make the repository public when every check passes (leave off for a dry run).
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  # Chooses the runner the same way ci.yml does (see there).
+  runner:
+    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@bf6614864af505d3f3a7f8a61814cca637b3fbb8
+    permissions:
+      contents: read
+    with:
+      tooling-ref: bf6614864af505d3f3a7f8a61814cca637b3fbb8
+      trusted-runs-on: ${{ vars.CI_RUNS_ON }}
+      trusted-actors: ${{ vars.CI_TRUSTED_ACTORS || '[]' }}
+
+  go-public:
+    needs: runner
+    uses: datacrew-space/ci-workflows/.github/workflows/go-public.yml@bf6614864af505d3f3a7f8a61814cca637b3fbb8
+    with:
+      tooling-ref: bf6614864af505d3f3a7f8a61814cca637b3fbb8
+      confirm: ${{ inputs.confirm }}
+      flip: ${{ inputs.flip }}
+      runs-on: ${{ needs.runner.outputs.runs-on }}
+      # gated-url: https://example.com/packages/private/your-package/
+    secrets:
+      PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+      GO_PUBLIC_READ_TOKEN: ${{ secrets.GO_PUBLIC_READ_TOKEN }}
