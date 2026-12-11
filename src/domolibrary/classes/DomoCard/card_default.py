@@ -83,13 +83,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
     pages: list[Any] = field(default_factory=list, repr=False)
 
     @property
-    def datasets(self) -> list[Any]:  # DomoDataset
-        """Legacy property access - prefer using Datasets.get() for async operations"""
-        # This property can't be async, so it returns empty list if not already fetched
-        # Users should call await card.Datasets.get() to populate datasets
-        return []
-
-    @property
     def name(self) -> str:
         """Get the display name for this card.
 

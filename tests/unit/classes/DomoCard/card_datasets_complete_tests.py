@@ -21,15 +21,10 @@ def test_card_datasets_get_caching():
         id="card-123", auth=mock_auth, title="Test Card", raw={"datasources": []}
     )
 
-    # Verify datasets property returns from manager
-    assert hasattr(card, "datasets"), "Card should have datasets property"
-    assert card.datasets == [], "Should return empty list initially"
-
     # Verify manager has datasets field
     assert hasattr(card.Datasets, "datasets"), "Manager should have datasets field"
     assert card.Datasets.datasets == [], "Manager datasets should be empty initially"
 
-    print("✓ Card.datasets property works")
     print("✓ DomoCard_DatasetsManager.datasets field exists")
     print("✓ Both return empty list initially")
 
@@ -37,12 +32,10 @@ def test_card_datasets_get_caching():
     mock_dataset = type("MockDataset", (), {"id": "ds-1", "name": "Test Dataset"})()
     card.Datasets.datasets = [mock_dataset]
 
-    # Verify card.datasets reflects the change
-    assert len(card.datasets) == 1, "Should have 1 dataset"
-    assert card.datasets[0].id == "ds-1", "Should be the mock dataset"
+    assert len(card.Datasets.datasets) == 1, "Should have 1 dataset"
+    assert card.Datasets.datasets[0].id == "ds-1", "Should be the mock dataset"
 
     print("✓ Manager datasets can be set")
-    print("✓ Card.datasets property reflects manager datasets")
 
     print("\n" + "=" * 80)
     print("✓ All caching tests passed!")

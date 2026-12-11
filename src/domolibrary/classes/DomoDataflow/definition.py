@@ -71,11 +71,6 @@ class DomoDataflow_Definition:
     procedures: list | None = None
     raw: dict | None = field(default=None, repr=False)
 
-    @property
-    def gui(self) -> dict | None:
-        """Raw gui dict for backwards compatibility."""
-        return self.Canvas.to_dict() if self.Canvas else None
-
     @classmethod
     def from_parent(
         cls,

@@ -369,19 +369,3 @@ class JupyterNotebook(DomoJupyter_Content):
             context=context,
             **context_kwargs,
         )
-
-    async def schedule_dataflow(
-        self,
-        body: dict[str, Any],
-        return_raw: bool = False,
-        *,
-        context: RouteContext | None = None,
-        **context_kwargs,
-    ):
-        """Alias for update_dataflow (set schedule / dataflow config)."""
-        return await self.update_dataflow(
-            body=body,
-            return_raw=return_raw,
-            context=context,
-            **context_kwargs,
-        )
