@@ -140,7 +140,6 @@ class DomoCard_OwnerManager(DomoRelationshipController):
         )
 
         self.owners = owners
-        self.parent.owners = owners
 
         return owners
 

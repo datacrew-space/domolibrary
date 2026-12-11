@@ -23,6 +23,9 @@ Breaking changes.
     now calls `update_target_user_password`,
     `regenerate_target_access_token` and raises `DACNoTargetUserError`, and it
     passes `target_auth` to `DomoAccounts.upsert_target_account`.
+  - `DomoCard_OwnerManager.get` assigned to the card's read-only `owners`
+    property and raised `AttributeError`. It no longer does; the card reads its
+    owners from the manager.
   - `numpy`, imported by `utils.images` and `utils.sample_data`, is now a
     declared dependency.
 

@@ -51,7 +51,6 @@ class DomoCardOwnerParent(DomoCardParent, Protocol):
     """Parent attributes used by DomoCard_OwnerManager."""
 
     Access: DomoCardAccessController | None
-    owners: list[Any]
 
 
 class DomoCardPageParent(DomoCardParent, Protocol):
