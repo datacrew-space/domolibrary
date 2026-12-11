@@ -9,6 +9,8 @@ import os
 
 from dotenv import load_dotenv
 
+from domolibrary.base.exceptions import DomoError
+
 
 # Mock test since we don't have a real dataflow with triggers yet
 def test_dataflow_trigger_integration():
@@ -212,7 +214,7 @@ async def test_with_real_dataflow():
         print("⚠️  Dataflow not found or error occurred")
         return None
 
-    except Exception as e:
+    except DomoError as e:
         print(f"⚠️  Error testing with real dataflow: {e}")
         return None
 

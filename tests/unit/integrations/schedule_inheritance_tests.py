@@ -60,5 +60,5 @@ try:
 
 except DomoError as e:
     print(f"✗ Import error: {e}")
-except Exception as e:
+except (ImportError, AssertionError) as e:
     print(f"✗ Error: {e}")

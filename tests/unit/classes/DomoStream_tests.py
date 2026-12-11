@@ -8,6 +8,7 @@ import os
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoDataset.stream import DomoStream
 from domolibrary.routes.dataset.stream import Stream_GET_Error
 
@@ -172,7 +173,7 @@ async def main(token_auth=token_auth):
         print("=" * 60)
         try:
             await fn(token_auth=token_auth)
-        except Exception as e:
+        except DomoError as e:
             print(f"Test failed with error: {e}")
             import traceback
 

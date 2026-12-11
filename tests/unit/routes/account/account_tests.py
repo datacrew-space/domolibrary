@@ -13,6 +13,7 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
 from domolibrary.routes.account import (
     AccountSharing_Error,
     create_oauth_account,
@@ -137,7 +138,7 @@ def discover_valid_accounts():
                 },
             )
 
-        except Exception as e:
+        except DomoError as e:
             await test_logger.error(
                 message="Error during account discovery",
                 data={"error": str(e), "error_type": type(e).__name__},
@@ -406,7 +407,7 @@ async def test_cell_11(token_auth=token_auth):
         )
         print(res.response)
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         print(e)
         # Some accounts may not allow config updates, so we allow exceptions
 
@@ -444,7 +445,7 @@ async def test_cell_12(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         await test_logger.warning(
             message="OAuth account config update failed (may be expected)",
             data={
@@ -469,7 +470,7 @@ async def test_cell_13(token_auth=token_auth):
         )
         print(res.response)
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         print(e)
         # Some accounts may not allow name updates, so we allow exceptions
 
@@ -508,7 +509,7 @@ async def test_cell_14(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         await test_logger.warning(
             message="OAuth account name update failed (may be expected)",
             data={
@@ -593,7 +594,7 @@ async def test_cell_16(token_auth=token_auth):
                 f"OAuth account {account_id} not found (may not exist in test environment)"
             )
         raise
-    except Exception as e:
+    except DomoError as e:
         await test_logger.error(
             message="Error in test_cell_16",
             data={

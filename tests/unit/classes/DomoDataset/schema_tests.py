@@ -8,6 +8,7 @@ import os
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoDataset.schema import (
     DatasetSchema_Types,
     DomoDataset_Schema,
@@ -187,7 +188,7 @@ async def main(token_auth=token_auth):
         try:
             await fn(token_auth=token_auth)
             print(f"✓ {fn.__name__} passed")
-        except Exception as e:
+        except DomoError as e:
             print(f"✗ {fn.__name__} failed: {e}")
             raise
 

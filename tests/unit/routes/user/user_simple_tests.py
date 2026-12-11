@@ -11,6 +11,7 @@ import os
 import pytest
 
 from domolibrary.auth import DomoTokenAuth
+from domolibrary.base.exceptions import DomoError
 
 # Import all user route functions to test they exist and are callable
 from domolibrary.routes.user import (  # Exception classes; User attributes; User properties; Core user functions
@@ -310,7 +311,7 @@ class TestUserRoutesIntegration:
             assert hasattr(result, "response")
             print(f"✅ Successfully retrieved {len(result.response)} users from API")
 
-        except Exception as e:
+        except DomoError as e:
             pytest.skip(f"Integration test failed due to API error: {e}")
 
 

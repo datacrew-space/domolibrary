@@ -11,6 +11,7 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
 from domolibrary.routes.account import (
     create_account,
     delete_account,
@@ -105,7 +106,7 @@ async def test_create_account(token_auth=token_auth):
         assert res.is_success
         assert res.response is not None
         _created_account_id = res.response.get("id")
-    except Exception as e:
+    except DomoError as e:
         # Account creation may fail due to permissions or invalid provider type
         pytest.skip(f"Account creation failed (may be expected): {e}")
 
@@ -127,6 +128,6 @@ async def test_delete_account(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         # Account deletion may fail if account doesn't exist or no permissions
         pytest.skip(f"Account deletion failed (may be expected): {e}")

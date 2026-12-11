@@ -32,6 +32,7 @@ import sys
 import pytest
 
 from domolibrary.auth import DomoTokenAuth
+from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoCard.card_default import DomoCard_Default as DomoCard
 from domolibrary.classes.DomoDataflow.core import DomoDataflow
 from domolibrary.classes.DomoDataset.core import DomoDataset
@@ -103,7 +104,7 @@ async def _find_dataset_with_downstream(
                 non_root = [node for node in downstream if str(node.id) != str(ds.id)]
                 if non_root:
                     return ds
-        except Exception as e:
+        except DomoError as e:
             print(f"candidate skipped: {type(e).__name__}: {e}")
             continue
     return None
@@ -137,7 +138,7 @@ async def _find_card_with_pages(auth: DomoTokenAuth) -> DomoCard | None:
                 pages = await card.Pages.get()
                 if pages:
                     return card
-        except Exception as e:
+        except DomoError as e:
             print(f"candidate skipped: {type(e).__name__}: {e}")
             continue
     return None
@@ -167,7 +168,7 @@ async def _find_page(auth: DomoTokenAuth) -> DomoPage | None:
             page = await DomoPage.get_by_id(auth=auth, page_id=str(page_id))
             if page:
                 return page
-        except Exception as e:
+        except DomoError as e:
             print(f"candidate skipped: {type(e).__name__}: {e}")
             continue
     return None
@@ -200,7 +201,7 @@ async def _find_dataflow_with_downstream(auth: DomoTokenAuth) -> DomoDataflow | 
                 non_root = [node for node in downstream if str(node.id) != str(df.id)]
                 if non_root:
                     return df
-        except Exception as e:
+        except DomoError as e:
             print(f"candidate skipped: {type(e).__name__}: {e}")
             continue
     return None

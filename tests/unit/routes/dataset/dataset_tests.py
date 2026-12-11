@@ -12,6 +12,7 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import datacenter as datacenter_routes
 from domolibrary.routes import dataset as dataset_routes
@@ -126,7 +127,7 @@ async def test_cell_3(token_auth=token_auth):
             dataset_id=dataset_id, auth=token_auth, schema_obj=schema_obj
         )
         assert alter_res.is_success
-    except Exception as e:
+    except DomoError as e:
         pytest.skip(f"Schema alteration test skipped: {e}")
 
     # Note: Must index dataset after alter schema

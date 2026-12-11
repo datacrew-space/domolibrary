@@ -25,6 +25,7 @@ import pytest
 from dotenv import load_dotenv
 
 from domolibrary.auth import DomoTokenAuth
+from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoCodeEngine import (
     CodeEngineManifest,
     DomoCodeEngine_Package,
@@ -380,7 +381,7 @@ class TestCodeEngineIntegration:
                     f"Missing functions: {original_func_names - generated_func_names}"
                 )
 
-        except Exception as e:
+        except DomoError as e:
             # Skip if package not found (expected for default test ID)
             if "not found" in str(e).lower() or "404" in str(e):
                 pytest.skip(f"Test package not accessible: {e}")

@@ -11,6 +11,7 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
 from domolibrary.routes.account import (
     AccountAccess,
     AccountAccess_v1,
@@ -129,7 +130,7 @@ async def test_share_account_v1(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         # Sharing may fail if account doesn't exist or no permissions
         pytest.skip(f"Account sharing failed (may be expected): {e}")
 
@@ -154,6 +155,6 @@ async def test_share_account_v2(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         # Sharing may fail if account doesn't exist or no permissions
         pytest.skip(f"Account sharing failed (may be expected): {e}")

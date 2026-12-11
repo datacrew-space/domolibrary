@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoInstanceConfig.instance_switcher as instance_switcher
+from domolibrary.base.exceptions import DomoError
 
 load_dotenv()
 
@@ -116,7 +117,7 @@ async def main(token_auth=token_auth):
         try:
             await fn(token_auth=token_auth)
             print(f"✓ {fn.__name__} passed")
-        except Exception as e:
+        except DomoError as e:
             print(f"✗ {fn.__name__} failed: {e}")
             import traceback
 

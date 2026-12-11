@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
+from domolibrary.base.exceptions import DomoError
 from domolibrary.routes import enterprise_apps as enterprise_apps_routes
 
 load_dotenv()
@@ -190,8 +191,8 @@ async def test_cell_6(token_auth=token_auth):
                 debug_api=True,
             )
             assert admin_res.is_success
-        except Exception as e:
+        except DomoError as e:
             # May fail due to permissions
             pytest.skip(f"Could not add admin: {e}")
-    except Exception as e:
+    except DomoError as e:
         pytest.skip(f"Test skipped: {e}")

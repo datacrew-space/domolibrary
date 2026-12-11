@@ -192,12 +192,3 @@ if __name__ == "__main__":
         print("=" * 80)
         print(f"Error: {e}")
         sys.exit(1)
-    except Exception as e:
-        print("\n" + "=" * 80)
-        print("❌ UNEXPECTED ERROR")
-        print("=" * 80)
-        print(f"Error: {e}")
-        import traceback
-
-        traceback.print_exc()
-        sys.exit(1)

@@ -6,6 +6,8 @@ Simple test of DomoDataset Schedule integration without external dependencies
 import os
 import sys
 
+from domolibrary.base.exceptions import DomoError
+
 # Add src to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
@@ -205,7 +207,7 @@ def main():
             else:
                 failed += 1
                 print(f"✗ {test_name} FAILED")
-        except Exception as e:
+        except (DomoError, AssertionError) as e:
             failed += 1
             print(f"✗ {test_name} FAILED with error: {e}")
             import traceback

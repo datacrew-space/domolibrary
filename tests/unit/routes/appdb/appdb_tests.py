@@ -11,6 +11,7 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
 from domolibrary.routes.appdb import (
     Collection_Permission_Enum,
     create_collection,
@@ -172,7 +173,7 @@ async def test_cell_8(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         # Permission modification may fail if collection/user doesn't exist or no permissions
         pytest.skip(f"Permission modification failed (may be expected): {e}")
 
@@ -229,7 +230,7 @@ async def test_create_datastore(token_auth=token_auth):
         assert res.is_success
         assert res.response is not None
         _created_datastore_id = res.response.get("id")
-    except Exception as e:
+    except DomoError as e:
         # Datastore creation may fail due to permissions
         pytest.skip(f"Datastore creation failed (may be expected): {e}")
 
@@ -258,7 +259,7 @@ async def test_create_collection(token_auth=token_auth):
         assert res.is_success
         assert res.response is not None
         _created_collection_id = res.response.get("id")
-    except Exception as e:
+    except DomoError as e:
         # Collection creation may fail due to permissions
         pytest.skip(f"Collection creation failed (may be expected): {e}")
 
@@ -291,7 +292,7 @@ async def test_create_document(token_auth=token_auth):
         assert res.is_success
         assert res.response is not None
         _created_document_id = res.response.get("id")
-    except Exception as e:
+    except DomoError as e:
         # Document creation may fail due to permissions
         pytest.skip(f"Document creation failed (may be expected): {e}")
 
@@ -324,6 +325,6 @@ async def test_update_document(token_auth=token_auth):
 
         assert res.is_success
         assert res.response is not None
-    except Exception as e:
+    except DomoError as e:
         # Document update may fail due to permissions
         pytest.skip(f"Document update failed (may be expected): {e}")

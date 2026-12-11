@@ -122,7 +122,7 @@ class RouteImportTester:
                     name for name in dir(module) if not name.startswith("_")
                 ]
 
-        except Exception as e:
+        except ImportError as e:
             result["error"] = str(e)
             result["error_type"] = type(e).__name__
             result["error_details"] = traceback.format_exc()
@@ -199,7 +199,7 @@ class RouteImportTester:
                 if inspect.ismodule(obj):
                     dependencies.append(obj.__name__)
 
-        except Exception as e:
+        except ImportError as e:
             print(f"{module_name} failed to import: {type(e).__name__}: {e}")
 
         return dependencies
@@ -263,7 +263,7 @@ class RouteImportTester:
                 "TestCase",
             ]
             return any(indicator in content for indicator in test_indicators)
-        except Exception:
+        except (OSError, UnicodeDecodeError):
             return False
 
     def run_single_test_file(self, test_file: Path) -> dict[str, Any]:
@@ -326,7 +326,7 @@ class RouteImportTester:
 
         except subprocess.TimeoutExpired:
             result["error"] = "Test execution timed out (5 minutes)"
-        except Exception as e:
+        except (OSError, subprocess.SubprocessError) as e:
             result["error"] = str(e)
 
         return result
@@ -517,7 +517,7 @@ class RouteImportTester:
                         if export_obj is None:
                             result["invalid_exports"].append(export_name)
 
-        except Exception:
+        except ImportError:
             result["valid"] = False
 
         return result
@@ -858,7 +858,7 @@ class TestRouteTestExecution:
             except SyntaxError as e:
                 validation["syntax_valid"] = False
                 validation["error"] = f"Syntax error: {e}"
-            except Exception as e:
+            except (OSError, UnicodeDecodeError) as e:
                 validation["error"] = f"Validation error: {e}"
 
             validation_results.append(validation)
@@ -1016,7 +1016,7 @@ def discover_and_list_route_tests():
                 print(f"    Tests: ~{test_count} test functions/classes")
             else:
                 print("    Tests: No obvious test functions found")
-        except Exception as e:
+        except (OSError, UnicodeDecodeError) as e:
             print(f"    Tests: Error reading file - {e}")
         print()
 

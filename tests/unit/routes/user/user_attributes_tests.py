@@ -9,6 +9,7 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
 from domolibrary.routes.user import (
     UserAttributes_IssuerType,
     get_user_attribute_by_id,
@@ -105,7 +106,7 @@ async def test_cell_4(token_auth=token_auth):
             description=attr_res.response.get("description", ""),
         )
         assert update_res.is_success
-    except Exception as e:
+    except DomoError as e:
         pytest.skip(f"Attribute update test skipped: {e}")
 
 
