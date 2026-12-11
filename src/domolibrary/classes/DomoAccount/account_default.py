@@ -416,8 +416,6 @@ class DomoAccount_Default(DomoEntity):
 
         return self
 
-        return self
-
     async def delete_account(
         self,
         auth: DomoAuth = None,

@@ -878,7 +878,6 @@ def get_colored_logger(  # noqa: C901
     min_level: str | None = None,
     enable_datadog: bool | None = None,
     set_as_global: bool = False,
-    force: bool = False,
 ) -> ColoredLogger:
     """
     Get or create a colored logger instance with advanced features.
@@ -906,7 +905,6 @@ def get_colored_logger(  # noqa: C901
         enable_datadog: Enable Datadog handler (auto-detect from env if None)
         set_as_global: Set this as cl's global logger (default: False)
             Only set to True when configuring at entry points. Modules should leave as False.
-        force: Force setting as global even if user has configured logger (default: False)
 
     Returns:
         ColoredLogger instance with automatic color application
@@ -1094,7 +1092,7 @@ def set_domolibrary_logger(
         >>> set_domolibrary_logger(logger=my_logger)
     """
     if logger is None:
-        logger = get_colored_logger(set_as_global=True, force=True, **kwargs)
+        logger = get_colored_logger(set_as_global=True, **kwargs)
 
     if set_as_global:
         set_global_logger(logger)

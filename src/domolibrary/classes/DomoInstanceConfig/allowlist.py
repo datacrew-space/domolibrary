@@ -297,5 +297,3 @@ class DomoAllowlist:
         self.is_filter_all_traffic_enabled = res.response["is_enabled"]
 
         return bool(self.is_filter_all_traffic_enabled)
-
-        return bool(self.is_filter_all_traffic_enabled)

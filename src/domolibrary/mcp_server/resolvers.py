@@ -13,7 +13,7 @@ from ..auth.token import DomoTokenAuth
 
 
 async def env_auth_resolver(
-    instance: str, bearer_token: str | None = None
+    instance: str, _bearer_token: str | None = None
 ) -> DomoTokenAuth:
     """Resolve auth from environment for a single standalone Domo instance.
 

@@ -164,7 +164,6 @@ class DomoGroup(DomoEntity):
         group_name: str | None = None,
         group_type: GroupType_Enum | str = "open",  # use GroupType_Enum
         description: str | None = None,
-        is_include_manage_groups_role: bool = True,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -179,8 +178,6 @@ class DomoGroup(DomoEntity):
             group_type: The type of the group (e.g., "open", "system"). Defaults to "open".
                 Should use GroupType_Enum for type safety.
             description: Optional description for the group.
-            is_include_manage_groups_role: Whether to include the manage groups role.
-                Defaults to True. (This parameter is not passed to the API call.)
             context: Optional RouteContext for configuring the request.
             **context_kwargs: Additional keyword arguments passed to RouteContext.build_context().
 

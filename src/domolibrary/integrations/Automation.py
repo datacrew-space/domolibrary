@@ -194,7 +194,6 @@ async def remove_partition_by_x_days(
 async def get_company_domains(
     auth: DomoAuth,
     dataset_id: str,
-    handle_err_fn: callable,
     sql: str = "select domain from table",
     global_admin_username: str | None = None,
     global_admin_password: str | None = None,
