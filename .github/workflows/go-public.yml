@@ -1,6 +1,6 @@
 # Caller for the go-public workflow. Copy it into the repository that is about to become public.
 # It runs only when started by hand. A run with `flip` unchecked is a dry run: every check runs and
-# nothing changes. Replace 3a641b730676f9d5ff45a01b934731118e98ab07 below, twice, with the same reviewed commit SHA of
+# nothing changes. Both ref lines below carry the same reviewed commit SHA of
 # datacrew-space/ci-workflows: never a branch name, because the scripts it runs decide what goes public.
 #
 # Before the first run (OWNER): repository secret PRIVATE_TERMS (the denylist); an environment named
