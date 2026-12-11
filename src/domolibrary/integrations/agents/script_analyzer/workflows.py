@@ -23,6 +23,6 @@ def analyze_python_script(script: str) -> dict[str, Any]:
         `recommendations`.
 
     Raises:
-        ScriptAnalysisError: If the graph raises while analysing the script.
+        ScriptAnalysisError: If the graph raises ``SyntaxError`` or ``ValueError``.
     """
     return run_workflow(script)
