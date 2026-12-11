@@ -83,7 +83,7 @@ see any DataSets. Try again with a token for a user who can.
     `set_domolibrary_logger` (from `domolibrary.utils.logging`) before `main()` runs:
 
     ```python
-    from domolibrary.utils.logging import set_domolibrary_logger
+    from domolibrary.utils.logging.colored_logger import set_domolibrary_logger
 
     set_domolibrary_logger(min_level="DEBUG")
     ```

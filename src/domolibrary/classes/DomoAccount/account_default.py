@@ -582,7 +582,7 @@ class DomoAccount_Default(DomoEntity):
             AccountSharing_Error: If the sharing request fails
 
         Example:
-            >>> from domolibrary.routes.account import AccountAccess
+            >>> from domolibrary.routes.account.access import AccountAccess
             >>> account = await DomoAccount.get_by_id(auth=auth, account_id="123")
             >>> await account.share(
             ...     user_id=456,

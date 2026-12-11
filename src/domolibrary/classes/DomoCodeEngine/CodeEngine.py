@@ -93,8 +93,8 @@ classDiagram
 ## Usage Example
 
 ```python
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoCodeEngine import DomoCodeEngine_Package
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
 
 auth = DomoTokenAuth(domo_instance="...", domo_access_token="...")
 

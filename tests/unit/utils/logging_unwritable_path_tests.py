@@ -12,7 +12,7 @@ def test_import_and_log_with_unwritable_log_path(tmp_path):
     env.pop("DOMOLIBRARY_LOG_STREAM", None)
     code = (
         "import asyncio\n"
-        "from domolibrary.utils.logging import get_colored_logger\n"
+        "from domolibrary.utils.logging.colored_logger import get_colored_logger\n"
         "asyncio.run(get_colored_logger().info('probe'))\n"
     )
 

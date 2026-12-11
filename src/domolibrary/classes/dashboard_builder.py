@@ -16,7 +16,7 @@ Example:
     from domolibrary.classes.dashboard_builder import (
         DashboardDefinition, CardPlacement, SectionHeader, create_dashboard
     )
-    from domolibrary.auth import DomoTokenAuth
+    from domolibrary.auth.token import DomoTokenAuth
 
     dashboard = DashboardDefinition(
         title="P&L Dashboard",

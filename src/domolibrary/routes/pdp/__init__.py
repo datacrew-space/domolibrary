@@ -27,39 +27,3 @@ CRUD Functions:
     delete_policy: Delete a PDP policy
     toggle_pdp: Enable or disable PDP for a dataset
 """
-
-# Import all functions and classes for backward compatibility
-from .core import (
-    generate_policy_body,
-    generate_policy_parameter_simple,
-    get_pdp_policies,
-    search_pdp_policies_by_name,
-)
-from .crud import (
-    create_policy,
-    delete_policy,
-    toggle_pdp,
-    update_policy,
-)
-from .exceptions import (
-    PDP_CRUD_Error,
-    PDP_GET_Error,
-    SearchPDPNotFoundError,
-)
-
-__all__ = [
-    "PDP_CRUD_Error",
-    # Exception classes
-    "PDP_GET_Error",
-    "SearchPDPNotFoundError",
-    # CRUD functions
-    "create_policy",
-    "delete_policy",
-    "generate_policy_body",
-    "generate_policy_parameter_simple",
-    # Core functions
-    "get_pdp_policies",
-    "search_pdp_policies_by_name",
-    "toggle_pdp",
-    "update_policy",
-]

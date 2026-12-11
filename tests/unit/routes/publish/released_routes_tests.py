@@ -8,7 +8,6 @@ import domolibrary.auth as dmda
 from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes import publish as publish_routes
 from domolibrary.routes.publish import content as publish_routes_content
 from domolibrary.routes.publish import exceptions as publish_routes_exceptions
 from domolibrary.routes.publish import publications as publish_routes_publications
@@ -30,6 +29,18 @@ def _fake(captured: dict, *, response=None, is_success=True, status=200):
         )
 
     return fake
+
+
+def _route(name):
+    """Find the route function in the one publish route module that defines it."""
+    for module in (
+        publish_routes_content,
+        publish_routes_publications,
+        publish_routes_subscriptions,
+    ):
+        if hasattr(module, name):
+            return getattr(module, name)
+    raise AttributeError(name)
 
 
 @pytest.mark.unit
@@ -134,7 +145,7 @@ async def test_read_route_issues_get_to_expected_url(monkeypatch, fn, args, suff
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake(captured, response={"ok": True}))
 
-    res = await getattr(publish_routes, fn)(token_auth, *args)
+    res = await _route(fn)(token_auth, *args)
 
     assert res.is_success
     assert captured["method"] == "GET"
@@ -151,7 +162,7 @@ async def test_read_route_raises_get_publish_error(monkeypatch, fn, args, suffix
     )
 
     with pytest.raises(publish_routes_exceptions.GET_Publish_Error):
-        await getattr(publish_routes, fn)(token_auth, *args)
+        await _route(fn)(token_auth, *args)
 
 
 @pytest.mark.unit
@@ -163,7 +174,7 @@ async def test_read_route_return_raw_skips_error(monkeypatch, fn, args, suffix):
         gd, "get_data", _fake(captured, response="nope", is_success=False, status=500)
     )
 
-    res = await getattr(publish_routes, fn)(token_auth, *args, return_raw=True)
+    res = await _route(fn)(token_auth, *args, return_raw=True)
 
     assert not res.is_success
     assert res.status == 500
@@ -178,7 +189,7 @@ async def test_write_route_sends_expected_request(
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake(captured))
 
-    res = await getattr(publish_routes, fn)(token_auth, *args)
+    res = await _route(fn)(token_auth, *args)
 
     assert res.is_success
     assert captured["method"] == method
@@ -198,7 +209,7 @@ async def test_write_route_raises_crud_publish_error(
     )
 
     with pytest.raises(publish_routes_exceptions.CRUD_Publish_Error):
-        await getattr(publish_routes, fn)(token_auth, *args)
+        await _route(fn)(token_auth, *args)
 
 
 @pytest.mark.unit
@@ -211,7 +222,7 @@ async def test_job_writes_return_raw_skips_error(monkeypatch, fn):
     )
     args = [{"name": "n"}] if fn == "create_publish_job" else ["pub-1", {"name": "n"}]
 
-    res = await getattr(publish_routes, fn)(token_auth, *args, return_raw=True)
+    res = await _route(fn)(token_auth, *args, return_raw=True)
 
     assert not res.is_success
 

@@ -9,7 +9,7 @@ in console output.
 
 **Standard Usage (Recommended)**:
 ```python
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 # Get a logger with default settings (INFO level, colored output)
 logger = get_colored_logger()
@@ -22,7 +22,7 @@ await logger.error("Something went wrong")
 
 **Configuration for Scripts/Notebooks**:
 ```python
-from domolibrary.utils.logging import set_domolibrary_logger
+from domolibrary.utils.logging.colored_logger import set_domolibrary_logger
 
 # Configure logger with custom settings
 logger = set_domolibrary_logger(
@@ -46,7 +46,7 @@ current_level = logger.get_level()  # Returns 'DEBUG', 'INFO', etc.
 
 **For Route Functions (API calls)**:
 ```python
-from domolibrary.utils.logging import log_call, LogDecoratorConfig
+from domolibrary.utils.logging.colored_logger import log_call, LogDecoratorConfig
 
 @log_call(
     level_name="route",
@@ -571,7 +571,7 @@ class ColoredLogger(CrewLogger):
         - CRITICAL: bold_red
 
     Usage:
-        >>> from domolibrary.utils.logging import get_colored_logger
+        >>> from domolibrary.utils.logging.colored_logger import get_colored_logger
         >>>
         >>> # Basic usage
         >>> logger = get_colored_logger()
@@ -932,7 +932,7 @@ def get_colored_logger(  # noqa: C901
         ... )
         >>>
         >>> # For entry points, prefer set_domolibrary_logger() instead:
-        >>> from domolibrary.utils.logging import set_domolibrary_logger
+        >>> from domolibrary.utils.logging.colored_logger import set_domolibrary_logger
         >>> logger = set_domolibrary_logger(app_name="MyApp", min_level="DEBUG")
     """
     # Always get the current global logger
@@ -1088,7 +1088,7 @@ def set_domolibrary_logger(
 
     Example:
         >>> # Option 1: Use default colored logger
-        >>> from domolibrary.utils.logging import set_domolibrary_logger
+        >>> from domolibrary.utils.logging.colored_logger import set_domolibrary_logger
         >>> logger = set_domolibrary_logger()
         >>>
         >>> # Option 2: Create with custom colors

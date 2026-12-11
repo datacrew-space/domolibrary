@@ -110,7 +110,7 @@ class ColumnRelationshipERConverter:
     graph — enabling the "where does this column come from?" use case.
 
     Example:
-        >>> from domolibrary.classes.subentity import ColumnRelationship
+        >>> from domolibrary.classes.subentity.column_relationship import ColumnRelationship
         >>> rels = {
         ...     ColumnRelationship(from_entity_id="ds-1", from_column="ID",
         ...                         to_entity_id="meta-1", to_column="ID"),

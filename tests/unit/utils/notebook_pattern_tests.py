@@ -25,10 +25,10 @@ async def test_notebook_pattern():
     print("✓ import domolibrary.classes.DomoCard as dmdc")
 
     # Verify all expected classes are accessible
-    assert hasattr(dmdc, "DomoCard")
-    assert hasattr(dmdc, "DomoCard_Default")
-    assert hasattr(dmdc, "DomoCard_DatasetsManager")
-    print("✓ All classes accessible via dmdc namespace")
+    assert hasattr(dmdc_core, "DomoCard")
+    assert hasattr(dmdc_card_default, "DomoCard_Default")
+    assert hasattr(dmdc_card_default, "DomoCard_DatasetsManager")
+    print("✓ All classes accessible from their defining modules")
 
     # Test factory pattern (what notebooks use)
     mock_auth = dmda_token.DomoTokenAuth(

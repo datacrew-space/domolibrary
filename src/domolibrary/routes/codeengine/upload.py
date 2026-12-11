@@ -6,7 +6,7 @@ Functions:
     upload_package_version: Upload Python code to a CodeEngine package
 
 Example:
-    >>> from domolibrary.routes.codeengine import upload_package_version
+    >>> from domolibrary.routes.codeengine.upload import upload_package_version
     >>> result = await upload_package_version(
     ...     auth=auth,
     ...     package_id="688afd22-6830-4a5f-be0c-9a62d1c19ed0",
@@ -85,7 +85,7 @@ async def upload_package_version(
         CodeEngine_CRUD_Error: If validation fails or deployment fails
 
     Example:
-        >>> from domolibrary.auth import DomoTokenAuth
+        >>> from domolibrary.auth.token import DomoTokenAuth
         >>> auth = DomoTokenAuth(
         ...     domo_instance="mycompany",
         ...     domo_access_token="your-token"

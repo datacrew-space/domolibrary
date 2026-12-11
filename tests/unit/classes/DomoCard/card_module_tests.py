@@ -14,18 +14,18 @@ def test_module_structure():
     print("TEST: Module Structure")
     print("=" * 80)
 
-    # Check __all__ exports
-    expected = [
-        "DomoCard",
-        "DomoCard_Default",
-        "DomoCard_DatasetsManager",
-        "Card_DownloadSourceCodeError",
-    ]
+    # Each name is defined in one module; the package itself re-exports nothing.
+    expected = {
+        "DomoCard": dmdc_core,
+        "DomoCard_Default": dmdc_card_default,
+        "DomoCard_DatasetsManager": dmdc_card_default,
+        "Card_DownloadSourceCodeError": dmdc_card_default,
+    }
 
-    for name in expected:
-        assert name in dmdc.__all__, f"{name} should be in __all__"
-        assert hasattr(dmdc, name), f"{name} should be accessible"
-        print(f"✓ {name} exported and accessible")
+    for name, module in expected.items():
+        assert hasattr(module, name), f"{name} should be defined in {module.__name__}"
+        assert not hasattr(dmdc, name), f"{name} must not be re-exported by the package"
+        print(f"✓ {name} defined in {module.__name__}")
 
     print("\n" + "=" * 80)
     print("✓ All module structure tests passed!")

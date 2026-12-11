@@ -46,7 +46,7 @@ def test_package_defines_exactly_one_domodataflows_class():
 def test_domodataflows_is_a_manager():
     assert issubclass(DomoDataflows, DomoManager)
     assert DomoDataflows is _classes_named("DomoDataflows")[0]
-    assert "DomoDataflows" in dataflow_pkg.__all__
+    assert not hasattr(dataflow_pkg, "DomoDataflows")
 
 
 async def test_get_returns_the_instances_dataflows(monkeypatch):

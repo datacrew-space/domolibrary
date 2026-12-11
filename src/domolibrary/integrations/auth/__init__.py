@@ -15,7 +15,7 @@ This module provides a flexible, extensible authentication system with multiple 
 
 Basic usage with default providers:
 ```python
-from domolibrary.integrations.auth import get_auth_with_providers
+from domolibrary.integrations.auth.core import get_auth_with_providers
 
 # Try all available methods in order
 result = await get_auth_with_providers(
@@ -49,10 +49,10 @@ result = await get_auth_with_providers(
 
 Custom provider implementation:
 ```python
-from domolibrary.integrations.auth import AuthProvider, AuthMethod
+from domolibrary.integrations.auth.core import AuthProvider, AuthMethod
 import domolibrary.auth as dmda
 from domolibrary.base.exceptions import DomoError
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -96,23 +96,3 @@ auth = await get_auth_from_onepass(
 )
 ```
 """
-
-from .core import AuthMethod, AuthProvider, AuthResult, get_auth_with_providers
-from .providers import (
-    CodeEngineAuthProvider,
-    EnvironmentAuthProvider,
-    OnePasswordAuthProvider,
-)
-
-# OnePassword utilities are available but not exported by default
-# Users can import them explicitly: from domolibrary.integrations.auth.onepassword import ...
-
-__all__ = [
-    "AuthMethod",
-    "AuthProvider",
-    "AuthResult",
-    "CodeEngineAuthProvider",
-    "EnvironmentAuthProvider",
-    "OnePasswordAuthProvider",
-    "get_auth_with_providers",
-]

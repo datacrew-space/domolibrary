@@ -91,17 +91,14 @@ def test_card_datasets_export():
     print("TEST: DomoCard_DatasetsManager Export")
     print("=" * 80)
 
-    # Verify it's in __all__
-    assert "DomoCard_DatasetsManager" in dmdc.__all__, (
-        "DomoCard_DatasetsManager should be in __all__"
-    )
+    # The package re-exports nothing; the class lives in card_default.
+    assert not hasattr(dmdc, "DomoCard_DatasetsManager")
 
     # Verify it can be imported
     from domolibrary.classes.DomoCard.card_default import DomoCard_DatasetsManager
 
     assert DomoCard_DatasetsManager is dmdc_card_default.DomoCard_DatasetsManager
 
-    print("✓ DomoCard_DatasetsManager in __all__")
     print("✓ DomoCard_DatasetsManager can be imported")
 
     print("\n" + "=" * 80)
