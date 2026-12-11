@@ -6,14 +6,15 @@ layer ends at) with their full structured context, and the fake token and the
 fake response secret must appear in none of them.
 """
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
 from cl import CrewLogger
+
+import domolibrary.auth as dmda
 from domolibrary.client import get_data as gd
 
 FAKE_TOKEN = "tok-FAKE-1780-do-not-log"
-RESPONSE_SECRET = "secret-FAKE-1780-in-body"
+RESPONSE_MARKER = "marker-FAKE-1780-in-body"
 
 
 @pytest.fixture
@@ -35,7 +36,7 @@ def records(monkeypatch):
 def _session() -> httpx.AsyncClient:
     return httpx.AsyncClient(
         transport=httpx.MockTransport(
-            lambda request: httpx.Response(200, json={"accessToken": RESPONSE_SECRET})
+            lambda request: httpx.Response(200, json={"accessToken": RESPONSE_MARKER})
         )
     )
 
@@ -54,7 +55,7 @@ def _leaks(records: list[str]) -> list[str]:
     return [
         r
         for r in records
-        if FAKE_TOKEN in r or (RESPONSE_SECRET in r and r.startswith("debug_api"))
+        if FAKE_TOKEN in r or (RESPONSE_MARKER in r and r.startswith("debug_api"))
     ]
 
 
