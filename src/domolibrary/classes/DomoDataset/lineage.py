@@ -135,7 +135,6 @@ class DomoLineageLink_Dataset(DomoLineage_Link):
         This method should be implemented by subclasses to return the appropriate entity.
         Uses DomoDataset factory to automatically detect views, federated datasets, etc.
         """
-        from ...client.context import RouteContext
         from .core import DomoDataset
 
         if context is None:

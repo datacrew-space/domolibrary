@@ -485,7 +485,9 @@ class TestGenerateLineageReport:
                 new_callable=AsyncMock,
                 side_effect=[mock_upstream_response, mock_downstream_response],
             ),
-            patch("domolibrary.classes.DomoDataset.core.DomoDataset") as MockDataset,
+            patch(
+                "domolibrary.classes.DomoDataset.ai_readiness_lineage.DomoDataset"
+            ) as MockDataset,
         ):
             MockDataset.get_by_id = AsyncMock(return_value=mock_dataset)
 
@@ -515,7 +517,7 @@ class TestGenerateLineageReport:
 
             with (
                 patch(
-                    "domolibrary.classes.subentity.lineage.lineage_link._get_lineage_link_class"
+                    "domolibrary.classes.DomoDataset.ai_readiness_lineage._get_lineage_link_class"
                 ) as mock_get_link_cls,
                 patch(
                     "domolibrary.classes.DomoDataset.ai_readiness_lineage.dmce.gather_with_concurrency",
@@ -565,7 +567,9 @@ class TestGenerateLineageReport:
                 new_callable=AsyncMock,
                 return_value=mock_upstream_response,
             ),
-            patch("domolibrary.classes.DomoDataset.core.DomoDataset") as MockDataset,
+            patch(
+                "domolibrary.classes.DomoDataset.ai_readiness_lineage.DomoDataset"
+            ) as MockDataset,
             patch(
                 "domolibrary.classes.DomoDataset.ai_readiness_lineage.dmce.gather_with_concurrency",
                 new_callable=AsyncMock,
@@ -702,7 +706,9 @@ class TestAutoFillLineageContext:
                 new_callable=AsyncMock,
                 return_value=mock_report,
             ),
-            patch("domolibrary.classes.DomoDataset.core.DomoDataset") as MockDataset,
+            patch(
+                "domolibrary.classes.DomoDataset.ai_readiness_lineage.DomoDataset"
+            ) as MockDataset,
         ):
             MockDataset.get_by_id = AsyncMock(return_value=mock_dataset)
 
@@ -752,7 +758,9 @@ class TestAutoFillLineageContext:
                 new_callable=AsyncMock,
                 return_value=mock_report,
             ),
-            patch("domolibrary.classes.DomoDataset.core.DomoDataset") as MockDataset,
+            patch(
+                "domolibrary.classes.DomoDataset.ai_readiness_lineage.DomoDataset"
+            ) as MockDataset,
         ):
             MockDataset.get_by_id = AsyncMock(return_value=mock_dataset)
 

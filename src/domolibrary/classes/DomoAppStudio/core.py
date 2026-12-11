@@ -19,8 +19,11 @@ from ...utils import (
     chunk_execution as dmce,
 )
 from .. import DomoUser as dmdu
+from ..DomoGroup import core as dmg
 from ..subentity.lineage import DomoLineage
+from ..subentity.lineage.federation_context import FederationContext
 from .definition import DomoAppStudio_DefinitionManager, DomoAppStudio_ViewsManager
+from .styling_optimizer import get_preset_by_name, optimize_app
 
 
 class DomoAppStudio_GetError(ClassError):
@@ -119,9 +122,6 @@ class DomoAppStudio(DomoEntity_w_Lineage):
             if not effective_retrieval_fn and parent_auth:
                 effective_retrieval_fn = parent_auth_for
 
-            # Local import to avoid circular dependency
-            from ..subentity.lineage.federation_context import FederationContext
-
             probe = FederationContext.from_entity_id(
                 auth=auth,
                 entity_id=str(appstudio_id),
@@ -186,8 +186,6 @@ class DomoAppStudio(DomoEntity_w_Lineage):
     ):
         if not owners or len(owners) == 0:
             return []
-
-        from ..DomoGroup import core as dmg
 
         domo_groups = []
         domo_users = []
@@ -299,8 +297,6 @@ class DomoAppStudio(DomoEntity_w_Lineage):
                 cls_instance=self, message="error getting access list"
             )
 
-        from ..DomoGroup import core as dmg
-
         s = {
             # "explicit_shared_user_count": res.response.get("explicitSharedUserCount"),
             "total_user_count": res.response.get("totalUserCount"),
@@ -383,8 +379,6 @@ class DomoAppStudio(DomoEntity_w_Lineage):
         Returns:
             The updated AppStudioDefinition.
         """
-        from .styling_optimizer import get_preset_by_name, optimize_app
-
         context = RouteContext.build_context(context=context, **context_kwargs)
         preset = get_preset_by_name(preset_name)
 

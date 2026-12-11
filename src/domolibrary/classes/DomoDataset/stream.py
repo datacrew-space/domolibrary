@@ -20,6 +20,13 @@ from ...utils import chunk_execution as dmce
 from ...utils.logging import get_colored_logger
 from ..subentity.schedule import DomoSchedule
 from .stream_configs import StreamConfig_Base
+from .stream_configs._base import _CONFIG_REGISTRY
+from .stream_configs._conformed import CONFORMED_PROPERTIES
+from .stream_configs._repr import (
+    create_stream_repr,
+    get_available_config_keys,
+    get_missing_mappings,
+)
 
 __all__ = [
     "DomoStream",
@@ -130,8 +137,6 @@ class DomoStream(DomoEntity):
         """Resolve the typed config class for a provider key."""
         if not provider_key:
             return None
-
-        from .stream_configs._base import _CONFIG_REGISTRY
 
         direct = _CONFIG_REGISTRY.get(provider_key)
         if direct:
@@ -468,8 +473,6 @@ class DomoStream(DomoEntity):
             >>> stream
             DomoStream(id='123', provider='snowflake', sql='SELECT...', database='SA_PRD')
         """
-        from .stream_configs._repr import create_stream_repr
-
         return create_stream_repr(self)
 
     @property
@@ -491,8 +494,6 @@ class DomoStream(DomoEntity):
             >>> stream._missing_mappings
             ['report_id', 'spreadsheet']  # Analytics properties not supported
         """
-        from .stream_configs._repr import get_missing_mappings
-
         return get_missing_mappings(self)
 
     @property
@@ -519,8 +520,6 @@ class DomoStream(DomoEntity):
             >>> # Add missing keys to CONFORMED_PROPERTIES registry
             >>> # Then they'll disappear from _available_config_keys
         """
-        from .stream_configs._repr import get_available_config_keys
-
         return get_available_config_keys(self)
 
     def __post_init__(self):
@@ -551,8 +550,6 @@ class DomoStream(DomoEntity):
             >>> stream._get_conformed_value("query")
             "SELECT * FROM my_table"
         """
-        from .stream_configs._conformed import CONFORMED_PROPERTIES
-
         typed = self.typed_config
         if typed is None:
             return None

@@ -35,7 +35,10 @@ from ...client.context import RouteContext
 from ...routes import datacenter as datacenter_routes
 from ...utils import chunk_execution as dmce
 from ...utils.logging import get_colored_logger
+from ..subentity.lineage import DomoLineage
+from ..subentity.lineage.lineage_link import DomoLineage_Link, _get_lineage_link_class
 from .ai_readiness import DomoDataset_AI_Readiness
+from .core import DomoDataset
 
 logger = get_colored_logger()
 
@@ -239,11 +242,6 @@ async def _fetch_upstream_lineage(
     Returns:
         List of DomoLineage_Link objects for upstream entities
     """
-    from ..subentity.lineage.lineage_link import (
-        DomoLineage_Link,
-        _get_lineage_link_class,
-    )
-
     ctx = RouteContext.build_context(context=context)
 
     res = await datacenter_routes.get_lineage_upstream(
@@ -298,9 +296,6 @@ async def _fetch_downstream_lineage(
     Returns:
         List of DomoLineage_Link objects for downstream entities
     """
-    from ..subentity.lineage import DomoLineage
-    from .core import DomoDataset
-
     ctx = RouteContext.build_context(context=context)
 
     # Create a minimal dataset reference for lineage
@@ -315,11 +310,6 @@ async def _fetch_downstream_lineage(
         pass  # Fall through to direct API call
 
     # Fallback: direct API call (original implementation)
-    from ..subentity.lineage.lineage_link import (
-        DomoLineage_Link,
-        _get_lineage_link_class,
-    )
-
     res = await datacenter_routes.get_lineage_upstream(
         auth=auth,
         entity_type="DATA_SOURCE",
@@ -448,8 +438,6 @@ async def generate_lineage_report(
     Returns:
         AIReadinessLineageReport with categorized lineage information
     """
-    from .core import DomoDataset
-
     # Fetch dataset to get the name
     try:
         dataset = await DomoDataset.get_by_id(
@@ -521,8 +509,6 @@ async def auto_fill_lineage_context(
     Returns:
         Updated DomoDataset_AI_Readiness with lineage context populated
     """
-    from .core import DomoDataset
-
     # Step 1: Generate lineage report
     report = await generate_lineage_report(
         auth=auth,

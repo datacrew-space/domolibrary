@@ -37,6 +37,7 @@ __all__ = [
 from dataclasses import dataclass
 
 from ...client.context import RouteContext
+from ...utils import chunk_execution as dmce
 from .definition import AppStudioDefinition
 
 # ============================================================================
@@ -283,8 +284,6 @@ async def optimize_app(
     Returns:
         The AppStudioDefinition after applying the preset.
     """
-    from ...utils import chunk_execution as dmce
-
     context = RouteContext.build_context(context=context, **context_kwargs)
     preset = preset or MINIMAL_LIGHT
 

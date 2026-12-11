@@ -10,6 +10,7 @@ This module provides a smart __repr__ implementation that:
 from typing import Any
 
 from ....base.exceptions import DomoError
+from ._conformed import CONFORMED_PROPERTIES
 
 
 def get_missing_mappings(stream_obj: Any) -> list[str]:
@@ -26,8 +27,6 @@ def get_missing_mappings(stream_obj: Any) -> list[str]:
         >>> get_missing_mappings(stream)
         ['query', 'database', 'warehouse']  # SQL properties not supported
     """
-    from ._conformed import CONFORMED_PROPERTIES
-
     missing = []
     provider_key = getattr(stream_obj, "data_provider_key", None)
 
@@ -63,8 +62,6 @@ def get_available_config_keys(stream_obj: Any) -> list[str]:
         >>> stream._available_config_keys
         ['role', 'authenticator', 'private_key']  # Keys not yet mapped
     """
-    from ._conformed import CONFORMED_PROPERTIES
-
     typed_config = getattr(stream_obj, "typed_config", None)
     if not typed_config:
         return []
@@ -127,8 +124,6 @@ def create_stream_repr(  # noqa: C901
         >>> print(create_stream_repr(stream))
         DomoStream(id='123', provider='snowflake', sql='SELECT...', database='SA_PRD')
     """
-    from ._conformed import CONFORMED_PROPERTIES
-
     priority_props = priority_props or ["sql", "database", "warehouse", "schema"]
 
     parts = []

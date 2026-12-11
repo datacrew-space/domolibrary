@@ -21,6 +21,7 @@ from ...utils import (
 )
 from .. import DomoUser as dmu
 from ..subentity.lineage import DomoLineage
+from ..subentity.lineage.federation_context import FederationContext
 from .access_controller import DomoPageAccessController
 from .layout import DomoPageLayout
 from .pages import DomoPages
@@ -571,9 +572,6 @@ class DomoPage(DomoPage_Default, force_register=True):
             effective_retrieval_fn = parent_auth_retrieval_fn
             if not effective_retrieval_fn and parent_auth:
                 effective_retrieval_fn = parent_auth_for
-
-            # Local import to avoid circular dependency
-            from ..subentity.lineage.federation_context import FederationContext
 
             probe = FederationContext.from_entity_id(
                 auth=auth,

@@ -9,6 +9,7 @@ import httpx
 from ...auth import DomoAuth
 from ...base.entities import DomoBase, DomoManager
 from ...client.context import RouteContext
+from ...routes import datacenter as datacenter_routes
 from ...utils import convert as cd
 
 
@@ -82,8 +83,6 @@ class DomoConnectors(DomoManager):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from ...routes import datacenter as datacenter_routes
-
         context = RouteContext.build_context(
             context=context,
             session=session,

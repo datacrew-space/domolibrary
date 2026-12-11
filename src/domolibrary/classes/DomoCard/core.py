@@ -10,7 +10,9 @@ from typing import Any
 
 from ...auth import DomoAuth
 from ...client.context import RouteContext
+from ...routes import card as card_routes
 from .card_default import DomoCard_Default
+from .kpi_builder import build_kpi_card_definition
 
 
 @dataclass
@@ -83,10 +85,6 @@ class DomoCard(DomoCard_Default, force_register=True):
         """
         # create + hydrate reuse one pooled session automatically via auth-level
         # connection reuse (RouteContext.reuse_session, default on) — no explicit
-        # session handling needed. Lazy import avoids a route<->class cycle.
-        from ...routes import card as card_routes
-        from .kpi_builder import build_kpi_card_definition
-
         if definition is None:
             envelope = build_kpi_card_definition(
                 chart_type,
@@ -131,8 +129,6 @@ class DomoCard(DomoCard_Default, force_register=True):
         **context_kwargs,
     ) -> Any:
         """Delete this card."""
-        from ...routes import card as card_routes
-
         context = RouteContext.build_context(context=context, **context_kwargs)
         return await card_routes.delete_card(
             auth=self.auth, card_id=str(self.id), context=context

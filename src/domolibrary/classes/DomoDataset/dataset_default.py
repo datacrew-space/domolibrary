@@ -22,6 +22,7 @@ from ...routes import dataset as dataset_routes
 from ...routes.dataset import (
     ShareDataset_AccessLevelEnum,
 )
+from ...routes.dataset.stream import Stream_CRUD_Error, create_stream, execute_stream
 from ...utils import convert as dmcv
 from ...utils.federation_utils import is_federated_dataset
 from ...utils.logging import get_colored_logger
@@ -490,8 +491,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             body["account"] = {"id": override_account_id}
 
         # Create the new stream+dataset
-        from ...routes.dataset.stream import Stream_CRUD_Error, create_stream
-
         res = await create_stream(auth=self.auth, body=body, context=context)
 
         if not res.is_success:
@@ -520,8 +519,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
 
         # Optionally execute the stream
         if is_execute and new_ds.stream_id:
-            from ...routes.dataset.stream import execute_stream
-
             await execute_stream(
                 auth=self.auth,
                 stream_id=str(new_ds.stream_id),

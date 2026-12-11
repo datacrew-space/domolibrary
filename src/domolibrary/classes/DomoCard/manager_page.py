@@ -13,6 +13,7 @@ from ...auth import DomoAuth
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...utils import chunk_execution as dmce
+from ..DomoPage import DomoPage
 from ..subentity.Relationships import (
     DomoRelationshipController,
     EntityType,
@@ -102,8 +103,6 @@ class DomoCard_PageManager(DomoRelationshipController):
         **context_kwargs,
     ) -> list[Any]:  # Returns list[DomoPage]
         """Get pages that include this card."""
-        from ..DomoPage import DomoPage
-
         context = RouteContext.build_context(
             context=context,
             session=session,

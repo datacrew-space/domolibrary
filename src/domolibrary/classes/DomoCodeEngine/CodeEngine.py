@@ -158,6 +158,7 @@ from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import codeengine as codeengine_routes
 from ...routes import datacenter as datacenter_routes
+from ...routes.codeengine import increment_version, upsert_package
 from ...routes.codeengine.exceptions import (
     CodeEngine_CRUD_Error,
     CodeEngine_GET_Error,
@@ -1535,8 +1536,6 @@ class DomoCodeEngine_Package(DomoEntity):
         # Determine version
         current_version = self.current_version or "1.0.0"
         if is_new_version:
-            from ...routes.codeengine import increment_version
-
             version = increment_version(current_version)
             await logger.info(
                 f"Creating new version {version} (from {current_version})"
@@ -1554,8 +1553,6 @@ class DomoCodeEngine_Package(DomoEntity):
         )
 
         # Deploy using upsert route
-        from ...routes.codeengine import upsert_package
-
         await logger.debug(f"Submitting deployment payload for version {version}")
         res = await upsert_package(
             auth=self.auth,

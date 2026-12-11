@@ -32,6 +32,7 @@ from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
 from ...routes import appstudio as appstudio_routes
 from ...utils import DictDot as util_dd
+from .. import DomoPage as dp
 
 
 def _to_plain(obj):
@@ -432,8 +433,6 @@ class DomoAppStudio_ViewsManager(DomoSubEntity):
         Returns:
             List of DomoPage instances, one per view
         """
-        from .. import DomoPage as dp
-
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         # Get view IDs from the definition

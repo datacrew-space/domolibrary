@@ -27,6 +27,7 @@ from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError, DomoError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
+from ...routes import datacenter as datacenter_routes
 from ...utils import files as dmfi
 from ...utils.logging import (
     DomoEntityObjectProcessor,
@@ -34,10 +35,13 @@ from ...utils.logging import (
     log_call,
 )
 from ..DomoAppDb import AppDbCollections
+from ..DomoDataset.lineage import DomoLineageLink_Dataset
 from ..DomoGroup.core import DomoGroup
 from ..DomoUser import DomoUser
 from ..subentity.lineage import DomoLineage
+from ..subentity.lineage.federation_context import FederationContext
 from .access_controller import DomoCardAccessController
+from .lineage import DomoLineageLink_Card
 from .manager_beastmodes import DomoCard_BeastModesManager
 from .manager_dataset import DomoCard_DatasetsManager
 from .manager_definition import DomoCard_DefinitionManager
@@ -474,9 +478,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             if not effective_retrieval_fn and parent_auth:
                 effective_retrieval_fn = parent_auth_for
 
-            # Local import to avoid circular dependency
-            from ..subentity.lineage.federation_context import FederationContext
-
             probe = FederationContext.from_entity_id(
                 auth=auth,
                 entity_id=str(card_id),
@@ -512,9 +513,7 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             )
 
         if domo_card.Lineage and (resolve_pages or resolve_datasources):
-            from ..DomoDataset.lineage import DomoLineageLink_Dataset
             from ..DomoPage.lineage import DomoLineageLink_Page
-            from .lineage import DomoLineageLink_Card
 
             card_link = DomoLineageLink_Card(
                 auth=domo_card.auth,
@@ -689,8 +688,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from ...routes import datacenter as datacenter_routes
-
         context = RouteContext.build_context(
             session=session,
             debug_api=debug_api,
