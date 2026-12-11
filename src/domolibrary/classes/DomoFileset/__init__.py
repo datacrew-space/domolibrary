@@ -17,6 +17,7 @@ from ...auth import DomoAuth
 from ...base.entities import DomoEntity, DomoManager, DomoSubEntity
 from ...client.context import RouteContext
 from ...client.response import ResponseGetData
+from ...routes import ai as ai_routes
 from ...routes import filesets as fileset_routes
 from .access_controller import DomoFilesetAccessController
 
@@ -994,8 +995,6 @@ class DomoFileset_Index(DomoSubEntity):
                 - "sources": List of {"path": str, "score": float}.
                 - "context": List of chunk dicts (only if return_context=True).
         """
-        from ...routes import ai as ai_routes
-
         context = RouteContext.build_context(
             context=context,
             session=session,

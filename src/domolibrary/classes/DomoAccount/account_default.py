@@ -530,9 +530,6 @@ class DomoAccount_Default(DomoEntity):
         """
         upsert an account in a target instance with self.Config
         """
-        # Import here to avoid circular import
-        from . import core
-
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         account_name = account_name or self.display_name or self.name
@@ -540,7 +537,9 @@ class DomoAccount_Default(DomoEntity):
             f"Upserting account {self.id} ({account_name}) to {target_auth.domo_instance}"
         )
 
-        return await core.DomoAccounts.upsert_account(
+        # DomoAccount (core.py) registers itself as the ACCOUNT class and imports this
+        # module, so it is resolved through the entity registry.
+        return await DomoEntity._entity_dispatch_registry["ACCOUNT"].upsert_account(
             auth=target_auth,
             account_name=account_name,
             account_config=deepcopy(self.Config),

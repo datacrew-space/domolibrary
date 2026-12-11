@@ -18,7 +18,7 @@ __all__ = ["MagicETL_Dataflow"]
 
 
 @dataclass
-class MagicETL_Dataflow(DomoDataflow):
+class MagicETL_Dataflow(DomoDataflow, database_type="MAGIC"):
     """DomoDataflow subclass for Magic ETL (databaseType == "MAGIC") dataflows.
 
     Adds Magic ETL-specific functionality, most notably `instructions` which

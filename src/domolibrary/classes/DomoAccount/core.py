@@ -71,6 +71,11 @@ class DomoAccount(DomoAccount_Default, force_register=True):
             **kwargs,
         )
 
+    @classmethod
+    async def upsert_account(cls, *args, **kwargs):
+        """Search for an account and create or update it; see `DomoAccounts.upsert_account`."""
+        return await DomoAccounts.upsert_account(*args, **kwargs)
+
 
 @dataclass
 class DomoAccounts(DomoManager):

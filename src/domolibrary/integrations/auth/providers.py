@@ -10,9 +10,14 @@ from __future__ import annotations
 import os
 
 import domolibrary.auth as dmda
+from domolibrary.integrations.auth_utils import (
+    get_auth_from_codeengine,
+    get_auth_from_env,
+)
 from domolibrary.utils.logging import get_colored_logger
 
-from .core import AuthMethod
+from .onepassword import get_auth_from_onepass
+from .types import AuthMethod
 
 logger = get_colored_logger()
 
@@ -47,8 +52,6 @@ class EnvironmentAuthProvider:
         )
 
         try:
-            from domolibrary.integrations.auth_utils import get_auth_from_env
-
             # Temporarily override env var if target_instance provided
             original = None
             if target_instance:
@@ -107,8 +110,6 @@ class CodeEngineAuthProvider:
         Returns:
             DomoAuth if successful, None if prerequisites missing or auth fails
         """
-        from domolibrary.integrations.auth_utils import get_auth_from_codeengine
-
         if (
             not sudo_function_instance_auth
             or not sudo_package_id
@@ -174,8 +175,6 @@ class OnePasswordAuthProvider:
         Returns:
             DomoAuth if successful, None if prerequisites missing or auth fails
         """
-
-        from .onepassword import get_auth_from_onepass
 
         if not vault_id:
             await logger.error("OnePassword auth requires vault_id")

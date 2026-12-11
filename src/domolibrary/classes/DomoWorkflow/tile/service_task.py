@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
 from ..parameter import DomoWorkflow_Parameter
 from .base import DomoWorkflow_Tile, register_tile_type
@@ -19,6 +19,16 @@ class DomoWorkflow_Tile_ServiceTask(DomoWorkflow_Tile):
     task types (None, 'artificialIntelligence', …).
     """
 
+    # taskType -> subclass built by `from_dict`. Subclasses register themselves with
+    # `class X(DomoWorkflow_Tile_ServiceTask, task_type="nebulaFunction")`.
+    _task_type_classes: ClassVar[dict[str, type[DomoWorkflow_Tile_ServiceTask]]] = {}
+
+    def __init_subclass__(cls, task_type: str | None = None, **kwargs):
+        """Register subclasses that handle one `taskType` of service task."""
+        super().__init_subclass__(**kwargs)
+        if task_type:
+            DomoWorkflow_Tile_ServiceTask._task_type_classes[task_type] = cls
+
     task_type: str | None = None
     metadata: dict = field(default_factory=dict, repr=False)
     inputs: list[DomoWorkflow_Parameter] = field(default_factory=list, repr=False)
@@ -32,16 +42,13 @@ class DomoWorkflow_Tile_ServiceTask(DomoWorkflow_Tile):
     def from_dict(
         cls, obj: dict[str, Any], index: int = 0
     ) -> DomoWorkflow_Tile_ServiceTask:
-        from .code_engine import DomoWorkflow_Tile_CodeEngine
-
         data = obj.get("data") or {}
         task_type = data.get("taskType")
 
-        # Secondary dispatch for nebulaFunction
-        if task_type == "nebulaFunction":
-            target_cls = DomoWorkflow_Tile_CodeEngine
-        else:
-            target_cls = cls
+        # Secondary dispatch by taskType (e.g. nebulaFunction -> CodeEngine tile)
+        target_cls = DomoWorkflow_Tile_ServiceTask._task_type_classes.get(
+            task_type, cls
+        )
 
         position = obj.get("position") or data.get("position") or {}
         instance = target_cls(

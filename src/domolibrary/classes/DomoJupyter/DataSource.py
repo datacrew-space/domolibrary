@@ -8,6 +8,8 @@ from typing import Any
 
 import httpx
 
+import domolibrary.routes.dataset as dataset_route
+
 from ...base.base import DomoBase
 from .. import DomoDataset as dmds
 
@@ -38,8 +40,6 @@ class DomoJupyter_DataSource(DomoBase):
         session: httpx.AsyncClient | None = None,
         debug_api: bool = False,
     ):
-        import domolibrary.routes.dataset as dataset_route
-
         try:
             self.domo_dataset = await dmds.DomoDataset.get_by_id(
                 auth=self.dj_workspace.auth,

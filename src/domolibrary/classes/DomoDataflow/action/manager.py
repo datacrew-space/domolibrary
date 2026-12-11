@@ -15,11 +15,15 @@ import httpx
 
 from ....auth import DomoAuth
 from ....client.context import RouteContext
-from ....integrations.graphs.mermaid import MermaidERDiagram
+from ....integrations.graphs.mermaid import (
+    ColumnRelationshipERConverter,
+    MermaidERDiagram,
+)
+from ....routes import dataflow as dataflow_routes
 from ...subentity import ColumnRelationship
 from ..protocols import DomoDataflowProtocol
 from .base import DomoDataflow_Action_Base
-from .sql_converter import convert_entire_workflow_to_sql_tiles
+from .sql_converter import _topo_sort_actions, convert_entire_workflow_to_sql_tiles
 from .sql_recommendations import RecommendationSet
 
 __all__ = ["DomoDataflow_Actions"]
@@ -112,8 +116,6 @@ class DomoDataflow_Actions:
             )
         else:
             # Fallback: directly fetch and update raw
-            from ....routes import dataflow as dataflow_routes
-
             res = await dataflow_routes.get_dataflow_by_id(
                 auth=self.auth,
                 dataflow_id=self.dataflow_id,
@@ -170,8 +172,6 @@ class DomoDataflow_Actions:
             >>> for action in dataflow.Actions.topo_sorted:
             ...     print(action.name)
         """
-        from .sql_converter import _topo_sort_actions
-
         return _topo_sort_actions(self.actions)
 
     @property
@@ -500,8 +500,6 @@ class DomoDataflow_Actions:
             ...     trace_from_column="Revenue",
             ... )
         """
-        from ....integrations.graphs.mermaid import ColumnRelationshipERConverter
-
         rels = self.column_relationships
         entity_names = {a.id: a.name or a.id for a in self.actions}
         diagram_title = title or getattr(self, "_dataflow_name", None)

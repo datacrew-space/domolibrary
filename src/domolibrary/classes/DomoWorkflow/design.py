@@ -12,6 +12,11 @@ from ...client.context import RouteContext
 from ...routes import workflows as workflow_routes
 from .parameter import DomoWorkflow_Parameter
 from .tile import DomoWorkflow_Edge, DomoWorkflow_Tile
+from .tile.code_engine import DomoWorkflow_Tile_CodeEngine
+from .tile.conditional import DomoWorkflow_Tile_Conditional
+from .tile.end import DomoWorkflow_Tile_End
+from .tile.misc import DomoWorkflow_Tile_UserTask
+from .tile.start import DomoWorkflow_Tile_Start
 
 __all__ = ["DomoWorkflow_Design"]
 
@@ -411,10 +416,6 @@ class DomoWorkflow_Design:
         y_step: float = 150.0,
     ) -> None:
         """Replace current tiles/edges with a start -> CodeEngine chain -> end."""
-        from .tile.code_engine import DomoWorkflow_Tile_CodeEngine
-        from .tile.end import DomoWorkflow_Tile_End
-        from .tile.start import DomoWorkflow_Tile_Start
-
         if not function_names:
             raise ValueError("function_names must contain at least one function")
 
@@ -488,12 +489,6 @@ class DomoWorkflow_Design:
         y_step: float = 150.0,
     ) -> None:
         """Build a preflight-gated workflow with an email notification branch."""
-        from .tile.code_engine import DomoWorkflow_Tile_CodeEngine
-        from .tile.conditional import DomoWorkflow_Tile_Conditional
-        from .tile.end import DomoWorkflow_Tile_End
-        from .tile.misc import DomoWorkflow_Tile_UserTask
-        from .tile.start import DomoWorkflow_Tile_Start
-
         if not success_functions:
             raise ValueError("success_functions must contain at least one function")
 

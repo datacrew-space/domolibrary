@@ -14,6 +14,7 @@ from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
     register_lineage_link,
 )
+from .core import DomoDataflow
 
 
 @register_lineage("DomoDataflow", "MagicETL_Dataflow")
@@ -32,8 +33,6 @@ class DomoLineageLink_Dataflow(DomoLineage_Link):
         *,
         context=None,
     ):
-        from .core import DomoDataflow
-
         if context is None:
             context = RouteContext(
                 session=session,

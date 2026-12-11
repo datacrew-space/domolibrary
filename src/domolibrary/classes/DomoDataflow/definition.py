@@ -20,7 +20,9 @@ from ...utils.files import upsert_folder
 from ..subentity.trigger import DomoTriggerSettings
 from .action import DomoDataflow_Actions
 from .action.base import DomoDataflow_Action_Base
+from .canvas import render_svg
 from .gui import CanvasElements
+from .layout_optimizer import optimize_canvas as _optimize
 from .protocols import DomoDataflowProtocol
 
 __all__ = ["DomoDataflow_Definition"]
@@ -361,8 +363,6 @@ class DomoDataflow_Definition:
             # or with auto-save:
             defn.optimize_canvas(save=True, version_note="Optimized layout")
         """
-        from .layout_optimizer import optimize_canvas as _optimize
-
         canvas = _optimize(self, add_sections=add_sections)
 
         if save:
@@ -379,8 +379,6 @@ class DomoDataflow_Definition:
 
     def to_svg(self, title: str | None = None) -> str:
         """Render the canvas as an SVG string (call get() first)."""
-        from .canvas import render_svg
-
         return render_svg(
             layout=self.canvas_layout(),
             edges=self.canvas_edges(),

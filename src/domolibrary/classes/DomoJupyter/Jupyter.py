@@ -19,6 +19,8 @@ from typing import Any, ClassVar
 
 import httpx
 
+import domolibrary.routes.dataset as dataset_route
+
 from ...auth import (
     DomoAuth,
     DomoFullAuth,
@@ -28,9 +30,11 @@ from ...auth import (
     DomoTokenAuth,
 )
 from ...base.entities import DomoEntity, DomoManager
+from ...base.exceptions import DomoError
 from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import jupyter as jupyter_routes
+from ...routes.account.exceptions import AccountNoMatchError
 from ...routes.jupyter import JupyterWorkspace_Error
 from ...utils import (
     chunk_execution as dmce,
@@ -39,6 +43,7 @@ from ...utils import (
     files as defi,
 )
 from ...utils.logging import get_colored_logger
+from .. import DomoAccount as domo_account_classes
 from .. import DomoDataset as dmds
 from .. import DomoUser as dmdu
 from . import (
@@ -441,14 +446,10 @@ class DomoJupyterWorkspace(DomoEntity):
         )
 
         if self.raw.get("accountConfiguration"):
-            from ...base.exceptions import DomoError
-            from ...routes.account.exceptions import AccountNoMatchError
-            from .. import DomoAccount as dmac
-
             # Fetch accounts first
             async def fetch_account(ac, context):
                 try:
-                    return await dmac.DomoAccount.get_by_id(
+                    return await domo_account_classes.DomoAccount.get_by_id(
                         auth=self.auth,
                         account_id=ac["account_id"],
                         is_use_default_account_class=is_use_default_account_class,
@@ -497,8 +498,6 @@ class DomoJupyterWorkspace(DomoEntity):
         )
 
         if self.raw.get("inputConfiguration"):
-            import domolibrary.routes.dataset as dataset_route
-
             # Fetch datasets first
             async def fetch_dataset(ic, context):
                 try:
@@ -550,8 +549,6 @@ class DomoJupyterWorkspace(DomoEntity):
         )
 
         if self.raw.get("outputConfiguration"):
-            import domolibrary.routes.dataset as dataset_route
-
             # Fetch datasets first
             async def fetch_dataset(oc, context):
                 try:

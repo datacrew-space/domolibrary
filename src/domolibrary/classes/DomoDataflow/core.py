@@ -14,6 +14,7 @@ from ..DomoJupyter import Jupyter as dmdj
 from ..subentity import lineage as dmdl
 from .definition import DomoDataflow_Definition
 from .history import DomoDataflow_History
+from .layout_optimizer import optimize_canvas as _optimize
 
 __all__ = [
     "DomoDataflow",
@@ -28,6 +29,22 @@ class DomoDataflow(DomoEntity_w_Lineage):
     """
 
     entity_type: ClassVar[str] = "DATAFLOW"
+
+    # databaseType (upper-cased) -> subclass built by `from_dict`. Subclasses register
+    # themselves with `class X(DomoDataflow, database_type="MAGIC")`.
+    _database_type_classes: ClassVar[dict[str, type[DomoDataflow]]] = {}
+
+    def __init_subclass__(cls, database_type: str | None = None, **kwargs):
+        """Register subclasses that handle one `databaseType` of dataflow."""
+        super().__init_subclass__(**kwargs)
+        if database_type:
+            DomoDataflow._database_type_classes[database_type.upper()] = cls
+
+    @classmethod
+    def _subclass_for(cls, obj: dict) -> type[DomoDataflow]:
+        """Return the class registered for the raw dataflow's `databaseType`, else `cls`."""
+        database_type = (obj.get("databaseType") or "").upper()
+        return DomoDataflow._database_type_classes.get(database_type, cls)
 
     id: str
     auth: DomoAuth = field(repr=False)
@@ -86,9 +103,7 @@ class DomoDataflow(DomoEntity_w_Lineage):
 
     @classmethod
     def from_dict(cls, auth, obj, version_id=None, version_number=None):
-        from .magic_etl import MagicETL_Dataflow  # local import — avoids circular
-
-        actual_cls = MagicETL_Dataflow if MagicETL_Dataflow._is_magic_etl(obj) else cls
+        actual_cls = cls._subclass_for(obj)
 
         domo_dataflow = actual_cls(
             auth=auth,
@@ -309,8 +324,6 @@ class DomoDataflow(DomoEntity_w_Lineage):
         )
 
         # Run optimizer
-        from .layout_optimizer import optimize_canvas as _optimize
-
         canvas = _optimize(self.Definition, add_sections=add_sections)
 
         # Optionally save

@@ -14,6 +14,7 @@ from ..base.entities import DomoEntity, DomoManager
 from ..client.context import RouteContext
 from ..client.response import ResponseGetData
 from ..routes import alerts as alert_routes
+from .alert_builder import build_alert_payload
 
 
 @dataclass(eq=False)
@@ -130,8 +131,6 @@ class DomoAlert(DomoEntity):
             return_raw: Return the raw create response instead of a DomoAlert.
             context: Optional RouteContext.
         """
-        from .alert_builder import build_alert_payload
-
         # create + hydrate reuse one pooled session via auth-level connection
         # reuse (RouteContext.reuse_session, default on).
         if body is None:

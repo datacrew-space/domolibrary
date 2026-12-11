@@ -8,74 +8,17 @@ authentication provider system.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
-from enum import Enum
-from typing import Any, Protocol
 
-import domolibrary.auth as dmda
 from domolibrary.utils.logging import get_colored_logger
 
+from .providers import (
+    CodeEngineAuthProvider,
+    EnvironmentAuthProvider,
+    OnePasswordAuthProvider,
+)
+from .types import AuthMethod, AuthProvider, AuthResult
+
 logger = get_colored_logger()
-
-
-class AuthMethod(Enum):
-    """Enum identifying authentication methods."""
-
-    CODEENGINE = "codeengine"
-    ONEPASSWORD = "onepassword"  # pragma: allowlist secret
-    ENVIRONMENT = "environment"
-    CUSTOM = "custom"
-
-
-@dataclass
-class AuthResult:
-    """
-    Result of authentication with metadata about how it was obtained.
-
-    Attributes:
-        auth: The authenticated DomoAuth instance
-        method: Which authentication method succeeded
-        details: Additional metadata (e.g., instance, account name, provider name)
-    """
-
-    auth: dmda.DomoAuth
-    method: AuthMethod
-    details: dict[str, Any]
-
-    def __str__(self):
-        return f"AuthResult(method={self.method.value}, instance={self.details.get('instance')})"
-
-
-class AuthProvider(Protocol):
-    """
-    Protocol for implementing custom auth providers.
-
-    Any class implementing this protocol can be used as an auth provider.
-    Must have a `method` attribute and implement `try_auth` method.
-
-    Example:
-        class CustomAuthProvider:
-            def __init__(self):
-                self.method = AuthMethod.CUSTOM
-
-            async def try_auth(self, **kwargs) -> dmda.DomoAuth | None:
-                # Your custom logic
-                return auth or None
-    """
-
-    method: AuthMethod
-
-    async def try_auth(self, **kwargs) -> dmda.DomoAuth | None:
-        """
-        Attempt authentication. Return None if this method unavailable or fails.
-
-        Args:
-            **kwargs: Provider-specific arguments
-
-        Returns:
-            DomoAuth instance if successful, None otherwise
-        """
-        ...
 
 
 async def get_auth_with_providers(
@@ -121,12 +64,6 @@ async def get_auth_with_providers(
 
     # Default provider order - import here to avoid circular imports
     if providers is None:
-        from .providers import (
-            CodeEngineAuthProvider,
-            EnvironmentAuthProvider,
-            OnePasswordAuthProvider,
-        )
-
         # If config_auth is provided, prioritize CodeEngine and skip Environment
         # (since we already have auth for sudo operations)
         if auth_kwargs.get("config_auth"):
