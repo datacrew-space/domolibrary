@@ -34,7 +34,7 @@ from typing import TYPE_CHECKING, Any
 from ...base.exceptions import RouteError
 from ...routes import beastmode as beastmode_routes
 from ...utils.logging import get_colored_logger
-from ..DomoCard.kpi_definition import ColumnRef, Formula
+from .formula import ColumnRef, Formula
 
 if TYPE_CHECKING:
     from ...auth import DomoAuth
