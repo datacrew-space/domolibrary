@@ -1,0 +1,53 @@
+# Publishes to PyPI with trusted publishing (OIDC). No API tokens.
+# Before the first release, register this repository, workflow file and the
+# `pypi` environment as a trusted publisher of the `domolibrary` project.
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+
+      - run: uv build
+
+      # `cl` on PyPI is an unrelated project. A release that depends on it would
+      # install the wrong package for every pip user, so refuse to publish.
+      - name: Refuse a dependency on the unrelated PyPI `cl`
+        run: |
+          if unzip -p dist/*.whl '*.dist-info/METADATA' | grep -qE '^Requires-Dist: cl([^A-Za-z0-9_.-]|$)'; then
+            echo "::error::The wheel still depends on 'cl'. Depend on 'crew-logger' once it is on PyPI."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

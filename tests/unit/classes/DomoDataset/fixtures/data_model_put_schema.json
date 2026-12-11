@@ -1,0 +1,44 @@
+{
+  "objects": {
+    "DomoStats - Activity Log": {
+      "type": "DATASET",
+      "datasource": "c29934de-1a17-45ee-b70a-5980a147f99a",
+      "include": [],
+      "exclude": [],
+      "isNew": false,
+      "cloudId": "domo"
+    },
+    "DomoStats - People": {
+      "type": "DATASET",
+      "datasource": "ef07c571-e2bf-44d4-b6d1-98f610a06173",
+      "include": [],
+      "exclude": [],
+      "isNew": false,
+      "cloudId": "domo"
+    }
+  },
+  "relationships": [
+    {
+      "left": "DomoStats - People",
+      "right": "DomoStats - Activity Log",
+      "cardinality": "one_to_many",
+      "leftKeys": [
+        {
+          "@type": "COLUMN",
+          "v": 1,
+          "columnName": "User ID"
+        }
+      ],
+      "rightKeys": [
+        {
+          "@type": "COLUMN",
+          "v": 1,
+          "columnName": "User_ID"
+        }
+      ],
+      "joinType": "INNER",
+      "primary": true,
+      "alias": null
+    }
+  ]
+}

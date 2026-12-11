@@ -1,0 +1,134 @@
+"""Test federated and published card classes using composition pattern"""
+
+import domolibrary.classes.DomoCard as dmdc
+import domolibrary.auth as dmda
+from domolibrary.base import FederationContext
+
+
+async def test_card_factory():
+    """Test that DomoCard.from_dict uses composition for federated cards"""
+
+    print("=" * 80)
+    print("TEST: Card Factory Pattern with Composition")
+    print("=" * 80)
+
+    # Create mock auth
+    mock_auth = dmda.DomoTokenAuth(
+        domo_instance="test-instance", domo_access_token="test-token"
+    )
+
+    # Test 1: Regular card
+    regular_card_data = {
+        "id": "card-123",
+        "title": "Regular Card",
+        "type": "kpi",
+        "isFederated": False,
+    }
+
+    card = dmdc.DomoCard.from_dict(auth=mock_auth, obj=regular_card_data)
+    assert isinstance(card, dmdc.DomoCard), "Regular card should be DomoCard"
+    assert card.id == "card-123"
+    assert card.title == "Regular Card"
+    assert not card.is_federated, "Regular card should not be federated"
+    # Federation helper is initialized for all cards but only used for federated ones
+    assert card.Federation is not None, "Federation helper initialized in __post_init__"
+    print(f"✓ Regular card: {type(card).__name__}")
+
+    # Test 2: Federated card uses composition
+    federated_card_data = {
+        "id": "card-456",
+        "title": "Federated Card",
+        "type": "kpi",
+        "isFederated": True,
+    }
+
+    fed_card = dmdc.DomoCard.from_dict(auth=mock_auth, obj=federated_card_data)
+    assert isinstance(fed_card, dmdc.DomoCard), "Federated card should be DomoCard"
+    assert fed_card.id == "card-456"
+    assert fed_card.title == "Federated Card"
+    assert fed_card.is_federated, "Card should be marked as federated"
+    assert fed_card.Federation is not None, (
+        "Federated card should have Federation helper"
+    )
+    assert isinstance(fed_card.Federation, FederationContext), (
+        "Federation helper should be FederationContext"
+    )
+    print(
+        f"✓ Federated card uses composition: {type(fed_card).__name__} with .Federation"
+    )
+
+    # Test 3: Check _is_federated method
+    assert not dmdc.DomoCard._is_federated(regular_card_data)
+    assert dmdc.DomoCard._is_federated(federated_card_data)
+    print("✓ _is_federated() method works correctly")
+
+    print("\n" + "=" * 80)
+    print("✓ All factory tests passed!")
+    print("=" * 80)
+
+
+def test_card_composition():
+    """Test composition pattern for federated cards"""
+
+    print("\n" + "=" * 80)
+    print("TEST: Card Composition Pattern")
+    print("=" * 80)
+
+    from domolibrary.base.entities import DomoEntity_w_Lineage
+
+    # Check DomoCard_Default
+    assert issubclass(dmdc.DomoCard_Default, DomoEntity_w_Lineage), (
+        "DomoCard_Default should inherit from DomoEntity_w_Lineage"
+    )
+    print("✓ DomoCard_Default inherits from DomoEntity_w_Lineage")
+
+    # Check DomoCard factory
+    assert issubclass(dmdc.DomoCard, dmdc.DomoCard_Default), (
+        "DomoCard should inherit from DomoCard_Default"
+    )
+    print("✓ DomoCard inherits from DomoCard_Default")
+
+    # Check that DomoCard instances support federation via composition
+    assert hasattr(dmdc.DomoCard, "enable_federation_support"), (
+        "DomoCard should have enable_federation_support method (from base class)"
+    )
+    print("✓ DomoCard supports federation via composition")
+
+    print("\n" + "=" * 80)
+    print("✓ All composition tests passed!")
+    print("=" * 80)
+
+
+def test_card_exports():
+    """Test that all classes are exported"""
+
+    print("\n" + "=" * 80)
+    print("TEST: Card Exports")
+    print("=" * 80)
+
+    expected_exports = [
+        "DomoCard_Default",
+        "DomoCard",
+        "DomoCard_DatasetsManager",
+        "Card_DownloadSourceCodeError",
+    ]
+
+    for export in expected_exports:
+        assert export in dmdc.__all__, f"{export} should be in __all__"
+        print(f"✓ {export} exported")
+
+    print("\n" + "=" * 80)
+    print("✓ All export tests passed!")
+    print("=" * 80)
+
+
+if __name__ == "__main__":
+    import asyncio
+
+    asyncio.run(test_card_factory())
+    test_card_composition()
+    test_card_exports()
+
+    print("\n" + "=" * 80)
+    print("🎉 ALL TESTS PASSED!")
+    print("=" * 80)

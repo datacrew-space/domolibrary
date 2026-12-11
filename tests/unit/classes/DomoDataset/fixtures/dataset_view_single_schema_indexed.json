@@ -1,0 +1,185 @@
+{
+  "name": null,
+  "tables": [
+    {
+      "columns": [
+        {
+          "name": "Type",
+          "id": "Type",
+          "type": "STRING",
+          "visible": true,
+          "order": 0,
+          "referenceDataSourceId": "989505c9-3068-4c7d-8677-a5da2a2b9d1b"
+        },
+        {
+          "name": "Key",
+          "id": "Key",
+          "type": "STRING",
+          "visible": true,
+          "order": 1,
+          "referenceDataSourceId": "989505c9-3068-4c7d-8677-a5da2a2b9d1b"
+        },
+        {
+          "name": "Value",
+          "id": "Value",
+          "type": "STRING",
+          "visible": true,
+          "order": 2,
+          "referenceDataSourceId": "989505c9-3068-4c7d-8677-a5da2a2b9d1b"
+        }
+      ]
+    }
+  ],
+  "select": {
+    "@type": "SELECT",
+    "selectBody": {
+      "@type": "PLAIN_SELECT",
+      "selectItems": [
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Type`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "Type"
+          }
+        },
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Key`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "Key"
+          }
+        },
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Value`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "Value"
+          }
+        }
+      ],
+      "fromItem": {
+        "@type": "TABLE",
+        "v": 1,
+        "name": "`f2ed7610-66de-4247-9b85-bc3c680b980b`",
+        "alias": {
+          "v": 1,
+          "name": "base"
+        }
+      },
+      "offsetBeforeLimit": false
+    }
+  },
+  "dataSourceId": "989505c9-3068-4c7d-8677-a5da2a2b9d1b",
+  "versionId": "1",
+  "viewTemplate": {
+    "select": {
+      "@type": "SELECT",
+      "selectBody": {
+        "@type": "PLAIN_SELECT",
+        "selectItems": [
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Type"
+            }
+          },
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Key"
+            }
+          },
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Value"
+            }
+          }
+        ],
+        "fromItem": {
+          "@type": "TABLE",
+          "v": 1,
+          "name": "`f2ed7610-66de-4247-9b85-bc3c680b980b`",
+          "alias": {
+            "v": 1,
+            "name": "base"
+          }
+        },
+        "offsetBeforeLimit": false
+      }
+    },
+    "fromItemInfo": {
+      "mapping": {
+        "columnInfo": {
+          "Key": {
+            "formattedExpression": "`base`.`Key`",
+            "type": "STRING",
+            "aggregated": false
+          },
+          "Type": {
+            "formattedExpression": "`base`.`Type`",
+            "type": "STRING",
+            "aggregated": false
+          },
+          "Value": {
+            "formattedExpression": "`base`.`Value`",
+            "type": "STRING",
+            "aggregated": false
+          }
+        }
+      }
+    },
+    "version": "jsql"
+  }
+}

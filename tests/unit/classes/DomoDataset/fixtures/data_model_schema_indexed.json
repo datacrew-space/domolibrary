@@ -1,0 +1,392 @@
+{
+  "name": "model",
+  "tables": [
+    {
+      "columns": [],
+      "modeledColumns": {
+        "objects": [
+          {
+            "name": "DomoStats - Activity Log",
+            "object": "DomoStats - Activity Log"
+          },
+          {
+            "name": "DomoStats - People",
+            "object": "DomoStats - People"
+          }
+        ],
+        "columns": {
+          "DomoStats - Activity Log": [
+            {
+              "name": "User_ID",
+              "id": "User_ID",
+              "type": "STRING",
+              "visible": true,
+              "order": 16,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Type",
+              "id": "Type",
+              "type": "STRING",
+              "visible": true,
+              "order": 15,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Source_ID",
+              "id": "Source_ID",
+              "type": "STRING",
+              "visible": true,
+              "order": 14,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Name",
+              "id": "Name",
+              "type": "STRING",
+              "visible": true,
+              "order": 10,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Action",
+              "id": "Action",
+              "type": "STRING",
+              "visible": true,
+              "order": 2,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Object_Type",
+              "id": "Object_Type",
+              "type": "STRING",
+              "visible": true,
+              "order": 13,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Object_ID",
+              "id": "Object_ID",
+              "type": "STRING",
+              "visible": true,
+              "order": 11,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Object_Name",
+              "id": "Object_Name",
+              "type": "STRING",
+              "visible": true,
+              "order": 12,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "IP_Address",
+              "id": "IP_Address",
+              "type": "STRING",
+              "visible": true,
+              "order": 9,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Authentication_Method",
+              "id": "Authentication_Method",
+              "type": "STRING",
+              "visible": true,
+              "order": 3,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Event_Time",
+              "id": "Event_Time",
+              "type": "DATETIME",
+              "visible": true,
+              "order": 8,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Device",
+              "id": "Device",
+              "type": "STRING",
+              "visible": true,
+              "order": 6,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Browser_Details",
+              "id": "Browser_Details",
+              "type": "STRING",
+              "visible": true,
+              "order": 4,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Event_ID",
+              "id": "Event_ID",
+              "type": "STRING",
+              "visible": true,
+              "order": 7,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "Client_ID",
+              "id": "Client_ID",
+              "type": "STRING",
+              "visible": true,
+              "order": 5,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "_BATCH_ID_",
+              "id": "_BATCH_ID_",
+              "type": "DOUBLE",
+              "visible": true,
+              "order": 0,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            },
+            {
+              "name": "_BATCH_LAST_RUN_",
+              "id": "_BATCH_LAST_RUN_",
+              "type": "DATETIME",
+              "visible": true,
+              "order": 1,
+              "referenceDataSourceId": "c29934de-1a17-45ee-b70a-5980a147f99a"
+            }
+          ],
+          "DomoStats - People": [
+            {
+              "name": "Display Name",
+              "id": "Display Name",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Role ID",
+              "id": "Role ID",
+              "type": "LONG",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Role",
+              "id": "Role",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Title",
+              "id": "Title",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Email",
+              "id": "Email",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Alternate Email",
+              "id": "Alternate Email",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Profile Picture URL",
+              "id": "Profile Picture URL",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Phone Number",
+              "id": "Phone Number",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Desk Phone Number",
+              "id": "Desk Phone Number",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Employee Number",
+              "id": "Employee Number",
+              "type": "LONG",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Employee ID",
+              "id": "Employee ID",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Location",
+              "id": "Location",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Locale",
+              "id": "Locale",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Timezone",
+              "id": "Timezone",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Department",
+              "id": "Department",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "User ID",
+              "id": "User ID",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Last Login",
+              "id": "Last Login",
+              "type": "DATETIME",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Password Created",
+              "id": "Password Created",
+              "type": "DATETIME",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Account Locked",
+              "id": "Account Locked",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Profile Picture",
+              "id": "Profile Picture",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Org Chart",
+              "id": "Org Chart",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Two Factor Enabled",
+              "id": "Two Factor Enabled",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Created Date",
+              "id": "Created Date",
+              "type": "DATETIME",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Last updated Date",
+              "id": "Last updated Date",
+              "type": "DATETIME",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "Created By User ID",
+              "id": "Created By User ID",
+              "type": "STRING",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "_BATCH_ID_",
+              "id": "_BATCH_ID_",
+              "type": "DOUBLE",
+              "visible": true,
+              "order": 0
+            },
+            {
+              "name": "_BATCH_LAST_RUN_",
+              "id": "_BATCH_LAST_RUN_",
+              "type": "DATETIME",
+              "visible": true,
+              "order": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "model": {
+    "objects": {
+      "DomoStats - Activity Log": {
+        "type": "DATASET",
+        "datasource": "c29934de-1a17-45ee-b70a-5980a147f99a",
+        "include": [],
+        "exclude": []
+      },
+      "DomoStats - People": {
+        "type": "DATASET",
+        "datasource": "ef07c571-e2bf-44d4-b6d1-98f610a06173",
+        "include": [],
+        "exclude": []
+      }
+    },
+    "relationships": [
+      {
+        "left": "DomoStats - People",
+        "right": "DomoStats - Activity Log",
+        "cardinality": "one_to_many",
+        "leftKeys": [
+          {
+            "@type": "COLUMN",
+            "v": 1,
+            "columnName": "`User ID`"
+          }
+        ],
+        "rightKeys": [
+          {
+            "@type": "COLUMN",
+            "v": 1,
+            "columnName": "User_ID"
+          }
+        ],
+        "joinType": "INNER",
+        "primary": true
+      }
+    ]
+  },
+  "dataSourceId": "d79d458e-7959-4caa-9114-a4aba4c04e8a",
+  "versionId": "0"
+}

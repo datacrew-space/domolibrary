@@ -1,0 +1,92 @@
+# API reference site. Build locally with:
+#   uv sync --group docs --extra mcp --extra analysis && uv run mkdocs serve
+# The reference/ tree is generated in memory by scripts/gen_ref_pages.py.
+site_name: domolibrary
+site_description: Async Python SDK for the Domo REST APIs
+repo_url: https://github.com/datacrew-space/domolibrary
+repo_name: datacrew-space/domolibrary
+docs_dir: apidocs
+
+extra_css:
+  - stylesheets/extra.css
+
+nav:
+  - Home: index.md
+  - Get started:
+      - Install: getting-started/install.md
+      - Authenticating to Domo: guides/authenticating-to-domo.md
+      - Your first script: getting-started/first-script.md
+  - Concepts:
+      - How domolibrary is organised: concepts/how-it-is-organised.md
+      - Errors: concepts/errors.md
+      - Glossary: concepts/glossary.md
+  - Recipes:
+      - Find users and set a custom attribute: recipes/users.md
+      - Run a dataflow and check its status: recipes/dataflows.md
+      - Read a DataSet's schema: recipes/datasets.md
+      - List Jupyter workspaces and spot unused ones: recipes/jupyter.md
+  - Guides:
+      - Managing Jupyter Workspaces: guides/jupyter-workspaces.md
+      - Using domolibrary with an AI agent: guides/ai-agents.md
+  - About:
+      - Requirements and compatibility: about/requirements.md
+      - License: about/license.md
+      - Changelog: about/changelog.md
+      - Stability and versioning: about/stability.md
+      - MCP server setup: about/mcp-server.md
+  - API Reference: reference/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - content.code.copy
+
+plugins:
+  - search
+  - gen-files:
+      scripts:
+        - scripts/gen_ref_pages.py
+  - literate-nav:
+      nav_file: SUMMARY.md
+  - section-index
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_source: true
+            show_root_heading: true
+            show_root_full_path: false
+            merge_init_into_class: true
+            separate_signature: true
+            show_signature_annotations: true
+            signature_crossrefs: true
+            scoped_crossrefs: true
+            filters: ["!^_"]
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - toc:
+      permalink: true

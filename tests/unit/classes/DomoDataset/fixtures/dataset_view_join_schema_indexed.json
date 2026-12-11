@@ -1,0 +1,568 @@
+{
+  "name": null,
+  "tables": [
+    {
+      "columns": [
+        {
+          "name": "Name",
+          "id": "Name",
+          "type": "STRING",
+          "aggregated": true,
+          "visible": true,
+          "order": 0,
+          "referenceDataSourceId": "372e3e8e-45c0-454a-90b0-b38083db5576"
+        },
+        {
+          "name": "Description",
+          "id": "Description",
+          "type": "STRING",
+          "aggregated": true,
+          "visible": true,
+          "order": 1,
+          "referenceDataSourceId": "372e3e8e-45c0-454a-90b0-b38083db5576"
+        },
+        {
+          "name": "AnnualRevenue",
+          "id": "AnnualRevenue",
+          "type": "DOUBLE",
+          "aggregated": true,
+          "visible": true,
+          "order": 2,
+          "referenceDataSourceId": "372e3e8e-45c0-454a-90b0-b38083db5576"
+        },
+        {
+          "name": "Count Id",
+          "id": "Count Id",
+          "type": "LONG",
+          "aggregated": true,
+          "visible": true,
+          "order": 2,
+          "referenceDataSourceId": "372e3e8e-45c0-454a-90b0-b38083db5576"
+        },
+        {
+          "name": "Id",
+          "id": "Id",
+          "type": "STRING",
+          "aggregated": true,
+          "visible": true,
+          "order": 3,
+          "referenceDataSourceId": "372e3e8e-45c0-454a-90b0-b38083db5576"
+        },
+        {
+          "name": "Comments",
+          "id": "Comments",
+          "type": "STRING",
+          "aggregated": true,
+          "visible": true,
+          "order": 4,
+          "referenceDataSourceId": "372e3e8e-45c0-454a-90b0-b38083db5576"
+        },
+        {
+          "name": "Date",
+          "id": "Date",
+          "type": "DATE",
+          "aggregated": true,
+          "visible": true,
+          "order": 5,
+          "referenceDataSourceId": "372e3e8e-45c0-454a-90b0-b38083db5576"
+        }
+      ]
+    }
+  ],
+  "select": {
+    "@type": "SELECT",
+    "selectBody": {
+      "@type": "PLAIN_SELECT",
+      "selectItems": [
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Name`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "Name"
+          }
+        },
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Description`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "Description"
+          }
+        },
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`AnnualRevenue`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "AnnualRevenue"
+          }
+        },
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Id`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "Id"
+          }
+        },
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`d45ee894-0e6d-4a87-a605-51151ab1c540`"
+            },
+            "columnName": "`Comments`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "Comments"
+          }
+        },
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`d45ee894-0e6d-4a87-a605-51151ab1c540`"
+            },
+            "columnName": "`Date`"
+          },
+          "alias": {
+            "v": 1,
+            "name": "Date"
+          }
+        },
+        {
+          "@type": "SELECT_EXPRESSION_ITEM",
+          "expression": {
+            "@type": "FUNCTION",
+            "v": 1,
+            "name": "COUNT",
+            "parameters": {
+              "@type": "EXPRESSION_LIST",
+              "expressions": [
+                {
+                  "@type": "COLUMN",
+                  "v": 1,
+                  "table": {
+                    "@type": "TABLE",
+                    "v": 1,
+                    "name": "`base`"
+                  },
+                  "columnName": "`Id`"
+                }
+              ]
+            }
+          },
+          "alias": {
+            "v": 1,
+            "name": "`Count Id`"
+          }
+        }
+      ],
+      "fromItem": {
+        "@type": "TABLE",
+        "v": 1,
+        "name": "`91729153-429b-4325-8db5-f92e653d82ce`",
+        "alias": {
+          "v": 1,
+          "name": "base"
+        }
+      },
+      "joins": [
+        {
+          "left": true,
+          "rightItem": {
+            "@type": "TABLE",
+            "v": 1,
+            "name": "`d45ee894-0e6d-4a87-a605-51151ab1c540`"
+          },
+          "onExpression": {
+            "@type": "EQUALS_TO",
+            "leftExpression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "`base`"
+              },
+              "columnName": "`Id`"
+            },
+            "rightExpression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "`d45ee894-0e6d-4a87-a605-51151ab1c540`"
+              },
+              "columnName": "`Linked Id`"
+            }
+          }
+        }
+      ],
+      "groupBy": {
+        "groupByExpressions": [
+          {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Description`"
+          },
+          {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`d45ee894-0e6d-4a87-a605-51151ab1c540`"
+            },
+            "columnName": "`Comments`"
+          },
+          {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Id`"
+          },
+          {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`AnnualRevenue`"
+          },
+          {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`base`"
+            },
+            "columnName": "`Name`"
+          },
+          {
+            "@type": "COLUMN",
+            "v": 1,
+            "table": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "`d45ee894-0e6d-4a87-a605-51151ab1c540`"
+            },
+            "columnName": "`Date`"
+          }
+        ]
+      },
+      "offsetBeforeLimit": false
+    }
+  },
+  "dataSourceId": "372e3e8e-45c0-454a-90b0-b38083db5576",
+  "versionId": "1",
+  "viewTemplate": {
+    "select": {
+      "@type": "SELECT",
+      "selectBody": {
+        "@type": "PLAIN_SELECT",
+        "selectItems": [
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Name"
+            }
+          },
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Description"
+            }
+          },
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "AnnualRevenue"
+            }
+          },
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Id"
+            }
+          },
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Comments"
+            }
+          },
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Date"
+            }
+          },
+          {
+            "@type": "SELECT_EXPRESSION_ITEM",
+            "expression": {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "`Count Id`"
+            }
+          }
+        ],
+        "fromItem": {
+          "@type": "TABLE",
+          "v": 1,
+          "name": "`91729153-429b-4325-8db5-f92e653d82ce`",
+          "alias": {
+            "v": 1,
+            "name": "base"
+          }
+        },
+        "joins": [
+          {
+            "left": true,
+            "rightItem": {
+              "@type": "TABLE",
+              "v": 1,
+              "name": "d45ee894-0e6d-4a87-a605-51151ab1c540"
+            },
+            "onExpression": {
+              "@type": "EQUALS_TO",
+              "leftExpression": {
+                "@type": "COLUMN",
+                "v": 1,
+                "table": {
+                  "@type": "TABLE",
+                  "v": 1,
+                  "name": "mapping"
+                },
+                "columnName": "Id"
+              },
+              "rightExpression": {
+                "@type": "COLUMN",
+                "v": 1,
+                "table": {
+                  "@type": "TABLE",
+                  "v": 1,
+                  "name": "`d45ee894-0e6d-4a87-a605-51151ab1c540`"
+                },
+                "columnName": "`Linked Id`"
+              }
+            }
+          }
+        ],
+        "groupBy": {
+          "groupByExpressions": [
+            {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Description"
+            },
+            {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Comments"
+            },
+            {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Id"
+            },
+            {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "AnnualRevenue"
+            },
+            {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Name"
+            },
+            {
+              "@type": "COLUMN",
+              "v": 1,
+              "table": {
+                "@type": "TABLE",
+                "v": 1,
+                "name": "mapping"
+              },
+              "columnName": "Date"
+            }
+          ]
+        },
+        "offsetBeforeLimit": false
+      }
+    },
+    "fromItemInfo": {
+      "mapping": {
+        "columnInfo": {
+          "AnnualRevenue": {
+            "formattedExpression": "`base`.`AnnualRevenue`",
+            "type": "DOUBLE",
+            "aggregated": false
+          },
+          "Comments": {
+            "formattedExpression": "`d45ee894-0e6d-4a87-a605-51151ab1c540`.`Comments`",
+            "type": "STRING",
+            "aggregated": false
+          },
+          "Count Id": {
+            "formattedExpression": "COUNT(`Id`)",
+            "type": "LONG",
+            "aggregated": true
+          },
+          "Date": {
+            "formattedExpression": "`d45ee894-0e6d-4a87-a605-51151ab1c540`.`Date`",
+            "type": "DATE",
+            "aggregated": false
+          },
+          "Description": {
+            "formattedExpression": "`base`.`Description`",
+            "type": "STRING",
+            "aggregated": false
+          },
+          "Id": {
+            "formattedExpression": "`base`.`Id`",
+            "type": "STRING",
+            "aggregated": false
+          },
+          "Name": {
+            "formattedExpression": "`base`.`Name`",
+            "type": "STRING",
+            "aggregated": false
+          }
+        }
+      }
+    },
+    "version": "jsql-linkeddataset"
+  }
+}

@@ -1,0 +1,94 @@
+.env
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+**/*.ipynb
+
+# pyenv
+.python-version
+
+# mypy
+.mypy_cache/
+.dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# Ruff cache
+.ruff_cache/
+
+# VS Code
+.vscode/
+
+# Local virtual environment
+.venv/
+env/
+venv/
+ENV/
+
+# Logs and sensitive output
+*.log
+**/LOGGER/
+**/LOGS/
+**/EXPORTS/
+
+# Backup / temp files
+*.bak
+*.backup
+*.swp
+*~
+~*
+_tmp*
+tmp*
+
+# System files
+.DS_Store
+Thumbs.db
+
+# mkdocs build output (apidocs/reference/ is generated in-memory at build
+# time by scripts/gen_ref_pages.py and never touches disk — nothing to
+# ignore there)
+site/

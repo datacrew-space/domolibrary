@@ -1,0 +1,147 @@
+/* domolibrary docs — design tokens adapted from the Dribbble design system
+   (styles.refero.design reference), mapped onto mkdocs-material variables.
+   Monochrome canvas + one magenta accent, flat surfaces, 8px radii,
+   Mona Sans type. Dark scheme keeps Material slate with token accents. */
+
+@import url('https://cdn.jsdelivr.net/fontsource/css/mona-sans@latest/index.css');
+@import url('https://cdn.jsdelivr.net/fontsource/css/jetbrains-mono@latest/index.css');
+
+:root {
+  /* --- Dribbble system tokens --- */
+  --dc-pink: #ea4c89;          /* brand signature accent — sparing */
+  --dc-midnight-ink: #0d0c22;  /* primary text, dark fills */
+  --dc-deep-plum: #060318;     /* header band, darkest surface */
+  --dc-charcoal-plum: #3d3d4e; /* secondary UI */
+  --dc-muted-plum: #524b63;    /* lower-emphasis dark text */
+  --dc-smoke: #6e6d7a;         /* secondary/muted body text */
+  --dc-fog: #9e9ea7;           /* tertiary text, placeholders */
+  --dc-mist: #f3f3f6;          /* soft surface (code, inputs, wells) */
+  --dc-frost-border: #e2e8f2;  /* hairlines */
+  --dc-paper: #ffffff;         /* canvas */
+
+  --dc-font-sans: 'Mona Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --dc-font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* --- map onto mkdocs-material (light scheme) --- */
+  --md-text-font: var(--dc-font-sans);
+  --md-code-font: var(--dc-font-mono);
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-fg-color: var(--dc-midnight-ink);
+  --md-default-fg-color--light: var(--dc-muted-plum);
+  --md-default-fg-color--lighter: var(--dc-smoke);
+  --md-default-fg-color--lightest: var(--dc-fog);
+  --md-default-bg-color: var(--dc-paper);
+  --md-primary-fg-color: var(--dc-deep-plum);      /* header band */
+  --md-accent-fg-color: var(--dc-pink);            /* accent moments */
+  --md-typeset-a-color: var(--dc-pink);            /* links */
+  --md-code-bg-color: var(--dc-mist);
+  --md-code-fg-color: var(--dc-midnight-ink);
+}
+
+/* --- Body copy: 16px base, doc-appropriate rhythm (system runs 13–14px
+       for UI; long-form docs keep a looser 1.6) --- */
+.md-typeset {
+  font-size: 0.82rem;
+  line-height: 1.65;
+  letter-spacing: -0.003em;
+}
+.md-typeset p, .md-typeset li { margin-block: 0.5em; }
+
+/* --- Headings: near-black, tight tracking, quiet h2 rule --- */
+.md-typeset h1, .md-typeset h2, .md-typeset h3, .md-typeset h4 {
+  color: var(--dc-midnight-ink);
+  letter-spacing: -0.02em;
+}
+.md-typeset h1 { font-weight: 700; }
+.md-typeset h2 {
+  font-weight: 650;
+  margin-top: 2.2em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--dc-frost-border);
+}
+.md-typeset h3 { font-weight: 600; margin-top: 1.8em; }
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3,
+[data-md-color-scheme="slate"] .md-typeset h4 {
+  color: var(--md-default-fg-color);
+}
+
+/* --- Header: flat deep-plum band, no shadow (system rule) --- */
+[data-md-color-scheme="default"] .md-header {
+  background: var(--dc-deep-plum);
+  box-shadow: none;
+}
+.md-tabs { background: var(--dc-deep-plum); }
+
+/* --- Code: mist panel, 8px radius, hairline edge, no shadow --- */
+.md-typeset .highlight {
+  border-radius: 8px;
+  border: 1px solid var(--dc-frost-border);
+  box-shadow: none;
+  margin: 1.1em 0;
+}
+[data-md-color-scheme="default"] .md-typeset .highlight {
+  background: var(--dc-mist);
+}
+[data-md-color-scheme="default"] .md-typeset .highlight pre {
+  background: transparent;
+  color: var(--dc-midnight-ink);
+}
+.md-typeset .highlight pre { padding: 1em 1.2em; line-height: 1.6; }
+.md-typeset code { font-size: 0.82em; border-radius: 4px; padding: 0.1em 0.35em; }
+[data-md-color-scheme="default"] .md-typeset :not(pre) > code {
+  background: var(--dc-mist);
+  color: var(--dc-midnight-ink);
+  font-weight: 500;
+}
+
+/* --- Tables: white card, hairlines, airy cells --- */
+.md-typeset table:not([class]) {
+  border-radius: 8px;
+  border: 1px solid var(--dc-frost-border);
+  overflow: hidden;
+  font-size: 0.76rem;
+  box-shadow: none;
+}
+.md-typeset table:not([class]) th {
+  font-weight: 600;
+  padding: 0.7em 1em;
+}
+[data-md-color-scheme="default"] .md-typeset table:not([class]) th {
+  background: var(--dc-mist);
+}
+.md-typeset table:not([class]) td {
+  padding: 0.65em 1em;
+  border-top: 1px solid var(--dc-frost-border);
+}
+
+/* --- Admonitions: flat, 8px radius, hairline --- */
+.md-typeset .admonition, .md-typeset details {
+  border-radius: 8px;
+  border: 1px solid var(--dc-frost-border);
+  box-shadow: none;
+}
+.md-typeset .admonition-title, .md-typeset summary { font-weight: 600; }
+
+/* --- Links: the one magenta moment, quiet until hovered --- */
+.md-typeset a { text-decoration: none; }
+.md-typeset a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* --- Buttons / accents: pink reserved for brand moments --- */
+.md-typeset .md-button--primary, .md-button--primary {
+  background: var(--dc-pink);
+  border-color: var(--dc-pink);
+  border-radius: 8px;
+}
+
+/* --- mkdocstrings: gentle indent rail --- */
+.md-typeset .doc-contents {
+  padding-left: 1.2em;
+  border-left: 2px solid var(--dc-frost-border);
+}
+
+/* --- TOC: quieter meta text --- */
+.md-nav--secondary .md-nav__link { font-size: 0.7rem; }

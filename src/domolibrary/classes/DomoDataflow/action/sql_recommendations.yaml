@@ -1,0 +1,30 @@
+# Package-default recommendations for Magic ETL -> SQL conversion.
+#
+# Each rule sets one directive for the tiles it matches. Match keys, most to least specific:
+#   action_type + operation, action_type, operation, neither (default).
+# A project override file uses the same schema; at the same level a project rule beats a package rule.
+#
+# Directives:
+#   rewrite_functions  mapping of SQL function name -> preferred name, applied to generated expressions
+#   statement          SELECT or ALTER: the statement style for column alterations
+#   placement          advice on where a join belongs in the flow (cited in the output, not executed)
+version: 1
+rules:
+  - id: formula-prefer-coalesce
+    operation: formula
+    directive: rewrite_functions
+    value:
+      IFNULL: COALESCE
+    why: COALESCE is ANSI SQL and takes more than two arguments; IFNULL is MySQL-only.
+
+  - id: join-new-join-late
+    operation: join
+    directive: placement
+    value: new_join_late
+    why: A new join placed late in the flow runs over fewer rows than the same join near the source.
+
+  - id: alter-prefer-alter
+    operation: alter
+    directive: statement
+    value: ALTER
+    why: ALTER states exactly which columns change; SELECT restates every column and hides the change.

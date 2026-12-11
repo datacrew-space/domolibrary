@@ -1,0 +1,47 @@
+{
+  "id": "d79d458e-7959-4caa-9114-a4aba4c04e8a",
+  "displayType": "data-model",
+  "dataProviderType": "data-model",
+  "dataProviderKey": "data-model",
+  "type": "data-model",
+  "name": "New Model",
+  "description": "DomoStats Data Model",
+  "owner": {
+    "id": "95425959",
+    "name": "Example Owner",
+    "type": "USER",
+    "group": false
+  },
+  "status": "SUCCESS",
+  "created": 1777564358000,
+  "lastTouched": 1780332944000,
+  "lastUpdated": 1780332943147,
+  "rowCount": 0,
+  "columnCount": 0,
+  "cardInfo": {
+    "cardCount": 0,
+    "cardViewCount": 0
+  },
+  "properties": {
+    "formulas": {
+      "formulas": {}
+    }
+  },
+  "state": "IDLE",
+  "validConfiguration": true,
+  "validAccount": true,
+  "streamId": 2368,
+  "transportType": "VIEW",
+  "adc": false,
+  "adcExternal": false,
+  "masked": false,
+  "currentUserFullAccess": true,
+  "cloudId": "domo",
+  "cloudName": "Domo",
+  "permissions": "NONE",
+  "hidden": false,
+  "scheduleActive": true,
+  "datasetCount": 2,
+  "cryoStatus": "ADRENALINE",
+  "cloudEngine": "domo"
+}

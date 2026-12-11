@@ -1,0 +1,47 @@
+{
+  "id": "989505c9-3068-4c7d-8677-a5da2a2b9d1b",
+  "displayType": "dataset-view",
+  "dataProviderType": "dataset-view",
+  "dataProviderKey": "dataset-view",
+  "type": "dataset-view",
+  "name": "View of Tasks",
+  "description": "",
+  "owner": {
+    "id": "3980144918",
+    "name": "Sample Owner",
+    "type": "USER",
+    "group": false
+  },
+  "status": "SUCCESS",
+  "created": 1780233359000,
+  "lastTouched": 1780233361000,
+  "lastUpdated": 1780233360917,
+  "rowCount": 9,
+  "columnCount": 3,
+  "cardInfo": {
+    "cardCount": 0,
+    "cardViewCount": 0
+  },
+  "messageCode": 200,
+  "properties": {
+    "formulas": {
+      "formulas": {}
+    }
+  },
+  "state": "IDLE",
+  "validConfiguration": true,
+  "validAccount": true,
+  "streamId": 2393,
+  "transportType": "VIEW",
+  "adc": false,
+  "adcExternal": false,
+  "masked": false,
+  "currentUserFullAccess": true,
+  "cloudId": "domo",
+  "cloudName": "Domo",
+  "permissions": "NONE",
+  "hidden": false,
+  "scheduleActive": true,
+  "cryoStatus": "ADRENALINE",
+  "cloudEngine": "domo"
+}
