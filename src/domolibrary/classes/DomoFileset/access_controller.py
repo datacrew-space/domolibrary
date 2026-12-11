@@ -4,7 +4,6 @@ from __future__ import annotations
 
 __all__ = ["DomoFilesetAccessController"]
 
-import warnings
 from typing import Any
 
 from ...auth import DomoAuth
@@ -154,11 +153,9 @@ class DomoFilesetAccessController(DomoAccessRelationshipController):
         back `get_fileset_by_id(...).response["owner"]`, not the access list, to
         see who owns it now — checking the ACL makes a transfer look additive.
 
-        Named `add_owners` until it was renamed; `add_owners` remains as a
-        deprecated alias. The old name shared a spelling with
-        `DomoCardAccessController.add_owners` and
-        `DomoPageAccessController.add_owners`, which really are additive, so the
-        same call read as safe on three controllers and was destructive on one.
+        Unlike `DomoCardAccessController.add_owners` and
+        `DomoPageAccessController.add_owners`, which are additive, this
+        TRANSFERS ownership.
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
 
@@ -172,26 +169,6 @@ class DomoFilesetAccessController(DomoAccessRelationshipController):
         # Invalidate cache so next access fetches fresh data
         self.invalidate_cache()
         return res.is_success
-
-    async def add_owners(
-        self,
-        user_id: int,
-        *,
-        context: RouteContext | None = None,
-        **context_kwargs,
-    ) -> bool:
-        """Deprecated alias for `transfer_owner` — which TRANSFERS, not adds."""
-        warnings.warn(
-            "DomoFilesetAccessController.add_owners is deprecated; use "
-            "transfer_owner instead. It TRANSFERS ownership — the current owner "
-            "is displaced and there is no undo (remove_owners raises "
-            "NotImplementedError).",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        return await self.transfer_owner(
-            user_id=user_id, context=context, **context_kwargs
-        )
 
     async def remove_owners(
         self,

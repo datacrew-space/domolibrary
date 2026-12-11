@@ -42,7 +42,6 @@ __all__ = [
 
 # Note: Standard logging is NOT used in domolibrary. Async code uses
 # `await logger.x(...)`; sync code (like __post_init__) uses `logger.x_sync(...)`.
-# warnings.warn is reserved for DeprecationWarning aimed at callers.
 
 
 # ============================================================================

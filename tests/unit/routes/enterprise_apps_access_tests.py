@@ -54,19 +54,6 @@ async def test_get_design_owners_requests_the_owners_part(monkeypatch):
     assert res.response == _OWNERS
 
 
-@pytest.mark.asyncio
-async def test_get_design_permissions_is_a_deprecated_alias(monkeypatch):
-    """Public name — must keep working, and must say it is going away."""
-    calls: list = []
-    monkeypatch.setattr(gd, "get_data", _fake(calls, response={"owners": _OWNERS}))
-
-    with pytest.deprecated_call():
-        res = await ea.get_design_permissions(design_id="d1", auth=token_auth)
-
-    assert res.response == _OWNERS
-    assert calls[0]["params"]["parts"] == "owners"
-
-
 # --- add_design_admin --------------------------------------------------------
 
 

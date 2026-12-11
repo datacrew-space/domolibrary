@@ -10,7 +10,6 @@ Functions:
     get_design_versions: Get all versions for an app design
     get_design_source_code_by_version: Download source code for a specific version
     get_design_owners: Get the principals who have access to an app design
-    get_design_permissions: Deprecated alias for get_design_owners
     set_design_admins: Set admin permissions for an app design
     add_design_admin: Add an admin to an app design
 
@@ -23,7 +22,6 @@ Exception Classes:
 from __future__ import annotations
 
 import os
-import warnings
 
 from ..auth import DomoAuth
 from ..base.exceptions import RouteError
@@ -50,7 +48,6 @@ __all__ = [
     "get_all_designs",
     "get_design_by_id",
     "get_design_owners",
-    "get_design_permissions",
     "get_design_source_code_by_version",
     "get_design_versions",
     "set_design_admins",
@@ -479,30 +476,6 @@ async def get_design_owners(
 
     res.response = res.response["owners"]
     return res
-
-
-async def get_design_permissions(
-    design_id: str,
-    auth: DomoAuth,
-    *,
-    context: RouteContext | None = None,
-    **context_kwargs,
-):
-    """Deprecated alias for `get_design_owners`.
-
-    The name suggested a permission-level read that this endpoint never
-    performed. Kept for backward compatibility — this is a published library.
-    """
-    warnings.warn(
-        "get_design_permissions is deprecated; use get_design_owners instead. "
-        "It fetches parts='owners', which is the design's access list — there is "
-        "no separate readable permission list.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    return await get_design_owners(
-        design_id=design_id, auth=auth, context=context, **context_kwargs
-    )
 
 
 @gd.route_function
