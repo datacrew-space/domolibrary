@@ -100,18 +100,17 @@ async def test_cell_3(token_auth=token_auth):
 
 
 async def test_cell_4(token_auth=token_auth):
-    """Test legacy get_stream_by_id method - should still work for backwards compatibility."""
+    """Test DomoStream.get_by_id returns a typed stream."""
     if not TEST_STREAM_ID_1:
         print("WARNING: STREAM_ID_1 not set in .env file - test will be skipped")
         return None
 
-    # Test deprecated method
     domo_stream = await DomoStream.get_by_id(
         auth=token_auth, stream_id=TEST_STREAM_ID_1, return_raw=False
     )
 
     assert domo_stream.id == TEST_STREAM_ID_1
-    print("Legacy get_stream_by_id method works correctly")
+    print("get_by_id works correctly")
 
     return domo_stream
 
