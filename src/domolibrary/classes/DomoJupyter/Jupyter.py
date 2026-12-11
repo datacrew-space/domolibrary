@@ -9,6 +9,7 @@ __all__ = [
     "DomoJupyterWorkspaces",
 ]
 
+import asyncio
 import datetime as dt
 import os
 from collections.abc import Awaitable, Callable
@@ -32,6 +33,8 @@ from ...routes import jupyter as jupyter_routes
 from ...routes.jupyter import JupyterWorkspace_Error
 from ...utils import (
     chunk_execution as dmce,
+)
+from ...utils import (
     files as defi,
 )
 from ...utils.logging import get_colored_logger
@@ -45,6 +48,57 @@ from .Content import DomoJupyter_Content, JupyterNotebook
 from .DataSource import DomoJupyter_DataSource
 
 logger = get_colored_logger()
+
+
+def _prepare_folder(dest: str, replace_folder: bool) -> None:
+    # Trailing sep so upsert_folder replaces ``dest`` itself, not its parent (see utils/files upsert_folder).
+    defi.upsert_folder(
+        f"{os.path.normpath(dest)}{os.sep}", replace_folder=replace_folder
+    )
+
+
+def _read_text(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def _collect_local_files(
+    target_folder: str,
+    prefix_norm: str,
+    ignore_folders: list[str],
+    included_filetypes: list[str],
+    exclude_hidden: bool,
+) -> tuple[list[tuple[str, str]], set[str]]:
+    """The (remote path, local path) of each file to upload, and the remote folders."""
+    file_entries: list[tuple[str, str]] = []
+    dirs_set: set[str] = set()
+    src = os.path.abspath(target_folder)
+    for root, dirs, files in os.walk(src):
+        if exclude_hidden:
+            dirs[:] = [d for d in dirs if not d.startswith(".")]
+        rel_root = os.path.relpath(root, src)
+        if rel_root == ".":
+            rel_root = ""
+        for name in files:
+            if exclude_hidden and name.startswith("."):
+                continue
+            if ignore_folders and any(
+                ig in os.path.normpath(os.path.join(rel_root, name)).split(os.sep)
+                for ig in ignore_folders
+            ):
+                continue
+            if included_filetypes and not any(
+                name.endswith(ext) for ext in included_filetypes
+            ):
+                continue
+            rel_path = os.path.join(rel_root, name)
+            rel_posix = rel_path.replace(os.sep, "/")
+            remote_path = _join_remote_path(prefix_norm, rel_posix)
+            file_entries.append((remote_path, os.path.join(root, name)))
+            parts = remote_path.split("/")[:-1]
+            for i in range(len(parts)):
+                dirs_set.add("/".join(parts[: i + 1]))
+    return file_entries, dirs_set
 
 
 def _normalize_remote_folder(remote_folder: str) -> str:
@@ -842,9 +896,7 @@ class DomoJupyterWorkspace(DomoEntity):
         all_content = [
             content for content in all_content if content.file_type != "directory"
         ]
-        # Trailing sep so upsert_folder replaces ``dest`` itself, not its parent (see utils/files upsert_folder).
-        dest_norm = os.path.normpath(dest)
-        defi.upsert_folder(f"{dest_norm}{os.sep}", replace_folder=replace_target_folder)
+        await asyncio.to_thread(_prepare_folder, dest, replace_target_folder)
 
         written: list[str] = []
         for content in all_content:
@@ -857,7 +909,7 @@ class DomoJupyterWorkspace(DomoEntity):
             )
         return written
 
-    async def upload_folder(  # noqa: C901
+    async def upload_folder(
         self,
         target_folder: str,
         remote_folder: str = "",
@@ -896,38 +948,18 @@ class DomoJupyterWorkspace(DomoEntity):
             debug_num_stacks_to_drop=2,
             **context_kwargs,
         )
-        src = os.path.abspath(target_folder)
         ignore_folders = ignore_folders or []
         included_filetypes = included_filetypes or []
         prefix_norm = _normalize_remote_folder(remote_folder)
 
-        file_entries: list[tuple[str, str]] = []
-        dirs_set: set[str] = set()
-        for root, dirs, files in os.walk(src):
-            if exclude_hidden:
-                dirs[:] = [d for d in dirs if not d.startswith(".")]
-            rel_root = os.path.relpath(root, src)
-            if rel_root == ".":
-                rel_root = ""
-            for name in files:
-                if exclude_hidden and name.startswith("."):
-                    continue
-                if ignore_folders and any(
-                    ig in os.path.normpath(os.path.join(rel_root, name)).split(os.sep)
-                    for ig in ignore_folders
-                ):
-                    continue
-                if included_filetypes and not any(
-                    name.endswith(ext) for ext in included_filetypes
-                ):
-                    continue
-                rel_path = os.path.join(rel_root, name)
-                rel_posix = rel_path.replace(os.sep, "/")
-                remote_path = _join_remote_path(prefix_norm, rel_posix)
-                file_entries.append((remote_path, os.path.join(root, name)))
-                parts = remote_path.split("/")[:-1]
-                for i in range(len(parts)):
-                    dirs_set.add("/".join(parts[: i + 1]))
+        file_entries, dirs_set = await asyncio.to_thread(
+            _collect_local_files,
+            target_folder,
+            prefix_norm,
+            ignore_folders,
+            included_filetypes,
+            exclude_hidden,
+        )
 
         for dir_path in sorted(dirs_set, key=lambda p: (p.count("/"), p)):
             try:
@@ -949,8 +981,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
         updated: list[str] = []
         for remote_path, full_path in file_entries:
-            with open(full_path, encoding="utf-8") as f:
-                raw = f.read()
+            raw = await asyncio.to_thread(_read_text, full_path)
             new_content = _json.loads(raw) if remote_path.endswith(".ipynb") else raw
 
             try:

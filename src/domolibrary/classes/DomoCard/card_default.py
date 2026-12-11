@@ -12,6 +12,7 @@ __all__ = [
     "DomoCard_PageManager",
 ]
 
+import asyncio
 import json
 import os
 from collections.abc import Callable
@@ -38,8 +39,8 @@ from ..DomoUser import DomoUser
 from ..subentity.lineage import DomoLineage
 from .access_controller import DomoCardAccessController
 from .manager_beastmodes import DomoCard_BeastModesManager
-from .manager_definition import DomoCard_DefinitionManager
 from .manager_dataset import DomoCard_DatasetsManager
+from .manager_definition import DomoCard_DefinitionManager
 from .manager_owner import DomoCard_OwnerManager
 from .manager_page import DomoCard_PageManager
 
@@ -807,9 +808,8 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             )
             dmfi.upsert_folder(download_path)
 
-            with open(download_path, "w+", encoding="utf-8") as f:
-                f.write(json.dumps(doc.content))
-                return doc
+            await asyncio.to_thread(_write_text, download_path, json.dumps(doc.content))
+            return doc
 
         ddx_type = next(iter(doc.content))
 
@@ -828,10 +828,14 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             )
             dmfi.upsert_folder(download_path)
 
-            with open(download_path, "w+", encoding="utf-8") as f:
-                f.write(value)
+            await asyncio.to_thread(_write_text, download_path, value)
 
         return doc
+
+
+def _write_text(path: str, text: str) -> None:
+    with open(path, "w+", encoding="utf-8") as f:
+        f.write(text)
 
 
 @dataclass

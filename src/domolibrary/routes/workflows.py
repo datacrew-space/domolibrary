@@ -6,6 +6,8 @@ from ..auth import DomoAuth
 from ..base.exceptions import RouteError
 from ..client import (
     get_data as gd,
+)
+from ..client import (
     response as rgd,
 )
 from ..client.context import RouteContext
@@ -13,8 +15,11 @@ from ..utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
     LogDecoratorConfig,
+    get_colored_logger,
     log_call,
 )
+
+logger = get_colored_logger()
 
 __all__ = [
     "Workflow_CRUD_Error",
@@ -663,9 +668,11 @@ async def upsert_workflow_version(
                     f"Current metadata: active={version_meta.get('active')}, "
                     f"deployedOn={version_meta.get('deployedOn')}."
                 )
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
                 # Keep the core 403 hint even if metadata lookup fails.
-                pass
+                await logger.warning(
+                    f"metadata of workflow {model_id} not read: {type(e).__name__}: {e}"
+                )
         raise Workflow_CRUD_Error(
             operation="upsert_version", workflow_id=model_id, res=res, message=message
         )

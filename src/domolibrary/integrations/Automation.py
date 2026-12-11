@@ -17,6 +17,8 @@ from ..auth import DomoAuth
 from ..base.exceptions import ClassError, DomoError
 from ..classes import (
     DomoAccount as dmacc,
+)
+from ..classes import (
     DomoDataset as dmds,
 )
 from ..classes.DomoGroup import core as dmdg
@@ -92,6 +94,10 @@ async def search_or_upsert_domo_group(
                 debug_api=debug_api,
             )
         raise
+
+
+class DJW_NoCompaniesError(ClassError):
+    """The company query returned no rows."""
 
 
 class DJW_NoAccountError(ClassError):
@@ -218,7 +224,7 @@ async def get_company_domains(
         df["env"] = execution_env or "manual"
 
     if df.empty:
-        raise Exception("no companies retrieved")
+        raise DJW_NoCompaniesError(message="no companies retrieved")
 
     await logger.info(
         f"\n⚙️ SUCCESS 🎉 Retrieved company list \nThere are {len(df.index)} companies to update"

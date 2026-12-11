@@ -12,6 +12,10 @@ from ..utils.logging.protocols import ColoredLoggerProtocol
 logger = get_colored_logger()
 
 
+class UploadData_RetriesExhaustedError(DomoError):
+    """Every upload attempt failed."""
+
+
 async def loop_upload(
     upload_df: pd.DataFrame,
     consol_ds: DomoDataset,
@@ -60,8 +64,8 @@ async def loop_upload(
             await logger.warning(message)
 
     if not res:
-        raise Exception(
-            f"💣 failed to upload data {len(upload_df)} rows to {base_msg} - {retry_attempt}/{max_retry} retries reached"
+        raise UploadData_RetriesExhaustedError(
+            message=f"💣 failed to upload data {len(upload_df)} rows to {base_msg} - {retry_attempt}/{max_retry} retries reached"
         )
 
     return res

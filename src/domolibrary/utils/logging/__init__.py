@@ -29,6 +29,7 @@ from .colored_logger import (
     set_domolibrary_logger,
 )
 from .expected_status import expected_statuses
+from .fallback import get_stdlib_logger
 from .processors import (
     DomoEntityExtractor,
     DomoEntityObjectProcessor,
@@ -52,6 +53,7 @@ __all__ = [
     "expected_statuses",
     "flush_logs",
     "get_colored_logger",
+    "get_stdlib_logger",
     "log_call",
     "set_domolibrary_logger",
 ]

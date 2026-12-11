@@ -1,6 +1,7 @@
 __all__ = ["DomoJupyter_Content", "JupyterNotebook"]
 
 
+import asyncio
 import datetime as dt
 import json
 import os
@@ -19,6 +20,15 @@ from ...utils import DictDot as util_dd
 from ...utils.logging import get_colored_logger
 
 logger = get_colored_logger()
+
+
+def _to_remote_path(path: str) -> str:
+    return "/".join(os.path.normpath(path).split(os.sep))
+
+
+def _read_text(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
 class JupyterNotebook_DataflowError(ClassError):
@@ -197,7 +207,7 @@ class DomoJupyter_Content(DomoBase):
             if content_path.lower().startswith(self.target_folder.lower()):
                 content_path = content_path.replace(self.target_folder, "")
 
-        content_path = "/".join(os.path.normpath(content_path).split(os.sep))
+        content_path = _to_remote_path(content_path)
 
         return await jupyter_routes.update_jupyter_file(
             auth=self.auth,
@@ -297,8 +307,7 @@ class JupyterNotebook(DomoJupyter_Content):
     ):
         """Read file and update notebook content. .ipynb loaded as JSON, else text."""
         path = os.fspath(path)
-        with open(path, encoding="utf-8") as f:
-            raw = f.read()
+        raw = await asyncio.to_thread(_read_text, path)
         if path.endswith(".ipynb"):
             self.content = json.loads(raw)
         else:

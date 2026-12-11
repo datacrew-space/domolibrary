@@ -199,8 +199,8 @@ class RouteImportTester:
                 if inspect.ismodule(obj):
                     dependencies.append(obj.__name__)
 
-        except Exception:
-            pass  # Module failed to import
+        except Exception as e:
+            print(f"{module_name} failed to import: {type(e).__name__}: {e}")
 
         return dependencies
 

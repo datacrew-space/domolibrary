@@ -7,6 +7,8 @@ dataflow definitions including actions, triggers, GUI layout, and versioning.
 
 from __future__ import annotations
 
+import asyncio
+import os
 from dataclasses import dataclass, field
 
 import httpx
@@ -14,6 +16,7 @@ import httpx
 from ...auth import DomoAuth
 from ...client.context import RouteContext
 from ...routes import dataflow as dataflow_routes
+from ...utils.files import upsert_folder
 from ..subentity.trigger import DomoTriggerSettings
 from .action import DomoDataflow_Actions
 from .action.base import DomoDataflow_Action_Base
@@ -21,6 +24,14 @@ from .gui import CanvasElements
 from .protocols import DomoDataflowProtocol
 
 __all__ = ["DomoDataflow_Definition"]
+
+
+def _write_svg(svg_path: str, svg: str) -> str:
+    svg_path = os.path.normpath(svg_path)
+    upsert_folder(os.path.dirname(svg_path))
+    with open(svg_path, "w") as f:
+        f.write(svg)
+    return svg_path
 
 
 @dataclass
@@ -417,12 +428,4 @@ class DomoDataflow_Definition:
             **context_kwargs,
         )
         svg = self.to_svg(title=title)
-        import os
-
-        from domolibrary.utils.files import upsert_folder
-
-        svg_path = os.path.normpath(svg_path)
-        upsert_folder(os.path.dirname(svg_path))
-        with open(svg_path, "w") as f:
-            f.write(svg)
-        return svg_path
+        return await asyncio.to_thread(_write_svg, svg_path, svg)

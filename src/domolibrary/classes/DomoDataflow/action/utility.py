@@ -11,8 +11,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from ....utils import DictDot as util_dd
+from ....utils.logging import get_colored_logger
 from ...subentity import ColumnDirectness, ColumnRelationship, ColumnTransformationType
 from .base import DomoDataflow_Action_Base, register_action_type
+
+logger = get_colored_logger()
 
 __all__ = [
     "DomoDataflow_Action_Constant",
@@ -90,7 +93,9 @@ class DomoDataflow_Action_SQL(DomoDataflow_Action_Base):
         for stmt in self.statements or []:
             try:
                 tree = sqlglot.parse_one(stmt, dialect="spark")
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
+                # The parser message quotes the SQL, so only the type is logged.
+                logger.warning_sync(f"SQL statement not parsed: {type(e).__name__}")
                 continue
             tables.update(t.name for t in tree.find_all(sqlexp.Table) if t.name)
             fields.update(

@@ -19,6 +19,8 @@ from typing import Any, TypedDict
 from ... import auth as dmda
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
@@ -187,6 +189,10 @@ def _build_jupyter_notebook_dataflow_url(
     return f"{base}/workspaces/{workspace_id}/notebooks/{notebook_id}/dataflow"
 
 
+def _path_parts(path: str) -> list[str]:
+    return os.path.normpath(path).split(os.sep)
+
+
 def _infer_content_type(content_path: str) -> str:
     """Return ``'notebook'``, ``'file'``, or ``'directory'`` from a path."""
     if content_path.endswith(".ipynb"):
@@ -352,7 +358,7 @@ async def create_jupyter_obj(
     content_type = _infer_content_type(content_path)
 
     # parent directory where the new object will be created
-    parts = os.path.normpath(content_path).split(os.sep)
+    parts = _path_parts(content_path)
     parent_path = "/".join(parts[:-1]) if len(parts) > 1 else ""
 
     post_body: JupyterCreateBody = {"type": content_type, "path": parent_path}
@@ -514,7 +520,7 @@ async def create_folder(
     if folder_path.startswith("./"):
         folder_path = folder_path[2:]
 
-    parts = os.path.normpath(folder_path).split(os.sep)
+    parts = _path_parts(folder_path)
     parent_path = "/".join(parts[:-1]) if len(parts) > 1 else ""
 
     post_body: JupyterCreateBody = {"type": "directory", "path": parent_path}

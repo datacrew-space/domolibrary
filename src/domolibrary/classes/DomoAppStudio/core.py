@@ -9,15 +9,22 @@ import httpx
 
 from ...auth import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
+from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...routes import appstudio as appstudio_routes
 from ...utils import (
     DictDot as util_dd,
+)
+from ...utils import (
     chunk_execution as dmce,
 )
 from .. import DomoUser as dmdu
 from ..subentity.lineage import DomoLineage
 from .definition import DomoAppStudio_DefinitionManager, DomoAppStudio_ViewsManager
+
+
+class DomoAppStudio_GetError(ClassError):
+    """The API refused a request for AppStudio data."""
 
 
 @dataclass
@@ -285,7 +292,9 @@ class DomoAppStudio(DomoEntity_w_Lineage):
             return res
 
         if not res.is_success:
-            raise Exception("error getting access list")
+            raise DomoAppStudio_GetError(
+                cls_instance=self, message="error getting access list"
+            )
 
         from ..DomoGroup import core as dmg
 
@@ -447,7 +456,9 @@ class DomoAppStudios:
                 return res
 
             if not res.is_success:
-                raise Exception("unable to retrieve appstudios")
+                raise DomoAppStudio_GetError(
+                    cls=cls, message="unable to retrieve appstudios"
+                )
 
             return await dmce.gather_with_concurrency(
                 n=60,

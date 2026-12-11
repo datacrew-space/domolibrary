@@ -15,10 +15,13 @@ from typing import TYPE_CHECKING
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
 from ...routes import card as card_routes
+from ...utils.logging import get_colored_logger
 from .kpi_definition import KpiDefinition
 
 if TYPE_CHECKING:
     from .card_default import DomoCard_Default
+
+logger = get_colored_logger()
 
 
 @dataclass
@@ -113,8 +116,10 @@ class DomoCard_DefinitionManager(DomoSubEntity):
                     context=context,
                 )
                 self.kpi.resolve_unresolved_formulas(ds.Formulas)
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as e:  # noqa: BLE001
+                await logger.warning(
+                    f"formulas of dataset {ds.id} not loaded: {type(e).__name__}: {e}"
+                )
 
         # Resolve DOMO_BEAST_MODE(nnn) refs in all formulas (card + dataset)
         await self.kpi.resolve_domo_beast_mode_refs(

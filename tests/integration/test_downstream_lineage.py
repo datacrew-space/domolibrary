@@ -28,6 +28,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
+
 import pytest
 
 from domolibrary.auth import DomoTokenAuth
@@ -37,7 +38,6 @@ from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.classes.DomoPage.core import DomoPage
 from domolibrary.classes.subentity.lineage.base import DomoLineage
 from domolibrary.classes.subentity.lineage.lineage_link import DomoLineage_Link
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -103,7 +103,8 @@ async def _find_dataset_with_downstream(
                 non_root = [node for node in downstream if str(node.id) != str(ds.id)]
                 if non_root:
                     return ds
-        except Exception:
+        except Exception as e:
+            print(f"candidate skipped: {type(e).__name__}: {e}")
             continue
     return None
 
@@ -136,7 +137,8 @@ async def _find_card_with_pages(auth: DomoTokenAuth) -> DomoCard | None:
                 pages = await card.Pages.get()
                 if pages:
                     return card
-        except Exception:
+        except Exception as e:
+            print(f"candidate skipped: {type(e).__name__}: {e}")
             continue
     return None
 
@@ -165,7 +167,8 @@ async def _find_page(auth: DomoTokenAuth) -> DomoPage | None:
             page = await DomoPage.get_by_id(auth=auth, page_id=str(page_id))
             if page:
                 return page
-        except Exception:
+        except Exception as e:
+            print(f"candidate skipped: {type(e).__name__}: {e}")
             continue
     return None
 
@@ -197,7 +200,8 @@ async def _find_dataflow_with_downstream(auth: DomoTokenAuth) -> DomoDataflow | 
                 non_root = [node for node in downstream if str(node.id) != str(df.id)]
                 if non_root:
                     return df
-        except Exception:
+        except Exception as e:
+            print(f"candidate skipped: {type(e).__name__}: {e}")
             continue
     return None
 

@@ -39,6 +39,10 @@ class DatasetSchema_InvalidSchemaError(ClassError):
         super().__init__(message=message)
 
 
+class DatasetSchema_ColumnCountError(ClassError):
+    """The DataFrame and the dataset schema have different column counts."""
+
+
 @dataclass
 class DomoDataset_Schema_Column:
     name: str
@@ -158,8 +162,8 @@ class DomoDataset_Schema(DomoSubEntity):
         await self.get(context=context)
 
         if len(self.columns) != len(df.columns):
-            raise Exception(
-                f"Column count mismatch: schema has {len(self.columns)} columns, "
+            raise DatasetSchema_ColumnCountError(
+                message=f"Column count mismatch: schema has {len(self.columns)} columns, "
                 f"but DataFrame has {len(df.columns)} columns. "
                 f"Schema columns: {[col.name for col in self.columns]}, "
                 f"DataFrame columns: {list(df.columns)}"

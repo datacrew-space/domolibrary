@@ -43,6 +43,10 @@ __all__ = [
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
+from ...utils.logging import get_colored_logger
+
+logger = get_colored_logger()
+
 
 def _strip_backticks(name: str | None) -> str | None:
     """Strip backticks from a column name if present."""
@@ -756,8 +760,9 @@ class KpiDefinition:
             context: Optional RouteContext for request configuration
         """
         import re
-        from ...routes import beastmode as beastmode_routes
+
         from ...client.context import RouteContext
+        from ...routes import beastmode as beastmode_routes
 
         _DOMO_BM_RE = re.compile(r"DOMO_BEAST_MODE\((\d+)\)")
         context = RouteContext.build_context(context=context, **context_kwargs)
@@ -786,8 +791,10 @@ class KpiDefinition:
                     from ..DomoBeastMode.template_definition import BeastModeTemplate
 
                     all_refs[tid] = BeastModeTemplate.from_dict(res.response)
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as e:  # noqa: BLE001
+                await logger.warning(
+                    f"beast mode {tid} not resolved: {type(e).__name__}: {e}"
+                )
 
         # Populate resolved_formula on each formula
         for formula in self.formulas:

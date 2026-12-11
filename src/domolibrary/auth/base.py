@@ -1,6 +1,5 @@
 """Base authentication classes for Domo authentication."""
 
-import logging
 from abc import ABC, abstractmethod
 
 import httpx
@@ -12,12 +11,13 @@ from ..utils.logging import (
     DomoEntityResultProcessor,
     LogDecoratorConfig,
     flush_logs,
+    get_colored_logger,
+    get_stdlib_logger,
     log_call,
 )
-from ..utils.logging import get_colored_logger
 
 logger = get_colored_logger()
-_stdlib_logger = logging.getLogger(__name__)
+_stdlib_logger = get_stdlib_logger(__name__)
 
 
 class DomoAuth(ABC):
