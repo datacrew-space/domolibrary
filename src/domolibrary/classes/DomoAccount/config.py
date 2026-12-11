@@ -13,6 +13,7 @@ from enum import Enum
 
 from ...base.base import DomoEnumMixin
 from ...base.exceptions import ClassError
+from .account_configs import aws, domo, misc, snowflake
 from .account_configs._base import (
     DomoAccount_Config,
 )
@@ -22,7 +23,7 @@ from .account_configs._registry import (
 
 # Importing the platform modules runs their @register_account_config decorators,
 # which fill _ACCOUNT_CONFIG_REGISTRY before AccountConfig is built from it.
-# The classes are also re-exported from this module.
+_PLATFORM_MODULES = (aws, domo, misc, snowflake)
 
 # ============================================================================
 # Exceptions

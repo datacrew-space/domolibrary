@@ -7,7 +7,6 @@ __all__ = [
 ]
 import asyncio
 import datetime as dt
-from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
@@ -522,34 +521,6 @@ class DomoAccount_Default(DomoEntity):
         )
 
         return self.Config
-
-    async def upsert_target_account(
-        self,
-        target_auth: DomoAuth,  # valid auth for target destination
-        account_name: str | None = None,  # defaults to self.display_name or self.name
-        *,
-        context: RouteContext | None = None,
-        **context_kwargs,
-    ):
-        """
-        upsert an account in a target instance with self.Config
-        """
-        context = RouteContext.build_context(context=context, **context_kwargs)
-
-        account_name = account_name or self.display_name or self.name
-        await logger.info(
-            f"Upserting account {self.id} ({account_name}) to {target_auth.domo_instance}"
-        )
-
-        # DomoAccount (core.py) registers itself as the ACCOUNT class and imports this
-        # module, so it is resolved through the entity registry.
-        return await DomoEntity._entity_dispatch_registry["ACCOUNT"].upsert_account(
-            auth=target_auth,
-            account_name=account_name,
-            account_config=deepcopy(self.Config),
-            data_provider_type=self.data_provider_type,
-            context=context,
-        )
 
     async def share(
         self,

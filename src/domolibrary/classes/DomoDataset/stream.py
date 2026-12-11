@@ -18,6 +18,7 @@ from ...utils import chunk_execution as dmce
 from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoAccount.core import DomoAccount
 from ..subentity.schedule import DomoSchedule
+from .stream_configs import _default, aws, domo, google, other, snowflake
 from .stream_configs._base import _CONFIG_REGISTRY, StreamConfig_Base
 from .stream_configs._conformed import CONFORMED_PROPERTIES
 from .stream_configs._repr import (
@@ -31,6 +32,10 @@ __all__ = [
     "DomoStreams",
     # Stream Route Exceptions
 ]
+
+# Importing the platform modules runs their @register_stream_config decorators,
+# which fill _CONFIG_REGISTRY before `_get_config_class` looks a provider up.
+_PLATFORM_MODULES = (_default, aws, domo, google, other, snowflake)
 
 logger = get_colored_logger()
 

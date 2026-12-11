@@ -265,8 +265,10 @@ _LAZY_LINEAGE_LINK_IMPORTS: dict[str, str] = {
     "DATAFLOW": "domolibrary.classes.DomoDataflow.lineage",
     "CARD": "domolibrary.classes.DomoCard.lineage",
     "PAGE": "domolibrary.classes.DomoPage.lineage",
-    "PUBLICATION": "domolibrary.classes.DomoEverywhere.lineage",
-    "SUBSCRIPTION": "domolibrary.classes.DomoEverywhere.lineage",
+    # The Everywhere links resolve entities through the entity dispatch registry,
+    # so the lazy import has to load the entity module that fills it.
+    "PUBLICATION": "domolibrary.classes.DomoEverywhere.core",
+    "SUBSCRIPTION": "domolibrary.classes.DomoEverywhere.core",
 }
 
 
@@ -281,6 +283,11 @@ def register_lineage_link(link_type: str):
 
 
 def _attempt_lazy_link_import(link_type: str) -> None:
+    # The one remaining dynamic import for link classes. A traversal can reach a
+    # link type whose entity module the caller never imported, and the link
+    # modules import the entity classes above this module, so they cannot be
+    # imported here at module level. tests/unit/lineage_registration_tests.py
+    # checks every type in a fresh interpreter.
     module_path = _LAZY_LINEAGE_LINK_IMPORTS.get(link_type)
     if not module_path:
         return

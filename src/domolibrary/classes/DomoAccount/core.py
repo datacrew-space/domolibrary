@@ -2,6 +2,7 @@ __all__ = ["DomoAccount", "DomoAccounts", "DomoAccounts_NoAccount"]
 
 
 import contextlib
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
@@ -67,11 +68,6 @@ class DomoAccount(DomoAccount_Default, force_register=True):
             new_cls=new_cls,
             **kwargs,
         )
-
-    @classmethod
-    async def upsert_account(cls, *args, **kwargs):
-        """Search for an account and create or update it; see `DomoAccounts.upsert_account`."""
-        return await DomoAccounts.upsert_account(*args, **kwargs)
 
 
 @dataclass
@@ -312,6 +308,32 @@ class DomoAccounts(DomoManager):
             cls=self.__class__,
             message=f"No account found with name '{account_name}'",
             domo_instance=self.auth.domo_instance,
+        )
+
+    @classmethod
+    async def upsert_target_account(
+        cls,
+        account: DomoAccount_Default,
+        target_auth: DomoAuth,  # valid auth for target destination
+        account_name: str | None = None,  # defaults to account.display_name or name
+        *,
+        context: RouteContext | None = None,
+        **context_kwargs,
+    ):
+        """Upsert `account` (with its Config) into the instance behind `target_auth`."""
+        context = RouteContext.build_context(context=context, **context_kwargs)
+
+        account_name = account_name or account.display_name or account.name
+        await logger.info(
+            f"Upserting account {account.id} ({account_name}) to {target_auth.domo_instance}"
+        )
+
+        return await cls.upsert_account(
+            auth=target_auth,
+            account_name=account_name,
+            account_config=deepcopy(account.Config),
+            data_provider_type=account.data_provider_type,
+            context=context,
         )
 
     @classmethod

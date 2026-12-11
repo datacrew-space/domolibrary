@@ -4,19 +4,16 @@ Extracted from base.py for separation of concerns. Contains:
 - PublisherResolution dataclass
 - FederatedLineageAuthRequiredError
 - Lineage type registry (register_lineage_type, get_lineage_type)
-- Lineage class registry (register_lineage, _try_register_lineage)
-- Import map for lazy registration
+- Lineage class registry (register_lineage)
 """
 
 from __future__ import annotations
 
 __all__ = [
-    "_LINEAGE_IMPORT_MAP",
     "_LINEAGE_REGISTRY",
     "_LINEAGE_TYPE_REGISTRY",
     "FederatedLineageAuthRequiredError",
     "PublisherResolution",
-    "_try_register_lineage",
     "get_lineage_type",
     "register_lineage",
     "register_lineage_type",
@@ -24,7 +21,6 @@ __all__ = [
 
 import warnings
 from dataclasses import dataclass, field
-from importlib import import_module
 from typing import Any
 
 from ....base.exceptions import ClassError
@@ -157,34 +153,6 @@ def get_lineage_type(class_name: str) -> str:
 # needs to exist before the class is defined.  The type annotation uses
 # string forward reference to avoid circular imports.
 _LINEAGE_REGISTRY: dict[str, type] = {}  # type: ignore[type-arg]
-
-_LINEAGE_IMPORT_MAP: dict[str, str] = {
-    "DomoDataset": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDataset_Default": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDatasetView": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDataflow": "domolibrary.classes.DomoDataflow.lineage",
-    "MagicETL_Dataflow": "domolibrary.classes.DomoDataflow.lineage",
-    "DomoCard": "domolibrary.classes.DomoCard.lineage",
-    "DomoCard_Default": "domolibrary.classes.DomoCard.lineage",
-    "DomoPage": "domolibrary.classes.DomoPage.lineage",
-    "DomoPage_Default": "domolibrary.classes.DomoPage.lineage",
-    "DomoPublication": "domolibrary.classes.DomoEverywhere.lineage",
-    "DomoSubscription": "domolibrary.classes.DomoEverywhere.lineage",
-    "DomoAppStudio": "domolibrary.classes.DomoAppStudio.lineage",
-    "DomoSandbox": "domolibrary.classes.DomoSandbox.lineage",
-}
-
-
-def _try_register_lineage(parent_class_name: str) -> None:
-    module_path = _LINEAGE_IMPORT_MAP.get(parent_class_name)
-    if not module_path:
-        return
-    try:
-        import_module(module_path)
-    except ImportError as e:
-        logger.warning_sync(
-            f"lineage module {module_path} not imported: {type(e).__name__}: {e}"
-        )
 
 
 def register_lineage(*parent_class_names: str):

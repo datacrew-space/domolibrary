@@ -167,6 +167,12 @@ _LINEAGE_IMPORT_MAP: dict[str, str] = {
 
 
 def _try_register_lineage(parent_class_name: str) -> None:
+    # The one remaining dynamic import for lineage classes. Each lineage module
+    # imports its entity core (for get_entity), so the entity core cannot import
+    # its lineage module without a cycle, and this base sits below every entity.
+    # Lookups by class name therefore load the registering module on a miss.
+    # tests/unit/lineage_registration_tests.py checks every name in a fresh
+    # interpreter.
     module_path = _LINEAGE_IMPORT_MAP.get(parent_class_name)
     if not module_path:
         return

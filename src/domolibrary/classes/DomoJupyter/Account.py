@@ -304,7 +304,8 @@ class DomoJupyter_Account(DomoBase):
         )
 
         if is_deploy_account_to_target_instance:
-            await self.domo_account.upsert_target_account(
+            await dmac_core.DomoAccounts.upsert_target_account(
+                self.domo_account,
                 account_name=target_account_name or self.domo_account.name,
                 debug_api=debug_api,
             )
@@ -351,7 +352,8 @@ class DomoJupyter_Account(DomoBase):
         )
 
         if is_deploy_account_to_target_instance:
-            await self.domo_account.upsert_target_account(
+            await dmac_core.DomoAccounts.upsert_target_account(
+                self.domo_account,
                 account_name=target_account_name or self.domo_account.name,
                 debug_api=debug_api,
             )

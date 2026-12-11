@@ -14,11 +14,10 @@ from domolibrary.classes.DomoCard.manager_definition import DomoCard_DefinitionM
 from domolibrary.classes.DomoDataflow.action.utility import (
     DomoDataflow_Action_SQL,
 )
-from domolibrary.classes.DomoDataflow.magic_etl import MagicETL_Dataflow
+from domolibrary.classes.DomoDataflow.core import MagicETL_Dataflow
 from domolibrary.classes.DomoDataset.manager_formulas import DomoDataset_FormulasManager
 from domolibrary.classes.DomoJupyter.Jupyter import DomoJupyterWorkspace
 from domolibrary.classes.DomoWorkflow.core import DomoWorkflow
-from domolibrary.classes.subentity.lineage import registry
 from domolibrary.classes.subentity.lineage.column_lineage import (
     DomoLineage_ColumnMixin,
 )
@@ -347,17 +346,6 @@ async def test_unknown_content_details_error_propagates(monkeypatch):
         await _resolver(lambda domain: "auth").get_subscription_for_entity(
             entity_type="CARD", subscriber_entity_id="1"
         )
-
-
-@pytest.mark.parametrize("raised", [ImportError("gone"), UNKNOWN])
-def test_lineage_registration(monkeypatch, raised):
-    monkeypatch.setattr(registry, "import_module", MagicMock(side_effect=raised))
-
-    if isinstance(raised, ImportError):
-        registry._try_register_lineage("DomoCard")
-    else:
-        with pytest.raises(RuntimeError):
-            registry._try_register_lineage("DomoCard")
 
 
 def test_bearer_token_absent_without_a_request():
