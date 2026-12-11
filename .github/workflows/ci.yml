@@ -19,19 +19,34 @@ permissions:
   contents: read
 
 jobs:
-  # Chooses the runner for every job below: trusted accounts on a same-repository branch of a private
-  # repository may use the self-hosted label in the repository variable CI_RUNS_ON; every other run, and
-  # every run while a variable is unset, uses GitHub-hosted ubuntu-latest. The owner sets CI_RUNS_ON (the
-  # runner label as JSON) and CI_TRUSTED_ACTORS (a JSON array of logins).
+  # Picks the runner for every job below: the self-hosted label in the repository variable CI_RUNS_ON
+  # for accounts listed in CI_TRUSTED_ACTORS, on a same-repository branch of a private repository;
+  # GitHub-hosted ubuntu-latest otherwise. These are the rules of ci-workflows docs/select-runner.md
+  # written as an expression, because the shared selector always starts on a hosted machine, which a
+  # private repository without hosted minutes cannot start.
   # Never attach self-hosted runners to a public repository: a pull request there can edit this file.
   runner:
-    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@bf6614864af505d3f3a7f8a61814cca637b3fbb8
-    permissions:
-      contents: read
-    with:
-      tooling-ref: bf6614864af505d3f3a7f8a61814cca637b3fbb8
-      trusted-runs-on: ${{ vars.CI_RUNS_ON }}
-      trusted-actors: ${{ vars.CI_TRUSTED_ACTORS || '[]' }}
+    name: runner / select
+    runs-on: >-
+      ${{ fromJSON(
+        github.event.repository.visibility == 'private'
+        && contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.actor)
+        && contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.triggering_actor)
+        && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+          || (github.event_name == 'pull_request'
+            && contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.event.pull_request.user.login)
+            && github.event.pull_request.head.repo.full_name == github.repository))
+        && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      runs-on: ${{ steps.pick.outputs.runs-on }}
+    steps:
+      - name: Report the runner
+        id: pick
+        env:
+          PICK: ${{ runner.environment == 'self-hosted' && vars.CI_RUNS_ON || '"ubuntu-latest"' }}
+        run: echo "runs-on=$PICK" >> "$GITHUB_OUTPUT"
 
   python:
     needs: runner
@@ -67,8 +82,7 @@ jobs:
       - python
       - build
     if: always()
-    # Always GitHub-hosted, so the gate starts whatever the selector answers.
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(needs.runner.outputs.runs-on || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:
       # No hand-kept list: this reads every job in `needs`, so a job you add there is gated automatically.

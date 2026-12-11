@@ -20,6 +20,9 @@ on:
         description: Make the repository public when every check passes (leave off for a dry run).
         type: boolean
         default: false
+      runs-on:
+        description: 'JSON runner label. A private repository on a billing-blocked account needs a self-hosted runner, for example ["self-hosted"].'
+        default: '"ubuntu-latest"'
 
 permissions:
   contents: read
@@ -27,24 +30,13 @@ permissions:
   pull-requests: read
 
 jobs:
-  # Chooses the runner the same way ci.yml does (see there).
-  runner:
-    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@bf6614864af505d3f3a7f8a61814cca637b3fbb8
-    permissions:
-      contents: read
-    with:
-      tooling-ref: bf6614864af505d3f3a7f8a61814cca637b3fbb8
-      trusted-runs-on: ${{ vars.CI_RUNS_ON }}
-      trusted-actors: ${{ vars.CI_TRUSTED_ACTORS || '[]' }}
-
   go-public:
-    needs: runner
     uses: datacrew-space/ci-workflows/.github/workflows/go-public.yml@bf6614864af505d3f3a7f8a61814cca637b3fbb8
     with:
       tooling-ref: bf6614864af505d3f3a7f8a61814cca637b3fbb8
       confirm: ${{ inputs.confirm }}
       flip: ${{ inputs.flip }}
-      runs-on: ${{ needs.runner.outputs.runs-on }}
+      runs-on: ${{ inputs.runs-on }}
       # gated-url: https://example.com/packages/private/your-package/
     secrets:
       PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
