@@ -43,9 +43,6 @@ class DomoApplication:
             auth=auth,
         )
 
-    # def _get_job_class(self):
-    #     return DomoJob_Types.get_from_api_name(self.name)
-
     @classmethod
     async def get_by_id(
         cls,
@@ -104,7 +101,6 @@ class DomoApplication:
             return res
 
         job_cls = self._get_job_class()
-        # print(job_cls)
 
         self.jobs = [job_cls.from_dict(job, auth=self.auth) for job in res.response]
         return self.jobs
@@ -138,8 +134,6 @@ class DomoApplication:
             ]
         )
 
-        # return schedules
-
         self.jobs_schedule = schedules.sort_values(
             ["hour", "minute"], ascending=True
         ).reset_index(drop=True)
@@ -167,9 +161,6 @@ class DomoApplication:
             .size()
             .reset_index(name="cnt_schedule")
         )
-
-        # print(schedules_grouped)
-        # print(df_all)
 
         schedules_interpolated = pd.merge(
             df_all, schedules_grouped, how="left", on=["hour", "minute"]

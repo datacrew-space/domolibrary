@@ -115,7 +115,6 @@ async def get_api_clients(
         raise ApiClient_GET_Error(res=res)
 
     # API response change 6/10/2025
-    # res.response = res.response["entries"]
 
     return res
 

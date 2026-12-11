@@ -583,7 +583,6 @@ class DomoJupyterWorkspace(DomoEntity):
         return self.output_configuration
 
     def _add_config(self, config, attribute):
-        # print(config.alias)
         config_ls = getattr(self, attribute)
 
         if config in config_ls:

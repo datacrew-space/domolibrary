@@ -323,8 +323,6 @@ async def set_default_role(
     context: RouteContext | None = None,
     **context_kwargs,
 ) -> ResponseGetData:
-    # url = f"https://{auth.domo_instance}.domo.com/api/content/v1/customer-states/user.roleid.default"
-    # body = {"name": "user.roleid.default", "value": role_id}
 
     url = f"https://{auth.domo_instance}.domo.com/api/authorization/v1/roles/settings"
     body = {"defaultRoleId": int(role_id), "allowlistRoleIds": None}

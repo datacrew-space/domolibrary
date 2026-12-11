@@ -166,7 +166,6 @@ class CodeEngineManifest_Function:
             if ast_fn.end_lineno
             else []
         )
-        # content = original_module_string[editor_start_index:editor_end_index] if editor_end_index else None
 
         return cls(
             ast_fn=ast_fn,

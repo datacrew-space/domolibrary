@@ -51,7 +51,6 @@ async def test_cell_2(token_auth=token_auth):
 
     res = await get_integrations(
         auth=token_auth,
-        # integration_engine = "SNOWFLAKE",
     )
 
     assert res.is_success

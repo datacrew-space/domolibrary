@@ -68,7 +68,6 @@ class DomoDataset_Schema_Column:
 
     @classmethod
     def from_dict(cls, obj: dict[str, Any]):
-        # from . import DomoTag as dmtg
 
         return cls(
             name=obj.get("name"),

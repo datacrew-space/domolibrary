@@ -24,8 +24,6 @@ class DomoAccount_Config_DomoToS3(DomoAccount_Config):
 
     client_id: str = None
     client_secret: str = field(repr=False, default=None)
-    # access_key: str = None
-    # secret_key: str = field(repr=False, default=None)
     bucket: str = None
     region: str = "us-west-2"
 

@@ -6,8 +6,6 @@ from dotenv import load_dotenv
 import domolibrary.auth as dmda
 from domolibrary.utils.logging import get_colored_logger
 
-# import domolibrary.routes.access_token as access_token_routes
-
 load_dotenv()
 
 logger = get_colored_logger()
@@ -29,10 +27,6 @@ async def test_logger():
         domo_access_token=domo_access_token,
         domo_instance=domo_instance,
     )
-
-    # res = await access_token_routes.get_access_tokens(auth=domo_auth)
-    # logger.info(f"Completed get_access_tokens request: {res.response}")
-    # return res.is_success
 
 
 def main():

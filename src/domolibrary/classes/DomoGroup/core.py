@@ -130,9 +130,6 @@ class DomoGroup(DomoEntity):
 
         dg = cls.from_dict(auth=auth, obj=res.response)
 
-        # await dg.Membership.get_owners()
-        # await dg.Membership.get_members() # disabled because causes recursion
-
         return dg  # noqa: RET504
 
     @classmethod
@@ -613,7 +610,6 @@ class DomoGroups(DomoManager):
                 auth=self.auth,
                 group_id=domo_group.id,
                 group_name=group_name,
-                # group_type=group_type,
                 description=description,
                 additional_params=additional_params,
                 context=context,

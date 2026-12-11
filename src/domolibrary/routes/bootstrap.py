@@ -55,7 +55,6 @@ async def get_bootstrap(
 
     test_is_full_auth(auth, debug_num_stacks_to_drop=2)
 
-    # url = f"https://{auth.domo_instance}.domo.com/api/domoweb/bootstrap?v2Navigation=false"
     url = (
         f"https://{auth.domo_instance}.domo.com/api/domoweb/bootstrap?v2Navigation=true"
     )

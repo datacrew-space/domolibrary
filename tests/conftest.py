@@ -102,24 +102,6 @@ def event_loop() -> Generator:
     loop.close()
 
 
-# @pytest.fixture
-# def route_harness() -> RouteTestHarness:
-#     """Provide a fresh route test harness for each test."""
-#     return RouteTestHarness(base_instance="test-instance")
-
-
-# @pytest.fixture
-# def mock_auth(route_harness):
-#     """Provide a mock authentication object."""
-#     return route_harness.default_auth
-
-
-# @pytest.fixture
-# def mock_developer_auth(route_harness):
-#     """Provide a mock developer authentication object."""
-#     return route_harness._create_mock_auth(auth_type="developer")
-
-
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_environment():
     """Set up test environment variables and configurations.
@@ -288,8 +270,6 @@ def real_auth():
         pytest.skip("Real credentials not available for integration test")
 
     # Import your real auth class here
-    # from ..src.client.auth import DomoAuth
-    # return DomoAuth(domo_instance=instance, session_token=token)
 
     # For now, return a mock
     mock_auth = MagicMock()

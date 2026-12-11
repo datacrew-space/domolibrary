@@ -610,7 +610,6 @@ def generate_body_search_cards_only_apps_filter() -> dict:
 
 def generate_body_search_cards_admin_summary(
     page_ids: list[str] | None = None,
-    #  searchPages: bool = True,
     card_search_text: str | None = None,
     page_search_text: str | None = None,
 ) -> dict:

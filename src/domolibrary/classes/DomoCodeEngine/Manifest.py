@@ -203,4 +203,3 @@ class CodeEngineManifest:
             fn.download_source_code(export_folder=export_folder)
             for fn in self.functions
         ]
-        # return file_name

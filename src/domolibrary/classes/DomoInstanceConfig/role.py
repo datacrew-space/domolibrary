@@ -68,9 +68,6 @@ class DomoRole(DomoEntity):
     grants: list[Any] = field(default_factory=list)  # Will be DomoGrant objects
     membership: list = field(default_factory=list)
 
-    # def __post_init__(self):
-    #     super().__post_init__()
-
     @property
     def display_url(self):
         return f"https://{self.auth.domo_instance}.domo.com/admin/roles/{self.id}?tab=grants"

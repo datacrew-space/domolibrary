@@ -129,9 +129,3 @@ async def test_cell_3(token_auth=token_auth):
         assert alter_res.is_success
     except DomoError as e:
         pytest.skip(f"Schema alteration test skipped: {e}")
-
-    # Note: Must index dataset after alter schema
-    # await dataset_routes.index_dataset(
-    #     dataset_id=dataset_id,
-    #     auth=token_auth
-    # )
