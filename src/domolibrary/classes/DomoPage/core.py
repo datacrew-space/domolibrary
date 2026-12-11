@@ -8,11 +8,12 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmex
 from ...base.entities import DomoEntity_w_Lineage
 from ...client.context import RouteContext
-from ...routes import page as page_routes
+from ...routes.page import core as page_routes_core
+from ...routes.page import crud as page_routes_crud
 from ...utils import (
     DictDot as util_dd,
 )
@@ -20,7 +21,7 @@ from ...utils import (
     chunk_execution as dmce,
 )
 from .. import DomoUser as dmu
-from ..subentity.lineage import DomoLineage
+from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
 from .access_controller import DomoPageAccessController
 from .layout import DomoPageLayout
@@ -248,7 +249,7 @@ class DomoPage_Default(DomoEntity_w_Lineage):
             parent_class=cls.__name__,
         )
 
-        res = await page_routes.get_page_by_id(
+        res = await page_routes_core.get_page_by_id(
             auth=auth,
             page_id=page_id,
             include_layout=include_layout,
@@ -311,7 +312,6 @@ class DomoPage_Default(DomoEntity_w_Lineage):
         session: httpx.AsyncClient = None,
         debug_api: bool = False,
     ):
-        from .. import DomoCard as dmc
 
         dd = page_obj
 
@@ -340,11 +340,15 @@ class DomoPage_Default(DomoEntity_w_Lineage):
                 dd.page.owners, debug_api=debug_api, session=session
             )
 
+        # Local import: DomoCard.card_default -> manager_page imports DomoPage.core, so a
+        # module-level import here closes a DomoCard <-> DomoPage cycle.
+        from ..DomoCard import core as dmc_core
+
         if dd.cards and len(dd.cards) > 0:
             pg.cards = await dmce.gather_with_concurrency(
                 n=60,
                 *[  # noqa: B026
-                    dmc.DomoCard.get_by_id(
+                    dmc_core.DomoCard.get_by_id(
                         id=card.id, auth=auth, session=session, debug_api=debug_api
                     )
                     for card in dd.cards
@@ -551,7 +555,7 @@ class DomoPage(DomoPage_Default, force_register=True):
         )
 
         # Get page data
-        res = await page_routes.get_page_by_id(
+        res = await page_routes_core.get_page_by_id(
             auth=auth,
             page_id=page_id,
             include_layout=include_layout,
@@ -671,7 +675,7 @@ class DomoPage(DomoPage_Default, force_register=True):
         """
         # create + hydrate reuse one pooled session via auth-level connection
         # reuse (RouteContext.reuse_session, default on).
-        res = await page_routes.create_page(
+        res = await page_routes_crud.create_page(
             auth=auth,
             title=title,
             parent_page_id=parent_page_id,
@@ -698,6 +702,6 @@ class DomoPage(DomoPage_Default, force_register=True):
     ):
         """Delete this page."""
         context = RouteContext.build_context(context=context, **context_kwargs)
-        return await page_routes.delete_page(
+        return await page_routes_crud.delete_page(
             auth=self.auth, page_id=str(self.id), context=context
         )

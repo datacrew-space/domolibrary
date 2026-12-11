@@ -36,7 +36,7 @@ import functools
 import httpx
 
 from ..base.exceptions import AuthError, DomoError, GetDataError
-from ..utils.logging import get_colored_logger
+from .logging.colored_logger import get_colored_logger
 
 # Initialize colored logger
 logger = get_colored_logger()

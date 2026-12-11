@@ -13,23 +13,26 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity
 from ...base.exceptions import ClassError, DomoError
 from ...client.context import RouteContext
-from ...routes import account as account_routes
-from ...routes.account import (
+from ...routes.account import access as account_routes_access
+from ...routes.account import config as account_routes_config
+from ...routes.account import core as account_routes_core
+from ...routes.account import crud as account_routes_crud
+from ...routes.account.access import (
     AccountAccess,
     AccountAccess_v1,
     generate_share_account_payload,
 )
 from ...utils import convert as cd
-from ...utils.logging import (
+from ...utils.logging.colored_logger import (
     LogDecoratorConfig,
-    ResponseGetDataProcessor,
     get_colored_logger,
     log_call,
 )
+from ...utils.logging.processors import ResponseGetDataProcessor
 from .config import AccountConfig, DomoAccount_Config
 
 logger = get_colored_logger()
@@ -232,7 +235,7 @@ class DomoAccount_Default(DomoEntity):
         )
 
         if not self.data_provider_type:
-            res = await account_routes.get_account_by_id(
+            res = await account_routes_core.get_account_by_id(
                 auth=self.auth,
                 account_id=self.id,
                 context=context,
@@ -240,7 +243,7 @@ class DomoAccount_Default(DomoEntity):
 
             self.data_provider_type = res.response["dataProviderType"]
 
-        res = await account_routes.get_account_config(
+        res = await account_routes_config.get_account_config(
             auth=auth or self.auth,
             account_id=self.id,
             is_unmask=is_unmask,
@@ -302,7 +305,7 @@ class DomoAccount_Default(DomoEntity):
             **context_kwargs,
         )
 
-        res = await account_routes.get_account_by_id(
+        res = await account_routes_core.get_account_by_id(
             auth=auth,
             account_id=account_id,
             is_unmask=is_unmask,
@@ -356,7 +359,7 @@ class DomoAccount_Default(DomoEntity):
             **context_kwargs,
         )
 
-        res = await account_routes.create_account(
+        res = await account_routes_crud.create_account(
             account_name=account_name,
             data_provider_type=config.data_provider_type,
             auth=auth,
@@ -393,7 +396,7 @@ class DomoAccount_Default(DomoEntity):
             **context_kwargs,
         )
 
-        res = await account_routes.update_account_name(
+        res = await account_routes_crud.update_account_name(
             auth=auth,
             account_id=self.id,
             account_name=account_name or self.display_name or self.name,
@@ -439,7 +442,7 @@ class DomoAccount_Default(DomoEntity):
             **context_kwargs,
         )
 
-        res = await account_routes.delete_account(
+        res = await account_routes_crud.delete_account(
             auth=auth,
             account_id=self.id,
             context=context,
@@ -485,7 +488,7 @@ class DomoAccount_Default(DomoEntity):
                 message="unable to update account - no domo_account.Config not provided",
             )
 
-        res = await account_routes.update_account_config(
+        res = await account_routes_config.update_account_config(
             auth=auth,
             account_id=self.id,
             config_body=self.Config.to_dict(),
@@ -612,7 +615,7 @@ class DomoAccount_Default(DomoEntity):
             group_id=group_id,
         )
 
-        res = await account_routes.share_account(
+        res = await account_routes_access.share_account(
             auth=self.auth,
             account_id=self.id,
             share_payload=share_payload,

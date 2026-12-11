@@ -9,13 +9,14 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
-from domolibrary.classes.DomoCodeEngine import DomoCodeEngine_Package
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.codeengine.exceptions import CodeEngine_GET_Error
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

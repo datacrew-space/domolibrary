@@ -12,12 +12,16 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes import dataflow as dataflow_routes
+from domolibrary.routes.dataflow import core as dataflow_routes_core
+from domolibrary.routes.dataflow import jupyter as dataflow_routes_jupyter
+from domolibrary.routes.dataflow import tags as dataflow_routes_tags
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -27,7 +31,7 @@ token_auth = dmda.DomoTokenAuth(
 @pytest.mark.asyncio
 async def test_cell_1(token_auth=token_auth):
     """Test token authentication creation."""
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )
@@ -41,7 +45,7 @@ async def test_cell_2(token_auth=token_auth):
     if not token_auth.domo_instance or not token_auth.domo_access_token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
-    res = await dataflow_routes.get_dataflows(auth=token_auth)
+    res = await dataflow_routes_core.get_dataflows(auth=token_auth)
 
     assert res.is_success
     assert isinstance(res.response, list)
@@ -60,13 +64,13 @@ async def test_cell_3(token_auth=token_auth):
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
     # Get a dataflow ID
-    dataflows_res = await dataflow_routes.get_dataflows(auth=token_auth)
+    dataflows_res = await dataflow_routes_core.get_dataflows(auth=token_auth)
     if not dataflows_res.is_success or not dataflows_res.response:
         pytest.skip("No dataflows found for testing")
 
     dataflow_id = dataflows_res.response[0]["id"]
 
-    res = await dataflow_routes.get_dataflow_by_id(
+    res = await dataflow_routes_core.get_dataflow_by_id(
         dataflow_id=dataflow_id, auth=token_auth
     )
 
@@ -92,13 +96,13 @@ async def test_cell_4(token_auth=token_auth):
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
     # Get a dataflow ID
-    dataflows_res = await dataflow_routes.get_dataflows(auth=token_auth)
+    dataflows_res = await dataflow_routes_core.get_dataflows(auth=token_auth)
     if not dataflows_res.is_success or not dataflows_res.response:
         pytest.skip("No dataflows found for testing")
 
     dataflow_id = dataflows_res.response[0]["id"]
 
-    res = await dataflow_routes.get_dataflow_tags_by_id(
+    res = await dataflow_routes_tags.get_dataflow_tags_by_id(
         dataflow_id=dataflow_id, auth=token_auth
     )
 
@@ -115,14 +119,14 @@ async def test_cell_5(token_auth=token_auth):
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
     # Get a dataflow ID
-    dataflows_res = await dataflow_routes.get_dataflows(auth=token_auth)
+    dataflows_res = await dataflow_routes_core.get_dataflows(auth=token_auth)
     if not dataflows_res.is_success or not dataflows_res.response:
         pytest.skip("No dataflows found for testing")
 
     dataflow_id = dataflows_res.response[0]["id"]
 
     # Get current tags
-    tags_res = await dataflow_routes.get_dataflow_tags_by_id(
+    tags_res = await dataflow_routes_tags.get_dataflow_tags_by_id(
         dataflow_id=dataflow_id, auth=token_auth
     )
 
@@ -141,7 +145,7 @@ async def test_cell_5(token_auth=token_auth):
     df_tags.append(new_dl_tag)
 
     # Update tags
-    update_res = await dataflow_routes.put_dataflow_tags_by_id(
+    update_res = await dataflow_routes_tags.put_dataflow_tags_by_id(
         auth=token_auth, dataflow_id=dataflow_id, tag_ls=df_tags
     )
 
@@ -156,13 +160,13 @@ async def test_cell_6(token_auth=token_auth):
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
     # Get a dataflow ID
-    dataflows_res = await dataflow_routes.get_dataflows(auth=token_auth)
+    dataflows_res = await dataflow_routes_core.get_dataflows(auth=token_auth)
     if not dataflows_res.is_success or not dataflows_res.response:
         pytest.skip("No dataflows found for testing")
 
     dataflow_id = dataflows_res.response[0]["id"]
 
-    versions_res = await dataflow_routes.get_dataflow_versions(
+    versions_res = await dataflow_routes_core.get_dataflow_versions(
         dataflow_id=dataflow_id, auth=token_auth
     )
 
@@ -172,7 +176,7 @@ async def test_cell_6(token_auth=token_auth):
     if len(versions_res.response) > 0:
         version_id = versions_res.response[0]["id"]
 
-        version_res = await dataflow_routes.get_dataflow_by_id_and_version(
+        version_res = await dataflow_routes_core.get_dataflow_by_id_and_version(
             dataflow_id=dataflow_id,
             version_id=version_id,
             auth=token_auth,
@@ -192,13 +196,13 @@ async def test_cell_7(token_auth=token_auth):
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
     # Get a dataflow ID
-    dataflows_res = await dataflow_routes.get_dataflows(auth=token_auth)
+    dataflows_res = await dataflow_routes_core.get_dataflows(auth=token_auth)
     if not dataflows_res.is_success or not dataflows_res.response:
         pytest.skip("No dataflows found for testing")
 
     dataflow_id = dataflows_res.response[0]["id"]
 
-    history_res = await dataflow_routes.get_dataflow_execution_history(
+    history_res = await dataflow_routes_core.get_dataflow_execution_history(
         dataflow_id=dataflow_id, maximum=2, auth=token_auth
     )
 
@@ -217,14 +221,14 @@ async def test_cell_8(token_auth=token_auth):
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
     # Get a dataflow ID
-    dataflows_res = await dataflow_routes.get_dataflows(auth=token_auth)
+    dataflows_res = await dataflow_routes_core.get_dataflows(auth=token_auth)
     if not dataflows_res.is_success or not dataflows_res.response:
         pytest.skip("No dataflows found for testing")
 
     dataflow_id = dataflows_res.response[0]["id"]
 
     # Get execution history
-    executions_res = await dataflow_routes.get_dataflow_execution_history(
+    executions_res = await dataflow_routes_core.get_dataflow_execution_history(
         dataflow_id=dataflow_id, maximum=2, auth=token_auth
     )
 
@@ -233,7 +237,7 @@ async def test_cell_8(token_auth=token_auth):
 
     execution_id = executions_res.response[0]["id"]
 
-    res = await dataflow_routes.get_dataflow_execution_by_id(
+    res = await dataflow_routes_core.get_dataflow_execution_by_id(
         dataflow_id=dataflow_id, execution_id=execution_id, auth=token_auth
     )
 
@@ -249,14 +253,14 @@ async def test_cell_9(token_auth=token_auth):
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
     # Get a dataflow ID
-    dataflows_res = await dataflow_routes.get_dataflows(auth=token_auth)
+    dataflows_res = await dataflow_routes_core.get_dataflows(auth=token_auth)
     if not dataflows_res.is_success or not dataflows_res.response:
         pytest.skip("No dataflows found for testing")
 
     dataflow_id = dataflows_res.response[0]["id"]
 
     try:
-        exec_res = await dataflow_routes.execute_dataflow(
+        exec_res = await dataflow_routes_core.execute_dataflow(
             dataflow_id=dataflow_id, auth=token_auth
         )
         assert exec_res.is_success
@@ -272,7 +276,7 @@ async def test_cell_10(token_auth=token_auth):
     if not token_auth.domo_instance or not token_auth.domo_access_token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
-    res = await dataflow_routes.search_dataflows_to_jupyter_workspaces(
+    res = await dataflow_routes_jupyter.search_dataflows_to_jupyter_workspaces(
         auth=token_auth, debug_api=False
     )
 
@@ -295,7 +299,7 @@ async def test_cell_11(token_auth=token_auth):
     dataflow_id = os.environ.get("DATAFLOW_ID_1", 86)
 
     try:
-        res = await dataflow_routes.search_dataflows_to_jupyter_workspaces(
+        res = await dataflow_routes_jupyter.search_dataflows_to_jupyter_workspaces(
             auth=token_auth,
             dataflow_id=dataflow_id,
             debug_api=False,

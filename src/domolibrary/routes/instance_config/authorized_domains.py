@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
 )
@@ -10,14 +10,13 @@ from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...utils.logging import (
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
-    LogDecoratorConfig,
     ResponseGetDataProcessor,
-    log_call,
 )
-from .. import user as user_routes
+from ..user import core as user_routes_core
 from .exceptions import Config_CRUD_Error, Config_GET_Error
 
 __all__ = [
@@ -100,7 +99,7 @@ async def get_authorized_domains(
 
     # domo raises a 404 error even if the success is valid but there are no approved domains
     if res.status == 404 and res.response == "Not Found":
-        res_test = await user_routes.get_all_users(auth=auth, context=context)
+        res_test = await user_routes_core.get_all_users(auth=auth, context=context)
 
         if not res_test.is_success:
             raise GetDomainsNotFoundError(res=res)
@@ -213,7 +212,7 @@ async def get_authorized_custom_app_domains(
 
     # domo raises a 404 error even if the success is valid but there are no approved domains
     if res.status == 404 and res.response == "Not Found":
-        res_test = await user_routes.get_all_users(auth=auth, context=context)
+        res_test = await user_routes_core.get_all_users(auth=auth, context=context)
 
         if not res_test.is_success:
             raise GetAppDomainsNotFoundError(res=res)

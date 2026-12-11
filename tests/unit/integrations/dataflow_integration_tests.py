@@ -15,9 +15,9 @@ from domolibrary.base.exceptions import DomoError
 # Mock test since we don't have a real dataflow with triggers yet
 def test_dataflow_trigger_integration():
     """Test that DomoDataflow properly initializes TriggerSettings"""
-    from domolibrary.auth import DomoTokenAuth
-    from domolibrary.classes.DomoDataflow import DomoDataflow
-    from domolibrary.classes.subentity import DomoTriggerSettings
+    from domolibrary.auth.token import DomoTokenAuth
+    from domolibrary.classes.DomoDataflow.core import DomoDataflow
+    from domolibrary.classes.subentity.trigger import DomoTriggerSettings
 
     load_dotenv()
 
@@ -141,8 +141,8 @@ def test_dataflow_trigger_integration():
 
 def test_dataflow_without_triggers():
     """Test that DomoDataflow handles missing trigger settings"""
-    from domolibrary.auth import DomoTokenAuth
-    from domolibrary.classes.DomoDataflow import DomoDataflow
+    from domolibrary.auth.token import DomoTokenAuth
+    from domolibrary.classes.DomoDataflow.core import DomoDataflow
 
     load_dotenv()
 
@@ -172,8 +172,8 @@ def test_dataflow_without_triggers():
 
 async def test_with_real_dataflow():
     """Optional: Test with a real dataflow if credentials are available"""
-    from domolibrary.auth import DomoTokenAuth
-    from domolibrary.classes.DomoDataflow import DomoDataflow
+    from domolibrary.auth.token import DomoTokenAuth
+    from domolibrary.classes.DomoDataflow.core import DomoDataflow
 
     load_dotenv()
 

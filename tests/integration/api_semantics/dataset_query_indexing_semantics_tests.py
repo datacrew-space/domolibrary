@@ -17,8 +17,9 @@ import pytest
 from cl import CrewLogger
 from cl.client.enums import LogLevel
 
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.routes import dataset as dataset_routes
+from domolibrary.routes.dataset import core as dataset_routes_core
 from domolibrary.routes.dataset.exceptions import DatasetNotFoundError
 
 SCHEMA = {
@@ -40,7 +41,7 @@ async def test_indexing_404s_raise_not_found_and_log_below_error(
         records.append((level, message))
         return True
 
-    created = await dataset_routes.create(
+    created = await dataset_routes_core.create(
         auth=sandbox_auth,
         dataset_name=f"POC_quiet404_{uuid.uuid4().hex[:8]}",
         schema=SCHEMA,

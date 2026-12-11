@@ -8,10 +8,9 @@ from typing import Any
 
 import httpx
 
-import domolibrary.routes.dataset as dataset_route
-
 from ...base.base import DomoBase
-from .. import DomoDataset as dmds
+from ...routes.dataset import exceptions as dataset_route_exceptions
+from ..DomoDataset import core as dmds_core
 
 
 @dataclass
@@ -22,7 +21,7 @@ class DomoJupyter_DataSource(DomoBase):
     alias: str
 
     is_exists: bool = False
-    domo_dataset: dmds.DomoDataset = None
+    domo_dataset: dmds_core.DomoDataset = None
 
     def __eq__(self, other):
         if not isinstance(other, DomoJupyter_DataSource):
@@ -41,7 +40,7 @@ class DomoJupyter_DataSource(DomoBase):
         debug_api: bool = False,
     ):
         try:
-            self.domo_dataset = await dmds.DomoDataset.get_by_id(
+            self.domo_dataset = await dmds_core.DomoDataset.get_by_id(
                 auth=self.dj_workspace.auth,
                 dataset_id=self.dataset_id,
                 is_suppress_no_config=is_suppress_no_account_config,
@@ -52,7 +51,7 @@ class DomoJupyter_DataSource(DomoBase):
 
             return self.domo_dataset
 
-        except dataset_route.DatasetNotFoundError:
+        except dataset_route_exceptions.DatasetNotFoundError:
             self.is_exists = False
 
     @classmethod
@@ -60,7 +59,7 @@ class DomoJupyter_DataSource(DomoBase):
         cls,
         obj,
         dj_workspace,
-        domo_dataset: dmds.DomoDataset | None = None,
+        domo_dataset: dmds_core.DomoDataset | None = None,
     ):
         dataset_id = obj["dataSourceId"]
 

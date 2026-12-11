@@ -13,6 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, create_autospec, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoApplication.Job_Base import DomoJob_Base
 from domolibrary.classes.DomoApplication.Job_RemoteDomoStats import (
     DomoJob_RemoteDomoStats,
@@ -29,7 +30,9 @@ from domolibrary.routes.pdp.exceptions import PDP_GET_Error
 
 @pytest.fixture
 def auth():
-    return dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="tok")
+    return dmda_token.DomoTokenAuth(
+        domo_instance="test-instance", domo_access_token="tok"
+    )
 
 
 def _res(payload):
@@ -118,7 +121,9 @@ async def test_user_attribute_by_entity_id(auth):
 
 async def test_integration_by_entity_id(auth):
     obj = {"id": "int-1", "friendlyName": "Snowflake", "engine": "SNOWFLAKE"}
-    with _route("domolibrary.routes.cloud_amplifier", "get_integration_by_id", obj):
+    with _route(
+        "domolibrary.routes.cloud_amplifier.core", "get_integration_by_id", obj
+    ):
         integration = await DomoIntegration.get_entity_by_id(
             auth=auth, entity_id="int-1"
         )
@@ -213,7 +218,7 @@ POLICIES = [
 
 
 async def test_pdp_policy_by_entity_id_picks_the_matching_policy(auth):
-    with _route("domolibrary.routes.pdp", "get_pdp_policies", POLICIES):
+    with _route("domolibrary.routes.pdp.core", "get_pdp_policies", POLICIES):
         policy = await PDPPolicy.get_entity_by_id(
             auth=auth, entity_id="p2", dataset_id="ds1"
         )
@@ -224,7 +229,7 @@ async def test_pdp_policy_by_entity_id_picks_the_matching_policy(auth):
 
 async def test_pdp_policy_by_entity_id_unknown_id_raises(auth):
     with (
-        _route("domolibrary.routes.pdp", "get_pdp_policies", POLICIES),
+        _route("domolibrary.routes.pdp.core", "get_pdp_policies", POLICIES),
         pytest.raises(PDP_GET_Error),
     ):
         await PDPPolicy.get_entity_by_id(auth=auth, entity_id="nope", dataset_id="ds1")
@@ -232,7 +237,7 @@ async def test_pdp_policy_by_entity_id_unknown_id_raises(auth):
 
 async def test_dataset_pdp_policies_get_reads_through_the_pdp_route(auth):
     policies = DatasetPdpPolicies(parent=MagicMock(id="ds1", auth=auth))
-    with _route("domolibrary.routes.pdp", "get_pdp_policies", POLICIES) as route:
+    with _route("domolibrary.routes.pdp.core", "get_pdp_policies", POLICIES) as route:
         got = await policies.get()
     assert [p.id for p in got] == ["p1", "p2"]
     assert route.await_args.kwargs["dataset_id"] == "ds1"
@@ -284,6 +289,6 @@ async def test_base_job_refresh_round_trip(auth):
 
 async def test_pdp_policy_refresh_round_trip(auth):
     policy = PDPPolicy.from_dict(auth=auth, obj=POLICIES[0])
-    with _route("domolibrary.routes.pdp", "get_pdp_policies", POLICIES) as route:
+    with _route("domolibrary.routes.pdp.core", "get_pdp_policies", POLICIES) as route:
         assert await policy.refresh() is policy
     assert route.await_args.kwargs["dataset_id"] == "ds1"

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 
-from ... import auth as dmda
-from ...auth import DomoAuth
+from ...auth import developer as dmda_developer
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
 )
@@ -13,13 +13,9 @@ from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    expected_statuses,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.expected_status import expected_statuses
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import Dataset_CRUD_Error, DatasetNotFoundError, QueryRequestError
 
 
@@ -32,7 +28,7 @@ from .exceptions import Dataset_CRUD_Error, DatasetNotFoundError, QueryRequestEr
     ),
 )
 async def query_dataset_public(
-    dev_auth: dmda.DomoDeveloperAuth,
+    dev_auth: dmda_developer.DomoDeveloperAuth,
     dataset_id: str,
     sql: str,
     *,

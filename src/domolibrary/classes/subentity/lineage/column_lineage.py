@@ -12,11 +12,11 @@ import httpx
 
 from ....base.exceptions import DomoError
 from ....client.context import RouteContext
-from ....integrations.graphs.mermaid import ColumnRelationshipERConverter
 from ....integrations.graphs.mermaid.column_relationship_erd_converter import (
+    ColumnRelationshipERConverter,
     _trace_upstream,
 )
-from ....utils.logging import get_colored_logger
+from ....utils.logging.colored_logger import get_colored_logger
 from ..column_relationship import ColumnRelationship
 
 logger = get_colored_logger()

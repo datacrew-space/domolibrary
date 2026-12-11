@@ -26,7 +26,7 @@ pytestmark = [
 def _no_jupyter_auth_check(monkeypatch):
     """Disable Jupyter auth check so we can use MagicMock auth in unit tests."""
     monkeypatch.setattr(
-        "domolibrary.classes.DomoJupyter.Content.dmda.test_is_jupyter_auth",
+        "domolibrary.auth.utils.test_is_jupyter_auth",
         lambda *args, **kwargs: None,
     )
 

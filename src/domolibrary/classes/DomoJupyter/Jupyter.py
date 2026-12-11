@@ -19,33 +19,30 @@ from typing import Any, ClassVar
 
 import httpx
 
-import domolibrary.routes.dataset as dataset_route
-
-from ...auth import (
-    DomoAuth,
-    DomoFullAuth,
-    DomoJupyterAuth,
-    DomoJupyterFullAuth,
-    DomoJupyterTokenAuth,
-    DomoTokenAuth,
-)
+from ...auth.base import DomoAuth
+from ...auth.full import DomoFullAuth
+from ...auth.jupyter import DomoJupyterAuth, DomoJupyterFullAuth, DomoJupyterTokenAuth
+from ...auth.token import DomoTokenAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...base.exceptions import DomoError
 from ...client import response as rgd
 from ...client.context import RouteContext
-from ...routes import jupyter as jupyter_routes
 from ...routes.account.exceptions import AccountNoMatchError
-from ...routes.jupyter import JupyterWorkspace_Error
+from ...routes.dataset import exceptions as dataset_route_exceptions
+from ...routes.jupyter import config as jupyter_routes_config
+from ...routes.jupyter import content as jupyter_routes_content
+from ...routes.jupyter import core as jupyter_routes_core
+from ...routes.jupyter.exceptions import JupyterWorkspace_Error
 from ...utils import (
     chunk_execution as dmce,
 )
 from ...utils import (
     files as defi,
 )
-from ...utils.logging import get_colored_logger
-from .. import DomoAccount as domo_account_classes
-from .. import DomoDataset as dmds
+from ...utils.logging.colored_logger import get_colored_logger
 from .. import DomoUser as dmdu
+from ..DomoAccount import core as domo_account_classes_core
+from ..DomoDataset import core as dmds_core
 from . import (
     Account as dmac,
 )
@@ -232,7 +229,7 @@ class DomoJupyterWorkspace(DomoEntity):
         """extracts service location and prefix from "instance" object"""
 
         if self.instances:
-            res = jupyter_routes.parse_instance_service_location_and_prefix(
+            res = jupyter_routes_core.parse_instance_service_location_and_prefix(
                 self.instances[0], self.auth.domo_instance
             )
             self.service_location = res["service_location"]
@@ -289,12 +286,12 @@ class DomoJupyterWorkspace(DomoEntity):
             owner=obj["owner"],
             memory=obj["memory"],
             cpu=obj["cpu"],
-            compute_tier=jupyter_routes.resolve_compute_tier(
+            compute_tier=jupyter_routes_config.resolve_compute_tier(
                 cpu=obj.get("cpu"),
                 memory=obj.get("memory"),
                 instance_types=obj.get("instanceTypes"),
             ),
-            python_version=jupyter_routes.resolve_python_version(
+            python_version=jupyter_routes_config.resolve_python_version(
                 obj.get("jupyterKernel")
             ),
             fileshare_configuration=obj["collectionConfiguration"],
@@ -348,7 +345,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        res = await jupyter_routes.get_jupyter_workspace_by_id(
+        res = await jupyter_routes_core.get_jupyter_workspace_by_id(
             workspace_id=workspace_id,
             auth=auth,
             context=context,
@@ -449,7 +446,7 @@ class DomoJupyterWorkspace(DomoEntity):
             # Fetch accounts first
             async def fetch_account(ac, context):
                 try:
-                    return await domo_account_classes.DomoAccount.get_by_id(
+                    return await domo_account_classes_core.DomoAccount.get_by_id(
                         auth=self.auth,
                         account_id=ac["account_id"],
                         is_use_default_account_class=is_use_default_account_class,
@@ -501,14 +498,14 @@ class DomoJupyterWorkspace(DomoEntity):
             # Fetch datasets first
             async def fetch_dataset(ic, context):
                 try:
-                    return await dmds.DomoDataset.get_by_id(
+                    return await dmds_core.DomoDataset.get_by_id(
                         auth=self.auth,
                         dataset_id=ic["dataSourceId"],
                         is_suppress_no_config=is_suppress_errors,
                         context=context,
                         debug_api=debug_api,
                     )
-                except dataset_route.DatasetNotFoundError:
+                except dataset_route_exceptions.DatasetNotFoundError:
                     return None
 
             datasets = await dmce.gather_with_concurrency(
@@ -552,7 +549,7 @@ class DomoJupyterWorkspace(DomoEntity):
             # Fetch datasets first
             async def fetch_dataset(oc, context):
                 try:
-                    return await dmds.DomoDataset.get_by_id(
+                    return await dmds_core.DomoDataset.get_by_id(
                         auth=self.auth,
                         dataset_id=oc["dataSourceId"],
                         is_suppress_no_config=is_suppress_errors,
@@ -560,7 +557,7 @@ class DomoJupyterWorkspace(DomoEntity):
                         debug_api=debug_api,
                         context=context,
                     )
-                except dataset_route.DatasetNotFoundError:
+                except dataset_route_exceptions.DatasetNotFoundError:
                     return None
 
             datasets = await dmce.gather_with_concurrency(
@@ -739,7 +736,7 @@ class DomoJupyterWorkspace(DomoEntity):
     ) -> rgd.ResponseGetData:
         """Get dataflow (scheduling) config for a notebook. notebook_id is the UUID used by the dataflow API (e.g. from browser network tab or Domo)."""
         context = RouteContext.build_context(context=context, **context_kwargs)
-        return await jupyter_routes.get_notebook_dataflow(
+        return await jupyter_routes_content.get_notebook_dataflow(
             auth=self.auth,
             workspace_id=self.id,
             notebook_id=notebook_id,
@@ -762,7 +759,7 @@ class DomoJupyterWorkspace(DomoEntity):
         or Domo when available). body is the API-defined payload.
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
-        return await jupyter_routes.update_notebook_dataflow(
+        return await jupyter_routes_content.update_notebook_dataflow(
             auth=self.auth,
             workspace_id=self.id,
             notebook_id=notebook_id,
@@ -793,7 +790,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        res = await jupyter_routes.get_content(
+        res = await jupyter_routes_content.get_content(
             auth=self.auth,
             content_path=remote_folder,
             ignore_folders=ignore_folders,
@@ -959,7 +956,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
         for dir_path in sorted(dirs_set, key=lambda p: (p.count("/"), p)):
             try:
-                res = await jupyter_routes.get_jupyter_content(
+                res = await jupyter_routes_content.get_jupyter_content(
                     auth=self.auth,
                     content_path=dir_path,
                     include_content=False,
@@ -972,7 +969,7 @@ class DomoJupyterWorkspace(DomoEntity):
                 )
                 res = None
             if not res or not res.is_success:
-                await jupyter_routes.create_folder(
+                await jupyter_routes_content.create_folder(
                     auth=self.auth,
                     folder_path=dir_path,
                     context=context,
@@ -984,7 +981,7 @@ class DomoJupyterWorkspace(DomoEntity):
             new_content = _json.loads(raw) if remote_path.endswith(".ipynb") else raw
 
             try:
-                res = await jupyter_routes.get_jupyter_content(
+                res = await jupyter_routes_content.get_jupyter_content(
                     auth=self.auth,
                     content_path=remote_path,
                     include_content=False,
@@ -997,14 +994,14 @@ class DomoJupyterWorkspace(DomoEntity):
                 )
                 res = None
             if res and res.is_success:
-                await jupyter_routes.update_jupyter_file(
+                await jupyter_routes_content.update_jupyter_file(
                     auth=self.auth,
                     content_path=remote_path,
                     new_content=new_content,
                     context=context,
                 )
             else:
-                await jupyter_routes.create_jupyter_obj(
+                await jupyter_routes_content.create_jupyter_obj(
                     auth=self.auth,
                     content_path=remote_path,
                     new_content=new_content,
@@ -1130,7 +1127,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
         config = config or self.to_dict()
         try:
-            return await jupyter_routes.update_jupyter_workspace_config(
+            return await jupyter_routes_config.update_jupyter_workspace_config(
                 auth=self.auth,
                 workspace_id=self.id,
                 config=config,
@@ -1212,7 +1209,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
     async def add_input_dataset(
         self,
-        domo_dataset: dmds.DomoDataset,
+        domo_dataset: dmds_core.DomoDataset,
         domojupyter_ds: DomoJupyter_DataSource = None,
         domo_user: dmdu.DomoUser = None,
         is_update_config: bool = True,
@@ -1230,7 +1227,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        if not domojupyter_ds and not isinstance(domo_dataset, dmds.DomoDataset):
+        if not domojupyter_ds and not isinstance(domo_dataset, dmds_core.DomoDataset):
             raise DJW_InvalidClass(
                 message="must pass domo_dataset as class DomoDataset", cls_instance=self
             )
@@ -1268,7 +1265,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
     async def add_output_dataset(
         self,
-        domo_dataset: dmds.DomoDataset,
+        domo_dataset: dmds_core.DomoDataset,
         domojupyter_ds: DomoJupyter_DataSource = None,
         domo_user: dmdu.DomoUser = None,
         is_update_config: bool = True,
@@ -1285,7 +1282,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        if not domojupyter_ds and not isinstance(domo_dataset, dmds.DomoDataset):
+        if not domojupyter_ds and not isinstance(domo_dataset, dmds_core.DomoDataset):
             raise DJW_InvalidClass(
                 message="must pass domo_dataset as class DomoDataset", cls_instance=self
             )
@@ -1352,7 +1349,7 @@ class DomoJupyterWorkspaces(DomoManager):
             **context_kwargs,
         )
 
-        res = await jupyter_routes.get_jupyter_workspaces(
+        res = await jupyter_routes_core.get_jupyter_workspaces(
             auth=self.auth,
             context=context,
         )

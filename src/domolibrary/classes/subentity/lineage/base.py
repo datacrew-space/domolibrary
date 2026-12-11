@@ -27,12 +27,12 @@ import httpx
 from domolibrary.base.base import DomoBase
 from domolibrary.utils.convert import convert_snake_to_pascal
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....base.exceptions import ClassError, DomoError
 from ....client.context import RouteContext
-from ....routes import datacenter as datacenter_routes
+from ....routes.datacenter import core as datacenter_routes_core
 from ....utils import chunk_execution as dmce
-from ....utils.logging import get_colored_logger
+from ....utils.logging.colored_logger import get_colored_logger
 from .federation_context import FederationContext
 from .lineage_link import (
     DomoLineage_Link,
@@ -483,7 +483,7 @@ class DomoLineage(DomoBase):
         )
 
         # Call datacenter lineage with traverse_down=True to get dependents
-        res = await datacenter_routes.get_lineage_upstream(
+        res = await datacenter_routes_core.get_lineage_upstream(
             auth=self.parent.auth,
             entity_type=self.parent_type,
             entity_id=self.parent.id,
@@ -656,7 +656,7 @@ class DomoLineage(DomoBase):
             **context_kwargs,
         )
 
-        res = await datacenter_routes.get_lineage_upstream(
+        res = await datacenter_routes_core.get_lineage_upstream(
             auth=self.parent.auth,
             entity_type=self.parent_type,
             entity_id=self.parent.id,

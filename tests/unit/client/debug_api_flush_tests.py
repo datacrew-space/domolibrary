@@ -15,8 +15,9 @@ import httpx
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
-from domolibrary.utils.logging import flush_logs, set_domolibrary_logger
+from domolibrary.utils.logging.colored_logger import flush_logs, set_domolibrary_logger
 
 FAKE_TOKEN = "tok-FAKE-1810-do-not-log"
 MARKER = "debug_api request: GET https://test.domo.com/api/flush-1810"
@@ -48,11 +49,11 @@ def debug_logging():
             handler.log_level = level
 
 
-def _auth() -> dmda.DomoTokenAuth:
-    return dmda.DomoTokenAuth(domo_instance="test", domo_access_token=FAKE_TOKEN)
+def _auth() -> dmda_token.DomoTokenAuth:
+    return dmda_token.DomoTokenAuth(domo_instance="test", domo_access_token=FAKE_TOKEN)
 
 
-async def _one_debug_call(auth: dmda.DomoTokenAuth) -> None:
+async def _one_debug_call(auth: dmda_token.DomoTokenAuth) -> None:
     session = httpx.AsyncClient(
         transport=httpx.MockTransport(lambda request: httpx.Response(200, json={}))
     )

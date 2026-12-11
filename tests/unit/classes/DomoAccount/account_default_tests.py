@@ -12,12 +12,14 @@ from dotenv import load_dotenv
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoAccount.account_default as dmac
 import domolibrary.routes.account as account_routes
+from domolibrary.auth import token as dmda_token
 from domolibrary.base.exceptions import DomoError
+from domolibrary.routes.account import core as account_routes_core
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -27,7 +29,7 @@ TEST_ACCOUNT_ID_1 = int(os.environ.get("ACCOUNT_DEFAULT_ID_1", 0))
 TEST_ACCOUNT_ID_2 = int(os.environ.get("ACCOUNT_DEFAULT_ID_2", 0))
 
 
-async def test_cell_0(token_auth=token_auth) -> dmda.DomoTokenAuth:
+async def test_cell_0(token_auth=token_auth) -> dmda_token.DomoTokenAuth:
     """Helper function to verify authentication is set up correctly."""
     if not token_auth.user_id:
         await token_auth.who_am_i()
@@ -65,7 +67,7 @@ async def test_cell_2(token_auth=token_auth) -> dmac.DomoAccount_Default:
         return None
 
     # Get account data from route
-    res = await account_routes.get_account_by_id(
+    res = await account_routes_core.get_account_by_id(
         auth=token_auth,
         account_id=TEST_ACCOUNT_ID_1,
         debug_api=False,

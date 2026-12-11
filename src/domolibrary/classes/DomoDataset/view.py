@@ -5,8 +5,8 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
-from ...classes.subentity.lineage import register_lineage_type
+from ...auth.base import DomoAuth
+from ..subentity.lineage.base import register_lineage_type
 from .dataset_default import DomoDataset_Default
 from .manager_view_definition import DomoDatasetView_DefinitionManager
 

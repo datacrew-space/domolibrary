@@ -22,23 +22,20 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError, DomoError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
-from ...routes import datacenter as datacenter_routes
+from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import files as dmfi
-from ...utils.logging import (
-    DomoEntityObjectProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityObjectProcessor
 from ..DomoAppDb import AppDbCollections
 from ..DomoDataset.lineage import DomoLineageLink_Dataset
 from ..DomoGroup.core import DomoGroup
 from ..DomoUser import DomoUser
-from ..subentity.lineage import DomoLineage
+from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
 from .access_controller import DomoCardAccessController
 from .lineage import DomoLineageLink_Card
@@ -362,7 +359,7 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         Returns:
             True if card is likely published (instance has subscriptions), False otherwise
         """
-        from ...classes.DomoEverywhere import DomoEverywhere
+        from ..DomoEverywhere.core import DomoEverywhere
 
         try:
             # Get all subscriptions for this instance
@@ -702,10 +699,10 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         if domo_users:
             domo_users = domo_users if isinstance(domo_users, list) else [domo_users]
 
-        res = await datacenter_routes.share_resource(
+        res = await datacenter_routes_core.share_resource(
             auth=auth or self.auth,
             resource_ids=[self.id],
-            resource_type=datacenter_routes.ShareResource_Enum.CARD,
+            resource_type=datacenter_routes_core.ShareResource_Enum.CARD,
             group_ids=[group.id for group in domo_groups] if domo_groups else None,
             user_ids=[user.id for user in domo_users] if domo_users else None,
             message=message,

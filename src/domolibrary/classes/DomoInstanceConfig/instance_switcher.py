@@ -13,7 +13,7 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes.instance_config import instance_switcher as instance_switcher_routes
 from ...routes.instance_config.instance_switcher import (

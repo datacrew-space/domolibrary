@@ -15,7 +15,7 @@ import httpx
 from ....auth.base import DomoAuth
 from ....base.base import DomoBase
 from ....client.context import RouteContext
-from ....utils.logging import get_colored_logger
+from ....utils.logging.colored_logger import get_colored_logger
 from .lineage_link import _get_lineage_link_class
 from .protocols import (
     DomoEntityLineageProtocol,

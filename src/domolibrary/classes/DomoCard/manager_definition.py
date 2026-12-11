@@ -16,7 +16,7 @@ from ...base.entities import DomoSubEntity
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .kpi_definition import KpiDefinition
 
 if TYPE_CHECKING:

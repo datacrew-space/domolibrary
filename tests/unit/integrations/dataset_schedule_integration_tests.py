@@ -26,7 +26,9 @@ def test_imports():
 
         print("✓ Successfully imported schedule classes")
 
-        from domolibrary.classes.subentity import DomoSchedule_Base as DomoSched
+        from domolibrary.classes.subentity.schedule import (
+            DomoSchedule_Base as DomoSched,
+        )
 
         print("✓ Successfully imported DomoSchedule from subentity package")
 
@@ -91,7 +93,7 @@ def test_dataset_has_schedule_field():
 
 def test_dataset_schedule_initialization():
     """Test that Dataset initializes Schedule from raw data"""
-    from domolibrary.auth import DomoTokenAuth
+    from domolibrary.auth.token import DomoTokenAuth
     from domolibrary.classes.DomoDataset.dataset_default import DomoDataset_Default
     from domolibrary.classes.subentity.schedule import (
         DomoSchedule_Base,

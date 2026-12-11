@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from ..auth import DomoAuth, DomoFullAuth, test_is_full_auth
+from ..auth.base import DomoAuth
+from ..auth.full import DomoFullAuth
+from ..auth.utils import test_is_full_auth
 from ..base.exceptions import RouteError
 from ..client import (
     get_data as gd,
@@ -9,12 +11,8 @@ from ..client import (
     response as rgd,
 )
 from ..client.context import RouteContext
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 
 __all__ = [
     "Bootstrap_GET_Error",

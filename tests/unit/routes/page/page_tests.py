@@ -9,12 +9,14 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes import page as page_routes
+from domolibrary.routes.page import core as page_routes_core
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -42,7 +44,7 @@ async def test_cell_2(token_auth=token_auth):
     if not page_id:
         pytest.skip("PAGE_ID_1 not set in environment")
 
-    res = await page_routes.get_page_by_id(auth=token_auth, page_id=page_id)
+    res = await page_routes_core.get_page_by_id(auth=token_auth, page_id=page_id)
 
     assert res.is_success
     assert res.response is not None
@@ -59,7 +61,7 @@ async def test_cell_3(token_auth=token_auth):
     if not page_id:
         pytest.skip("PAGE_ID_1 not set in environment")
 
-    res = await page_routes.get_page_definition(auth=token_auth, page_id=page_id)
+    res = await page_routes_core.get_page_definition(auth=token_auth, page_id=page_id)
 
     assert res.is_success
     assert res.response is not None

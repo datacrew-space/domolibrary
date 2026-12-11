@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import pytest
 
-from domolibrary.integrations.osi import OsiMetric
+from domolibrary.integrations.osi.models import OsiMetric
 
 # OSI metrics[] object field names — core-spec/spec.yaml, confirmed
 # identical in shape at osi-0.1.1-rc1 and 0.2.0.dev0 (datatype added in

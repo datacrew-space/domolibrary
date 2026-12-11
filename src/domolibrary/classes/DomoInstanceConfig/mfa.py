@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
 from ...client.context import RouteContext
 from ...routes.instance_config import mfa as mfa_routes

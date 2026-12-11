@@ -8,7 +8,7 @@ which prevents recursion errors and maintains consistent equality behavior.
 
 import pytest
 
-from domolibrary.auth import DomoFullAuth
+from domolibrary.auth.full import DomoFullAuth
 
 
 @pytest.mark.unit

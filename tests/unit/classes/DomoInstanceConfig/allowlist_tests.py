@@ -30,11 +30,12 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoInstanceConfig.allowlist as allowlist_module
+from domolibrary.auth import token as dmda_token
 
 assert load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

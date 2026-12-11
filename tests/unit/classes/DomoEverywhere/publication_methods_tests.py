@@ -9,14 +9,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from domolibrary.classes.DomoEverywhere import DomoEverywhere, DomoPublication
+from domolibrary.classes.DomoEverywhere.core import DomoEverywhere, DomoPublication
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
 
-CORE = "domolibrary.classes.DomoEverywhere.core"
-CONTENT = f"{CORE}.publish_routes"
-PAGES = f"{CORE}.publish_routes"
-STATUS = f"{CORE}.publish_routes"
+CONTENT = "domolibrary.routes.publish.content"
+PAGES = "domolibrary.routes.publish.content"
+STATUS = "domolibrary.routes.publish.publications"
 
 PUB_ID = "pub-123"
 

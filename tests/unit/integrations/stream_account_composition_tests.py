@@ -6,7 +6,7 @@ sys.path.insert(0, "src")
 
 from dataclasses import fields
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.classes.DomoDataset.stream import DomoStream
 
 

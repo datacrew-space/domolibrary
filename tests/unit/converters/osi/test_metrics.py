@@ -21,10 +21,10 @@ from domolibrary.classes.DomoDataset.data_model_definition import (
     DataModelObject,
     DataModelTemplate,
 )
-from domolibrary.integrations.osi import (
-    DataModelConverter,
+from domolibrary.integrations.osi.base_converter import (
     UnresolvedBeastModeReferenceError,
 )
+from domolibrary.integrations.osi.data_model_converter import DataModelConverter
 
 # ---------------------------------------------------------------------------
 # Fake helpers

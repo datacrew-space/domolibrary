@@ -5,12 +5,15 @@ from __future__ import annotations
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes.publish import CRUD_Publish_Error, GET_Publish_Error
 from domolibrary.routes.publish._request import publish_request
+from domolibrary.routes.publish.exceptions import CRUD_Publish_Error, GET_Publish_Error
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 
 def _fake(captured: dict, *, is_success=True, status=200):

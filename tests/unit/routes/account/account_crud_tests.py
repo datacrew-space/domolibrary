@@ -11,8 +11,9 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.base.exceptions import DomoError
-from domolibrary.routes.account import (
+from domolibrary.routes.account.crud import (
     create_account,
     delete_account,
     generate_create_account_body,
@@ -23,7 +24,7 @@ from domolibrary.routes.account import (
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )

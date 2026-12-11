@@ -33,11 +33,11 @@ from typing import TYPE_CHECKING, Any
 
 from ...base.exceptions import RouteError
 from ...routes import beastmode as beastmode_routes
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .formula import ColumnRef, Formula
 
 if TYPE_CHECKING:
-    from ...auth import DomoAuth
+    from ...auth.base import DomoAuth
     from ...client.context import RouteContext
 
 logger = get_colored_logger()

@@ -5,10 +5,10 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoManager
 from ...client.context import RouteContext
-from ...routes import dataset as dataset_routes
+from ...routes.dataset import core as dataset_routes_core
 from .core import DomoDataset
 
 
@@ -79,7 +79,7 @@ class DomoDatasets(DomoManager):
                 **context_kwargs,
             )
 
-            res = await dataset_routes.search_datasets(
+            res = await dataset_routes_core.search_datasets(
                 auth=self.auth,
                 search_text=search_text,
                 maximum=maximum,
@@ -122,7 +122,7 @@ class DomoDatasets(DomoManager):
         DomoDatasetView / DomoSemanticModel) by the factory.
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
-        res = await dataset_routes.get_datasets_by_ids(
+        res = await dataset_routes_core.get_datasets_by_ids(
             auth=self.auth, dataset_ids=dataset_ids, context=context
         )
         if return_raw:
@@ -236,7 +236,7 @@ class DomoDatasets(DomoManager):
                 **context_kwargs,
             )
 
-            res = await dataset_routes.search_datasets(
+            res = await dataset_routes_core.search_datasets(
                 auth=self.auth,
                 search_text=search_text,
                 maximum=maximum,

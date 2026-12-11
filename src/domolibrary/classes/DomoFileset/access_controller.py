@@ -7,7 +7,7 @@ __all__ = ["DomoFilesetAccessController"]
 import warnings
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes import filesets as fileset_routes
 from ..subentity.Relationships import (

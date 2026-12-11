@@ -10,12 +10,16 @@ from __future__ import annotations
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import dataset as dataset_routes
+from domolibrary.routes.dataset import upload as dataset_routes_upload
 from domolibrary.routes.dataset.exceptions import Dataset_CRUD_Error, Dataset_GET_Error
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 
 def _fake(calls: list, *, response=None, status=200, is_success=True):
@@ -36,7 +40,9 @@ async def test_list_data_versions_gets_the_v3_partitions_url_and_returns_untagge
     calls: list = []
     monkeypatch.setattr(gd, "get_data", _fake(calls, response=versions))
 
-    res = await dataset_routes.list_data_versions(auth=token_auth, dataset_id="ds1")
+    res = await dataset_routes_upload.list_data_versions(
+        auth=token_auth, dataset_id="ds1"
+    )
 
     assert calls[0]["method"] == "GET"
     assert calls[0]["url"].endswith("/api/data/v3/datasources/ds1/partitions")
@@ -49,14 +55,16 @@ async def test_list_data_versions_raises_get_error_on_failure(monkeypatch):
     )
 
     with pytest.raises(Dataset_GET_Error):
-        await dataset_routes.list_data_versions(auth=token_auth, dataset_id="ds1")
+        await dataset_routes_upload.list_data_versions(
+            auth=token_auth, dataset_id="ds1"
+        )
 
 
 async def test_delete_data_version_deletes_the_data_id_path_segment(monkeypatch):
     calls: list = []
     monkeypatch.setattr(gd, "get_data", _fake(calls, response=""))
 
-    await dataset_routes.delete_data_version(
+    await dataset_routes_upload.delete_data_version(
         auth=token_auth, dataset_id="ds1", data_id=1
     )
 
@@ -72,7 +80,7 @@ async def test_delete_data_version_rejects_non_int_ids_before_any_request(
     monkeypatch.setattr(gd, "get_data", _fake(calls))
 
     with pytest.raises(ValueError):
-        await dataset_routes.delete_data_version(
+        await dataset_routes_upload.delete_data_version(
             auth=token_auth, dataset_id="ds1", data_id=bad
         )
     assert calls == []
@@ -84,6 +92,6 @@ async def test_delete_data_version_raises_crud_error_on_failure(monkeypatch):
     )
 
     with pytest.raises(Dataset_CRUD_Error):
-        await dataset_routes.delete_data_version(
+        await dataset_routes_upload.delete_data_version(
             auth=token_auth, dataset_id="ds1", data_id=1
         )

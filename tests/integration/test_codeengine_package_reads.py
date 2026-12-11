@@ -10,7 +10,8 @@ import os
 import pytest
 
 import domolibrary.auth as dmda
-from domolibrary.routes.codeengine import (
+from domolibrary.auth import token as dmda_token
+from domolibrary.routes.codeengine.core import (
     get_codeengine_package_by_id,
     get_codeengine_package_by_id_and_version,
     get_package_versions,
@@ -24,12 +25,12 @@ VERSION_ID = os.environ.get("CODEENGINE_VERSION_ID")
 
 
 @pytest.fixture
-def token_auth() -> dmda.DomoTokenAuth:
+def token_auth() -> dmda_token.DomoTokenAuth:
     instance = os.environ.get("DOMO_INSTANCE", "")
     token = os.environ.get("DOMO_ACCESS_TOKEN", "")
     if not instance or not token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
-    return dmda.DomoTokenAuth(domo_instance=instance, domo_access_token=token)
+    return dmda_token.DomoTokenAuth(domo_instance=instance, domo_access_token=token)
 
 
 async def test_get_packages_returns_a_list(token_auth):

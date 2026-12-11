@@ -7,7 +7,7 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...client.context import RouteContext
 from ...routes import access_token as access_token_routes

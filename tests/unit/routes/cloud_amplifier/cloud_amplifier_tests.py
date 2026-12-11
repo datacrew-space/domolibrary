@@ -10,14 +10,17 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
-from domolibrary.routes.cloud_amplifier import (
-    check_for_colliding_datasources,
-    get_databases,
-    get_federated_source_metadata,
+from domolibrary.auth import token as dmda_token
+from domolibrary.routes.cloud_amplifier.core import (
     get_integration_by_id,
     get_integration_permissions,
     get_integration_warehouses,
     get_integrations,
+)
+from domolibrary.routes.cloud_amplifier.metadata import (
+    check_for_colliding_datasources,
+    get_databases,
+    get_federated_source_metadata,
     get_schemas,
     get_tables,
 )
@@ -25,7 +28,7 @@ from domolibrary.routes.cloud_amplifier import (
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -35,7 +38,7 @@ token_auth = dmda.DomoTokenAuth(
 @pytest.mark.asyncio
 async def test_cell_1(token_auth=token_auth):
     """Test token authentication creation."""
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )

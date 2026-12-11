@@ -16,14 +16,15 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
 from ...base.base import DomoBase
 from ...base.exceptions import ClassError, DomoError
 from ...routes.account.exceptions import AccountNoMatchError
 from ...utils import xkcd_password as dmxkcd
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .. import DomoAccount as dmac
+from ..DomoAccount import core as dmac_core
 
 logger = get_colored_logger()
 
@@ -89,7 +90,7 @@ class DomoJupyter_Account(DomoBase):
     alias: str
 
     is_exists: bool = False
-    domo_account: dmac.DomoAccount = None
+    domo_account: dmac_core.DomoAccount = None
     creds: str | dict = field(default=None, repr=False)
 
     def __post_init__(self):
@@ -113,7 +114,7 @@ class DomoJupyter_Account(DomoBase):
         debug_api: bool = False,
     ):
         try:
-            self.domo_account = await dmac.DomoAccount.get_by_id(
+            self.domo_account = await dmac_core.DomoAccount.get_by_id(
                 auth=self.dj_workspace.auth,
                 account_id=self.account_id,
                 is_use_default_account_class=is_use_default_account_class,
@@ -139,7 +140,7 @@ class DomoJupyter_Account(DomoBase):
         cls,
         obj,
         dj_workspace,
-        domo_account: dmac.DomoAccount | None = None,
+        domo_account: dmac_core.DomoAccount | None = None,
     ):
         account_id = obj["account_id"]
         alias = obj["alias"]
@@ -259,7 +260,7 @@ class DomoJupyter_Account(DomoBase):
         target_auth: DomoAuth = None,
         is_deploy_account_to_target_instance: bool = True,
         is_force_reset: bool = False,
-    ) -> dmac.DomoAccount:
+    ) -> dmac_core.DomoAccount:
         """
         tests credentials for target_user -- will reset password or access token
         """

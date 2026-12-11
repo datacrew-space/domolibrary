@@ -9,11 +9,11 @@ __all__ = [
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
-from ...routes import dataset as dataset_routes
-from ...routes.dataset import ShareDataset_AccessLevelEnum
+from ...routes.dataset import sharing as dataset_routes_sharing
+from ...routes.dataset.sharing import ShareDataset_AccessLevelEnum
 from ..subentity.Relationships import (
     DomoAccessRelationshipController,
     EntityType,
@@ -116,7 +116,7 @@ class DomoDatasetAccessController(DomoAccessRelationshipController):
         """Get access list for the dataset as relationships."""
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await dataset_routes.get_permissions(
+        res = await dataset_routes_sharing.get_permissions(
             auth=self.auth,
             dataset_id=self.parent_id,
             context=context,
@@ -262,7 +262,7 @@ class DomoDatasetAccessController(DomoAccessRelationshipController):
 
         body = {"permissions": permissions, "sendEmail": is_send_email}
 
-        res = await dataset_routes.share_dataset(
+        res = await dataset_routes_sharing.share_dataset(
             auth=self.auth,
             dataset_id=self.parent_id,
             body=body,

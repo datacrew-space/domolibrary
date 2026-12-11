@@ -14,7 +14,7 @@ import dateutil.parser as dtut
 import httpx
 import pandas as pd
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage, DomoManager
 from ...client import response as rgd
 from ...client.context import RouteContext

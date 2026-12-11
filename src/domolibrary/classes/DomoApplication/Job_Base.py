@@ -13,8 +13,8 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
-from ...base import DomoEntity
+from ...auth.base import DomoAuth
+from ...base.entities import DomoEntity
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import application as application_routes
@@ -23,7 +23,7 @@ from ...routes.application import (
     ApplicationNoJobRetrievedError,
 )
 from ...utils import convert as cc
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 

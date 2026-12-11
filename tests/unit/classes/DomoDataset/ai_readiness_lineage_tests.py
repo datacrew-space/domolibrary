@@ -481,7 +481,7 @@ class TestGenerateLineageReport:
 
         with (
             patch(
-                "domolibrary.classes.DomoDataset.ai_readiness_lineage.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 side_effect=[mock_upstream_response, mock_downstream_response],
             ),
@@ -563,7 +563,7 @@ class TestGenerateLineageReport:
 
         with (
             patch(
-                "domolibrary.classes.DomoDataset.ai_readiness_lineage.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 return_value=mock_upstream_response,
             ),

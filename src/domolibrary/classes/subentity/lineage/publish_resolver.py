@@ -18,11 +18,12 @@ from typing import Any
 
 import httpx
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....base.exceptions import DomoError
 from ....client.context import RouteContext
-from ....routes import publish as publish_routes
-from ....utils.logging import get_colored_logger
+from ....routes.publish import content as publish_routes_content
+from ....routes.publish import subscriptions as publish_routes_subscriptions
+from ....utils.logging.colored_logger import get_colored_logger
 
 ContentType = str  # e.g. "CARD", "DATA_SOURCE", "PAGE", "DATA_APP"
 
@@ -107,7 +108,7 @@ class PublishResolver:
             parent_class=self.__class__.__name__,
         )
 
-        summaries_res = await publish_routes.get_subscription_summaries(
+        summaries_res = await publish_routes_subscriptions.get_subscription_summaries(
             auth=self.subscriber_auth,
             context=context,
         )
@@ -214,11 +215,13 @@ class PublishResolver:
                 continue
 
             try:
-                content_res = await publish_routes.get_subscriber_content_details(
-                    auth=publisher_auth,
-                    publication_id=publication_id,
-                    subscriber_instance=subscriber_domain,
-                    context=context,
+                content_res = (
+                    await publish_routes_content.get_subscriber_content_details(
+                        auth=publisher_auth,
+                        publication_id=publication_id,
+                        subscriber_instance=subscriber_domain,
+                        context=context,
+                    )
                 )
 
             except DomoError as exc:  # pragma: no cover - best effort logging

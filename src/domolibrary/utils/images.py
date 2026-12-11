@@ -44,7 +44,7 @@ import PIL
 from PIL import Image, UnidentifiedImageError
 
 from .exceptions import ImageProcessingError
-from .logging import get_colored_logger
+from .logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 

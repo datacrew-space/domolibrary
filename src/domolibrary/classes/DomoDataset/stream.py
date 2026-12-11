@@ -7,20 +7,18 @@ import httpx
 from sqlglot import exp, parse_one
 from sqlglot.errors import ParseError
 
-from ...auth import DomoAuth
-from ...base import (
-    DomoEntity,
-    DomoManager,
-)
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
+from ...base.entities import DomoEntity, DomoManager
 from ...client.context import RouteContext
+from ...routes.datacenter import core as datacenter_routes_core
+from ...routes.dataset import core as dataset_routes_core
 from ...routes.dataset import stream as stream_routes
 from ...routes.dataset.stream import Stream_CRUD_Error, Stream_GET_Error
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from ..subentity.schedule import DomoSchedule
-from .stream_configs import StreamConfig_Base
-from .stream_configs._base import _CONFIG_REGISTRY
+from .stream_configs._base import _CONFIG_REGISTRY, StreamConfig_Base
 from .stream_configs._conformed import CONFORMED_PROPERTIES
 from .stream_configs._repr import (
     create_stream_repr,
@@ -1045,7 +1043,7 @@ class DomoStream(DomoEntity):
         if self.Account is not None and not force_refresh:
             return self.Account
 
-        from ..DomoAccount import DomoAccount
+        from ..DomoAccount.core import DomoAccount
 
         try:
             self.Account = await DomoAccount.get_by_id(
@@ -1080,7 +1078,6 @@ class DomoStreams(DomoManager):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from ...routes import dataset as dataset_routes
 
         context = RouteContext.build_context(
             context=context,
@@ -1089,7 +1086,7 @@ class DomoStreams(DomoManager):
             **context_kwargs,
         )
 
-        res = await dataset_routes.search_datasets(
+        res = await dataset_routes_core.search_datasets(
             auth=self.auth,
             search_text=search_dataset_name,
             context=context,
@@ -1118,7 +1115,6 @@ class DomoStreams(DomoManager):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from ...routes import datacenter as datacenter_routes
 
         context = RouteContext.build_context(
             context=context,
@@ -1127,9 +1123,9 @@ class DomoStreams(DomoManager):
             **context_kwargs,
         )
 
-        res = await datacenter_routes.search_datacenter(
+        res = await datacenter_routes_core.search_datacenter(
             auth=auth or self.auth,
-            entity_type=datacenter_routes.Datacenter_Enum.DATASET,
+            entity_type=datacenter_routes_core.Datacenter_Enum.DATASET,
             search_text=match_name,
             context=context,
         )

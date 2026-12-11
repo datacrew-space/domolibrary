@@ -11,10 +11,12 @@ import pytest
 
 import domolibrary.classes as classes_pkg
 import domolibrary.classes.DomoDataflow as dataflow_pkg
-from domolibrary.base import DomoManager
-from domolibrary.classes.DomoDataflow import DomoDataflow, DomoDataflows
+from domolibrary.base.entities import DomoManager
+from domolibrary.classes.DomoDataflow.core import DomoDataflow
+from domolibrary.classes.DomoDataflow.manager import DomoDataflows
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import dataflow as dataflow_routes
+from domolibrary.routes.dataflow import core as dataflow_routes_core
 
 
 class _StubAuth:
@@ -54,8 +56,10 @@ async def test_get_returns_the_instances_dataflows(monkeypatch):
     async def fake_get_dataflow_by_id(auth, dataflow_id, *, context=None, **kwargs):
         return _response({"id": dataflow_id, "name": f"flow {dataflow_id}"})
 
-    monkeypatch.setattr(dataflow_routes, "get_dataflows", fake_get_dataflows)
-    monkeypatch.setattr(dataflow_routes, "get_dataflow_by_id", fake_get_dataflow_by_id)
+    monkeypatch.setattr(dataflow_routes_core, "get_dataflows", fake_get_dataflows)
+    monkeypatch.setattr(
+        dataflow_routes_core, "get_dataflow_by_id", fake_get_dataflow_by_id
+    )
 
     dataflows = await DomoDataflows(auth=_StubAuth()).get()
 
@@ -72,7 +76,7 @@ async def test_get_return_raw_returns_the_route_response(monkeypatch):
     async def fake_get_dataflows(auth, *, context=None, **kwargs):
         return raw
 
-    monkeypatch.setattr(dataflow_routes, "get_dataflows", fake_get_dataflows)
+    monkeypatch.setattr(dataflow_routes_core, "get_dataflows", fake_get_dataflows)
 
     assert await DomoDataflows(auth=_StubAuth()).get(return_raw=True) is raw
 
@@ -92,8 +96,10 @@ async def test_search_by_name_before_get_loads_then_searches(monkeypatch):
     async def fake_get_dataflow_by_id(auth, dataflow_id, *, context=None, **kwargs):
         return _response({"id": dataflow_id, "name": f"flow {dataflow_id}"})
 
-    monkeypatch.setattr(dataflow_routes, "get_dataflows", fake_get_dataflows)
-    monkeypatch.setattr(dataflow_routes, "get_dataflow_by_id", fake_get_dataflow_by_id)
+    monkeypatch.setattr(dataflow_routes_core, "get_dataflows", fake_get_dataflows)
+    monkeypatch.setattr(
+        dataflow_routes_core, "get_dataflow_by_id", fake_get_dataflow_by_id
+    )
 
     found = await DomoDataflows(auth=_StubAuth()).search_by_name("flow 2", exact=True)
 

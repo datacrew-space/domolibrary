@@ -8,8 +8,10 @@ import httpx
 
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
-from ...routes import dataflow as dataflow_routes
-from ...utils.logging import get_colored_logger
+from ...routes.dataflow import (
+    magic_etl_tile_documentation as dataflow_routes_magic_etl_tile_documentation,
+)
+from ...utils.logging.colored_logger import get_colored_logger
 from .core import DomoDataflow
 
 logger = get_colored_logger()
@@ -75,7 +77,7 @@ class MagicETL_Dataflow(DomoDataflow, database_type="MAGIC"):
 
         # Allow pinning version for explicit calls
         if pin_version == "v1":
-            res = await dataflow_routes.get_magic_etl_tile_documentation_v1(
+            res = await dataflow_routes_magic_etl_tile_documentation.get_magic_etl_tile_documentation_v1(
                 auth=self.auth,
                 context=context,
             )
@@ -83,7 +85,7 @@ class MagicETL_Dataflow(DomoDataflow, database_type="MAGIC"):
                 return res
             return res.response
         if pin_version == "v2":
-            res = await dataflow_routes.get_magic_etl_tile_documentation(
+            res = await dataflow_routes_magic_etl_tile_documentation.get_magic_etl_tile_documentation(
                 auth=self.auth,
                 context=context,
             )
@@ -93,7 +95,7 @@ class MagicETL_Dataflow(DomoDataflow, database_type="MAGIC"):
 
         # Default: try v2, fallback to v1 if non-auth error
         try:
-            res = await dataflow_routes.get_magic_etl_tile_documentation(
+            res = await dataflow_routes_magic_etl_tile_documentation.get_magic_etl_tile_documentation(
                 auth=self.auth,
                 context=context,
             )
@@ -108,7 +110,7 @@ class MagicETL_Dataflow(DomoDataflow, database_type="MAGIC"):
                 f"Falling back to v1 expression-docs endpoint due to: {e}"
             )
             try:
-                res = await dataflow_routes.get_magic_etl_tile_documentation_v1(
+                res = await dataflow_routes_magic_etl_tile_documentation.get_magic_etl_tile_documentation_v1(
                     auth=self.auth,
                     context=context,
                 )

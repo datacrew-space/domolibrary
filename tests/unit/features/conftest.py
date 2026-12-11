@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 
 
 @pytest.fixture(scope="session")

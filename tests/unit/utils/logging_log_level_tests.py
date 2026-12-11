@@ -8,7 +8,7 @@ and applies it dynamically to control logging verbosity per function call.
 import pytest
 
 from domolibrary.client.context import RouteContext
-from domolibrary.utils.logging import get_colored_logger, log_call
+from domolibrary.utils.logging.colored_logger import get_colored_logger, log_call
 
 
 class TestLogLevelControl:

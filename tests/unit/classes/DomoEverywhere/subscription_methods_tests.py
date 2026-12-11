@@ -12,12 +12,19 @@ from typing import Any
 import pytest
 
 import domolibrary.auth as dmda
-from domolibrary.classes.DomoEverywhere import DomoEverywhere, DomoSubscription
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoEverywhere.core import DomoEverywhere, DomoSubscription
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import publish as subscription_routes
+from domolibrary.routes.publish import exceptions as subscription_routes_exceptions
+from domolibrary.routes.publish import (
+    subscriptions as subscription_routes_subscriptions,
+)
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 # (class method name, route function name, call kwargs, expected route kwargs)
 EVERYWHERE_CASES: list[tuple[str, str, dict[str, Any], dict[str, Any]]] = [
@@ -88,7 +95,7 @@ def _capture(monkeypatch: pytest.MonkeyPatch, route_name: str) -> list[dict[str,
         calls.append(kwargs)
         return res
 
-    monkeypatch.setattr(subscription_routes, route_name, fake)
+    monkeypatch.setattr(subscription_routes_subscriptions, route_name, fake)
     calls.append({"_res": res})
     return calls
 
@@ -177,11 +184,13 @@ async def test_subscription_method_forwards_debug_api(
 async def test_route_error_propagates(monkeypatch: pytest.MonkeyPatch) -> None:
     async def boom(**kwargs: Any) -> ResponseGetData:
         res = ResponseGetData(status=404, response="nope", is_success=False)
-        raise subscription_routes.GET_PublishSubscriptions_Error(res)
+        raise subscription_routes_exceptions.GET_PublishSubscriptions_Error(res)
 
-    monkeypatch.setattr(subscription_routes, "get_subscription_status", boom)
+    monkeypatch.setattr(
+        subscription_routes_subscriptions, "get_subscription_status", boom
+    )
 
-    with pytest.raises(subscription_routes.GET_PublishSubscriptions_Error):
+    with pytest.raises(subscription_routes_exceptions.GET_PublishSubscriptions_Error):
         await DomoEverywhere(auth=token_auth).get_subscription_status(
             package_publication_id="pkg-1"
         )

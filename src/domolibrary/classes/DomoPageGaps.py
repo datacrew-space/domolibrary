@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..client.context import RouteContext
 from ..routes import page_gaps as page_gaps_routes
 

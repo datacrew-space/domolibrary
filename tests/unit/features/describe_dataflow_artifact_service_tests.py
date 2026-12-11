@@ -51,10 +51,15 @@ async def test_get_by_dataflow_id_returns_stable_contract(monkeypatch):
             ]
         )
 
-    monkeypatch.setattr("domolibrary.routes.appdb.get_datastores", _get_datastores)
-    monkeypatch.setattr("domolibrary.routes.appdb.get_collections", _get_collections)
     monkeypatch.setattr(
-        "domolibrary.routes.appdb.get_documents_from_collection", _get_documents
+        "domolibrary.routes.appdb.datastores.get_datastores", _get_datastores
+    )
+    monkeypatch.setattr(
+        "domolibrary.routes.appdb.collections.get_collections", _get_collections
+    )
+    monkeypatch.setattr(
+        "domolibrary.routes.appdb.documents.get_documents_from_collection",
+        _get_documents,
     )
 
     result = await service.get_by_dataflow_id("df-1")
@@ -117,10 +122,15 @@ async def test_list_artifacts_filters_owner_database_type_updated_after(monkeypa
             ]
         )
 
-    monkeypatch.setattr("domolibrary.routes.appdb.get_datastores", _get_datastores)
-    monkeypatch.setattr("domolibrary.routes.appdb.get_collections", _get_collections)
     monkeypatch.setattr(
-        "domolibrary.routes.appdb.get_documents_from_collection", _get_documents
+        "domolibrary.routes.appdb.datastores.get_datastores", _get_datastores
+    )
+    monkeypatch.setattr(
+        "domolibrary.routes.appdb.collections.get_collections", _get_collections
+    )
+    monkeypatch.setattr(
+        "domolibrary.routes.appdb.documents.get_documents_from_collection",
+        _get_documents,
     )
 
     result = await service.list_artifacts(
@@ -142,7 +152,7 @@ async def test_permission_error_is_distinct_from_not_found(monkeypatch):
         raise _FakeRouteError(status=403)
 
     monkeypatch.setattr(
-        "domolibrary.routes.appdb.get_datastores", _forbidden_datastores
+        "domolibrary.routes.appdb.datastores.get_datastores", _forbidden_datastores
     )
 
     with pytest.raises(DescribeDataflowArtifactPermissionError):
@@ -162,10 +172,15 @@ async def test_not_found_error_for_missing_artifact(monkeypatch):
     async def _get_documents(**kwargs):
         return _FakeResponse([])
 
-    monkeypatch.setattr("domolibrary.routes.appdb.get_datastores", _get_datastores)
-    monkeypatch.setattr("domolibrary.routes.appdb.get_collections", _get_collections)
     monkeypatch.setattr(
-        "domolibrary.routes.appdb.get_documents_from_collection", _get_documents
+        "domolibrary.routes.appdb.datastores.get_datastores", _get_datastores
+    )
+    monkeypatch.setattr(
+        "domolibrary.routes.appdb.collections.get_collections", _get_collections
+    )
+    monkeypatch.setattr(
+        "domolibrary.routes.appdb.documents.get_documents_from_collection",
+        _get_documents,
     )
 
     with pytest.raises(DescribeDataflowArtifactNotFoundError):
@@ -179,7 +194,9 @@ async def test_unknown_route_error_propagates(monkeypatch):
     async def _broken_datastores(**kwargs):
         raise RuntimeError("a bug")
 
-    monkeypatch.setattr("domolibrary.routes.appdb.get_datastores", _broken_datastores)
+    monkeypatch.setattr(
+        "domolibrary.routes.appdb.datastores.get_datastores", _broken_datastores
+    )
 
     with pytest.raises(RuntimeError, match="a bug"):
         await service.list_artifacts()

@@ -14,12 +14,10 @@ from __future__ import annotations
 # Converters
 from .converter import GraphConverter
 from .graph import LineageEdge, LineageGraph, LineageNode
-from .mermaid import (
-    MermaidConverter,
-    MermaidDiagram,
-    MermaidNode,
-    MermaidRelationship,
-)
+from .mermaid.mermaid_converter import MermaidConverter
+from .mermaid.mermaid_diagram import MermaidDiagram
+from .mermaid.mermaid_node import MermaidNode
+from .mermaid.mermaid_relationship import MermaidRelationship
 from .neo4j_converter import Neo4jConverter
 
 __all__ = [

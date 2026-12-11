@@ -31,7 +31,7 @@ import sys
 
 import pytest
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoCard.card_default import DomoCard_Default as DomoCard
 from domolibrary.classes.DomoDataflow.core import DomoDataflow
@@ -39,6 +39,9 @@ from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.classes.DomoPage.core import DomoPage
 from domolibrary.classes.subentity.lineage.base import DomoLineage
 from domolibrary.classes.subentity.lineage.lineage_link import DomoLineage_Link
+from domolibrary.routes.datacenter import core as dc_routes_core
+from domolibrary.routes.dataflow import core as dataflow_routes_core
+from domolibrary.routes.page import core as page_routes_core
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -78,7 +81,7 @@ async def _find_dataset_with_downstream(
     """
     from domolibrary.routes import datacenter as dc_routes
 
-    res = await dc_routes.search_datacenter(auth=auth, entity_type="dataset")
+    res = await dc_routes_core.search_datacenter(auth=auth, entity_type="dataset")
     if not res or not res.response:
         return None
 
@@ -155,7 +158,7 @@ async def _find_page(auth: DomoTokenAuth) -> DomoPage | None:
     """
     from domolibrary.routes import page as page_routes
 
-    res = await page_routes.get_pages_adminsummary(auth=auth)
+    res = await page_routes_core.get_pages_adminsummary(auth=auth)
     if not res or not res.response:
         return None
 
@@ -185,7 +188,7 @@ async def _find_dataflow_with_downstream(auth: DomoTokenAuth) -> DomoDataflow | 
     """
     from domolibrary.routes import dataflow as dataflow_routes
 
-    res = await dataflow_routes.get_dataflows(auth=auth)
+    res = await dataflow_routes_core.get_dataflows(auth=auth)
     if not res or not res.response:
         return None
 

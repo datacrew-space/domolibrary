@@ -14,8 +14,8 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
-from ...base import DomoEntity
+from ...auth.base import DomoAuth
+from ...base.entities import DomoEntity
 from ...client.context import RouteContext
 from ...routes import application as application_routes
 from ...routes.application import (

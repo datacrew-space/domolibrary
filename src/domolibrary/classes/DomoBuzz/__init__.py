@@ -35,12 +35,12 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...client.context import RouteContext
 from ...client.response import ResponseGetData
 from ...routes import buzz as buzz_routes
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 
 # DomoBuzzMessage.from_dict() is synchronous, so it logs with the *_sync methods.
 logger = get_colored_logger()

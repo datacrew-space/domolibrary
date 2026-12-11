@@ -9,11 +9,12 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", "test-instance"),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", "test-token"),
 )
@@ -26,7 +27,7 @@ token_auth = dmda.DomoTokenAuth(
 )
 async def test_alpha_auth_for_remote_domo_stats(token_auth=token_auth):
     """Test that alpha authentication can be created for Remote Domo Stats."""
-    alpha_auth = dmda.DomoTokenAuth(
+    alpha_auth = dmda_token.DomoTokenAuth(
         domo_instance="alpha-instance",
         domo_access_token=os.environ["ALPHA_ACCESS_TOKEN"],
     )

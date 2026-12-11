@@ -7,7 +7,7 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
@@ -20,7 +20,7 @@ from ...utils import (
 )
 from .. import DomoUser as dmdu
 from ..DomoGroup import core as dmg
-from ..subentity.lineage import DomoLineage
+from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
 from .definition import DomoAppStudio_DefinitionManager, DomoAppStudio_ViewsManager
 from .styling_optimizer import get_preset_by_name, optimize_app

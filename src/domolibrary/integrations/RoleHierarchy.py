@@ -4,7 +4,7 @@ __all__ = ["calc_role", "extract_role_hierarchy", "get_roles_w_hierarchy"]
 
 from ..base.exceptions import ClassError
 from ..classes.DomoInstanceConfig.role import DomoRole, DomoRoles
-from ..utils.logging import get_colored_logger
+from ..utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 

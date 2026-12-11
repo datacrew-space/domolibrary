@@ -16,7 +16,7 @@ import os
 
 import pytest
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 
 
 @pytest.fixture(scope="session")

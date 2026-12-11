@@ -122,7 +122,7 @@ class TestGetDatacenterLineageTraverseDown:
         mock_response.response = {}
 
         with patch(
-            "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+            "domolibrary.routes.datacenter.core.get_lineage_upstream",
             new_callable=AsyncMock,
             return_value=mock_response,
         ) as mock_api:
@@ -146,7 +146,7 @@ class TestGetDatacenterLineageTraverseDown:
         mock_response.response = {}
 
         with patch(
-            "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+            "domolibrary.routes.datacenter.core.get_lineage_upstream",
             new_callable=AsyncMock,
             return_value=mock_response,
         ) as mock_api:
@@ -168,7 +168,7 @@ class TestGetDatacenterLineageTraverseDown:
         mock_response.response = {}
 
         with patch(
-            "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+            "domolibrary.routes.datacenter.core.get_lineage_upstream",
             new_callable=AsyncMock,
             return_value=mock_response,
         ) as mock_api:
@@ -193,7 +193,7 @@ class TestGetDatacenterLineageTraverseDown:
         mock_response.response = {}
 
         with patch(
-            "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+            "domolibrary.routes.datacenter.core.get_lineage_upstream",
             new_callable=AsyncMock,
             return_value=mock_response,
         ) as mock_api:
@@ -231,7 +231,7 @@ class TestGetDatacenterLineageTraverseDown:
 
         with (
             patch(
-                "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 return_value=mock_response,
             ),
@@ -280,7 +280,7 @@ class TestGetDatacenterLineageTraverseDown:
 
         with (
             patch(
-                "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 return_value=mock_response,
             ),
@@ -328,7 +328,7 @@ class TestGetDatacenterLineageTraverseDown:
 
         with (
             patch(
-                "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 return_value=mock_response,
             ),

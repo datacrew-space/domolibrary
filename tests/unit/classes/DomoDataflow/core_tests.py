@@ -9,13 +9,14 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
-from domolibrary.classes.DomoDataflow import DomoDataflow
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoDataflow.core import DomoDataflow
 from domolibrary.client.context import RouteContext
-from domolibrary.routes.dataflow import GET_Dataflow_Error
+from domolibrary.routes.dataflow.exceptions import GET_Dataflow_Error
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

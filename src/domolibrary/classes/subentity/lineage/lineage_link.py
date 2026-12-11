@@ -13,7 +13,7 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....base.base import DomoBase
 
 __all__ = [

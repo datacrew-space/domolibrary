@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import workflows as workflow_routes

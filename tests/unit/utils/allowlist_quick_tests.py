@@ -8,6 +8,7 @@ os.environ.setdefault("DOMO_ACCESS_TOKEN", "test-token")
 
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoInstanceConfig.allowlist as allowlist_module
+from domolibrary.auth import token as dmda_token
 from domolibrary.base.exceptions import DomoError
 
 print("=" * 60)
@@ -48,7 +49,7 @@ except (DomoError, AssertionError) as e:
 # Test 3: Authentication setup
 print("\n📋 Test 3: Authentication setup")
 try:
-    token_auth = dmda.DomoTokenAuth(
+    token_auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )

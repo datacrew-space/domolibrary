@@ -24,7 +24,7 @@ from typing import Any
 from ....utils import (
     DictDot as util_dd,
 )
-from ...subentity import ColumnRelationship
+from ...subentity.column_relationship import ColumnRelationship
 from ..gui import CanvasTile
 from .sql_converter import conversion_status, tile_to_sql
 from .sql_recommendations import RecommendationSet

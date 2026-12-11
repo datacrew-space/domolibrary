@@ -8,6 +8,7 @@ import os
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoDataset.stream import DomoStream
 from domolibrary.routes.dataset.stream import Stream_GET_Error
@@ -15,7 +16,7 @@ from domolibrary.routes.dataset.stream import Stream_GET_Error
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

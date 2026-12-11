@@ -10,11 +10,12 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
+from domolibrary.auth import token as dmda_token
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )

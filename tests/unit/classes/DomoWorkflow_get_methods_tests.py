@@ -11,7 +11,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 import domolibrary.auth as dmda
-from domolibrary.classes.DomoWorkflow import DomoWorkflow, DomoWorkflows
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoWorkflow.core import DomoWorkflow, DomoWorkflows
 from domolibrary.classes.DomoWorkflow.trigger import DomoWorkflow_Trigger_Timer
 from domolibrary.classes.DomoWorkflow.version import DomoWorkflow_Version
 from domolibrary.client.context import RouteContext
@@ -22,7 +23,9 @@ ROUTES = "domolibrary.routes.workflows"
 
 @pytest.fixture
 def auth():
-    return dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="tok")
+    return dmda_token.DomoTokenAuth(
+        domo_instance="test-instance", domo_access_token="tok"
+    )
 
 
 @pytest.fixture

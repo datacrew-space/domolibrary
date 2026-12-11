@@ -16,7 +16,7 @@ from fastmcp import Context
 from fastmcp.tools import Tool
 
 from ..client.context import RouteContext
-from ..utils.logging import get_colored_logger
+from ..utils.logging.colored_logger import get_colored_logger
 from .context_logger import MCPContextLogger
 from .serialize import to_mcp_json
 

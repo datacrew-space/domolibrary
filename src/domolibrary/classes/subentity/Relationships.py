@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.base import DomoBase, DomoEnumMixin
 from ...base.entities import DomoEntity
 from ...client.context import RouteContext

@@ -10,14 +10,13 @@ import subprocess
 import pytest
 
 import domolibrary.auth.infisical as infisical_module
-from domolibrary.auth import (
+from domolibrary.auth.infisical import (
     InfisicalCliError,
     InfisicalCliNotFoundError,
     InfisicalNotLoggedInError,
-    SecretNotFoundError,
-    get_secret,
     infisical_provider,
 )
+from domolibrary.auth.secrets_provider import SecretNotFoundError, get_secret
 from domolibrary.base.exceptions import AuthError
 
 FAKE_VALUE = "fake-value-not-real"

@@ -14,10 +14,10 @@ from collections.abc import Callable
 
 import httpx
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....base.exceptions import DomoError
 from ....client.context import RouteContext
-from ....utils.logging import get_colored_logger
+from ....utils.logging.colored_logger import get_colored_logger
 from .lineage_link import (
     DomoLineage_Link,
     _get_lineage_link_class,

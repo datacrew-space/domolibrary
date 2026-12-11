@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 from .providers import (
     CodeEngineAuthProvider,

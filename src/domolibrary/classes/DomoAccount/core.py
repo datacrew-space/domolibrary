@@ -7,19 +7,16 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
 from ...base.entities import DomoManager
 from ...client.context import RouteContext
-from ...routes import (
-    account as account_routes,
-)
-from ...routes import (
-    datacenter as datacenter_routes,
-)
+from ...routes.account import core as account_routes_core
+from ...routes.account import oauth as account_routes_oauth
+from ...routes.datacenter import core as datacenter_routes_core
 from ...routes.datacenter.exceptions import SearchDatacenterNoResultsFoundError
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .account_credential import DomoAccountCredential
 from .account_default import (
     DomoAccount_Default,
@@ -103,7 +100,7 @@ class DomoAccounts(DomoManager):
             **context_kwargs,
         )
 
-        res = await account_routes.get_accounts(
+        res = await account_routes_core.get_accounts(
             auth=self.auth,
             context=context,
         )
@@ -151,9 +148,9 @@ class DomoAccounts(DomoManager):
             **context_kwargs,
         )
 
-        res = await datacenter_routes.search_datacenter(
+        res = await datacenter_routes_core.search_datacenter(
             auth=self.auth,
-            entity_type=datacenter_routes.Datacenter_Enum.ACCOUNT.value,
+            entity_type=datacenter_routes_core.Datacenter_Enum.ACCOUNT.value,
             additional_filters_ls=additional_filters_ls,
             context=context,
         )
@@ -237,7 +234,7 @@ class DomoAccounts(DomoManager):
             **context_kwargs,
         )
 
-        res = await account_routes.get_oauth_accounts(
+        res = await account_routes_oauth.get_oauth_accounts(
             auth=self.auth,
             context=context,
         )

@@ -2,7 +2,10 @@
 
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoCard as dmdc
-from domolibrary.base import FederationContext
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCard import card_default as dmdc_card_default
+from domolibrary.classes.DomoCard import core as dmdc_core
+from domolibrary.classes.subentity.lineage.federation_context import FederationContext
 
 
 async def test_card_factory():
@@ -13,7 +16,7 @@ async def test_card_factory():
     print("=" * 80)
 
     # Create mock auth
-    mock_auth = dmda.DomoTokenAuth(
+    mock_auth = dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 
@@ -25,8 +28,8 @@ async def test_card_factory():
         "isFederated": False,
     }
 
-    card = dmdc.DomoCard.from_dict(auth=mock_auth, obj=regular_card_data)
-    assert isinstance(card, dmdc.DomoCard), "Regular card should be DomoCard"
+    card = dmdc_core.DomoCard.from_dict(auth=mock_auth, obj=regular_card_data)
+    assert isinstance(card, dmdc_core.DomoCard), "Regular card should be DomoCard"
     assert card.id == "card-123"
     assert card.title == "Regular Card"
     assert not card.is_federated, "Regular card should not be federated"
@@ -42,8 +45,8 @@ async def test_card_factory():
         "isFederated": True,
     }
 
-    fed_card = dmdc.DomoCard.from_dict(auth=mock_auth, obj=federated_card_data)
-    assert isinstance(fed_card, dmdc.DomoCard), "Federated card should be DomoCard"
+    fed_card = dmdc_core.DomoCard.from_dict(auth=mock_auth, obj=federated_card_data)
+    assert isinstance(fed_card, dmdc_core.DomoCard), "Federated card should be DomoCard"
     assert fed_card.id == "card-456"
     assert fed_card.title == "Federated Card"
     assert fed_card.is_federated, "Card should be marked as federated"
@@ -58,8 +61,8 @@ async def test_card_factory():
     )
 
     # Test 3: Check _is_federated method
-    assert not dmdc.DomoCard._is_federated(regular_card_data)
-    assert dmdc.DomoCard._is_federated(federated_card_data)
+    assert not dmdc_core.DomoCard._is_federated(regular_card_data)
+    assert dmdc_core.DomoCard._is_federated(federated_card_data)
     print("✓ _is_federated() method works correctly")
 
     print("\n" + "=" * 80)
@@ -77,19 +80,19 @@ def test_card_composition():
     from domolibrary.base.entities import DomoEntity_w_Lineage
 
     # Check DomoCard_Default
-    assert issubclass(dmdc.DomoCard_Default, DomoEntity_w_Lineage), (
+    assert issubclass(dmdc_card_default.DomoCard_Default, DomoEntity_w_Lineage), (
         "DomoCard_Default should inherit from DomoEntity_w_Lineage"
     )
     print("✓ DomoCard_Default inherits from DomoEntity_w_Lineage")
 
     # Check DomoCard factory
-    assert issubclass(dmdc.DomoCard, dmdc.DomoCard_Default), (
+    assert issubclass(dmdc_core.DomoCard, dmdc_card_default.DomoCard_Default), (
         "DomoCard should inherit from DomoCard_Default"
     )
     print("✓ DomoCard inherits from DomoCard_Default")
 
     # Check that DomoCard instances support federation via composition
-    assert hasattr(dmdc.DomoCard, "enable_federation_support"), (
+    assert hasattr(dmdc_core.DomoCard, "enable_federation_support"), (
         "DomoCard should have enable_federation_support method (from base class)"
     )
     print("✓ DomoCard supports federation via composition")

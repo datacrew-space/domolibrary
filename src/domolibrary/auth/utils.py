@@ -1,12 +1,8 @@
 """Utility functions for authentication validation."""
 
 from ..base.exceptions import AuthError
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .full import DomoFullAuth
 from .jupyter import DomoJupyterAuth
 

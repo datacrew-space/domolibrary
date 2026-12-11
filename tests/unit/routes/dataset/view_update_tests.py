@@ -9,12 +9,14 @@ from __future__ import annotations
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import dataset as dataset_routes
+from domolibrary.routes.dataset import dataset_views as dataset_routes_dataset_views
 from domolibrary.routes.dataset.exceptions import Dataset_CRUD_Error
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance="test-instance",
     domo_access_token="fake-token",
 )
@@ -34,7 +36,7 @@ async def test_update_view_issues_put_to_views_endpoint(monkeypatch):
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake_get_data(captured))
 
-    await dataset_routes.update_view(
+    await dataset_routes_dataset_views.update_view(
         auth=token_auth, view_id="VIEW123", schema={"dataSourceId": "VIEW123"}
     )
 
@@ -47,7 +49,7 @@ async def test_update_view_wraps_schema_in_envelope(monkeypatch):
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake_get_data(captured))
 
-    await dataset_routes.update_view(
+    await dataset_routes_dataset_views.update_view(
         auth=token_auth,
         view_id="V",
         schema={"dataSourceId": "V"},
@@ -68,7 +70,9 @@ async def test_update_view_raises_on_failure(monkeypatch):
     )
 
     with pytest.raises(Dataset_CRUD_Error):
-        await dataset_routes.update_view(auth=token_auth, view_id="V", schema={})
+        await dataset_routes_dataset_views.update_view(
+            auth=token_auth, view_id="V", schema={}
+        )
 
 
 @pytest.mark.asyncio
@@ -78,7 +82,7 @@ async def test_update_semantic_model_issues_put_to_semantic_models_endpoint(
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake_get_data(captured))
 
-    await dataset_routes.update_semantic_model(
+    await dataset_routes_dataset_views.update_semantic_model(
         auth=token_auth, model_id="MODEL9", schema={"objects": {}, "relationships": []}
     )
 
@@ -92,7 +96,7 @@ async def test_update_semantic_model_wraps_envelope(monkeypatch):
     monkeypatch.setattr(gd, "get_data", _fake_get_data(captured))
 
     schema = {"objects": {}, "relationships": []}
-    await dataset_routes.update_semantic_model(
+    await dataset_routes_dataset_views.update_semantic_model(
         auth=token_auth,
         model_id="MODEL9",
         schema=schema,
@@ -117,7 +121,7 @@ async def test_create_semantic_model_issues_post_to_semantic_models_endpoint(
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake_get_data(captured))
 
-    await dataset_routes.create_semantic_model(
+    await dataset_routes_dataset_views.create_semantic_model(
         auth=token_auth,
         data_source_name="My Model",
         schema={"objects": {}, "relationships": []},
@@ -133,7 +137,7 @@ async def test_create_semantic_model_wraps_envelope(monkeypatch):
     monkeypatch.setattr(gd, "get_data", _fake_get_data(captured))
 
     schema = {"objects": {}, "relationships": []}
-    await dataset_routes.create_semantic_model(
+    await dataset_routes_dataset_views.create_semantic_model(
         auth=token_auth,
         data_source_name="My Model",
         schema=schema,
@@ -154,7 +158,7 @@ async def test_create_semantic_model_raises_on_failure(monkeypatch):
     )
 
     with pytest.raises(Dataset_CRUD_Error):
-        await dataset_routes.create_semantic_model(
+        await dataset_routes_dataset_views.create_semantic_model(
             auth=token_auth,
             data_source_name="My Model",
             schema={},

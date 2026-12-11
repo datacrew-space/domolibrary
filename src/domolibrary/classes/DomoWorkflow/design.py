@@ -6,14 +6,15 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import workflows as workflow_routes
 from .parameter import DomoWorkflow_Parameter
-from .tile import DomoWorkflow_Edge, DomoWorkflow_Tile
+from .tile.base import DomoWorkflow_Tile
 from .tile.code_engine import DomoWorkflow_Tile_CodeEngine
 from .tile.conditional import DomoWorkflow_Tile_Conditional
+from .tile.edge import DomoWorkflow_Edge
 from .tile.end import DomoWorkflow_Tile_End
 from .tile.misc import DomoWorkflow_Tile_UserTask
 from .tile.start import DomoWorkflow_Tile_Start

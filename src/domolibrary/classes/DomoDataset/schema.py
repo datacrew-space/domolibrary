@@ -17,8 +17,8 @@ import pandas as pd
 from ...base.entities import DomoSubEntity
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
-from ...routes import dataset as dataset_routes
-from ...utils.logging import get_colored_logger
+from ...routes.dataset import schema as dataset_routes_schema
+from ...utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -113,7 +113,7 @@ class DomoDataset_Schema(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await dataset_routes.get_schema(
+        res = await dataset_routes_schema.get_schema(
             auth=self.auth, dataset_id=self.parent_id, context=context
         )
 
@@ -247,7 +247,7 @@ class DomoDataset_Schema(DomoSubEntity):
 
         schema_obj = self.to_dict()
 
-        res = await dataset_routes.alter_schema(
+        res = await dataset_routes_schema.alter_schema(
             dataset_id=dataset_id,
             auth=auth,
             schema_obj=schema_obj,
@@ -283,7 +283,7 @@ class DomoDataset_Schema(DomoSubEntity):
         if return_raw:
             return schema_obj
 
-        await dataset_routes.alter_schema_descriptions(
+        await dataset_routes_schema.alter_schema_descriptions(
             dataset_id=dataset_id,
             auth=auth,
             schema_obj=schema_obj,

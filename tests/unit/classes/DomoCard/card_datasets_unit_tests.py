@@ -2,6 +2,9 @@
 
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoCard as dmdc
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCard import card_default as dmdc_card_default
+from domolibrary.classes.DomoCard import core as dmdc_core
 
 
 def test_card_datasets_initialization():
@@ -12,19 +15,19 @@ def test_card_datasets_initialization():
     print("=" * 80)
 
     # Create mock auth
-    mock_auth = dmda.DomoTokenAuth(
+    mock_auth = dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 
     # Create a card manually
-    card = dmdc.DomoCard(
+    card = dmdc_core.DomoCard(
         id="card-123", auth=mock_auth, title="Test Card", raw={"datasources": []}
     )
 
     # Verify Datasets property exists
     assert hasattr(card, "Datasets"), "Card should have Datasets property"
     assert card.Datasets is not None, "Datasets should be initialized"
-    assert isinstance(card.Datasets, dmdc.DomoCard_DatasetsManager), (
+    assert isinstance(card.Datasets, dmdc_card_default.DomoCard_DatasetsManager), (
         "Should be DomoCard_DatasetsManager instance"
     )
 
@@ -50,24 +53,24 @@ def test_card_datasets_structure():
     print("=" * 80)
 
     # Verify DomoCard_DatasetsManager has required methods
-    assert hasattr(dmdc.DomoCard_DatasetsManager, "get"), (
+    assert hasattr(dmdc_card_default.DomoCard_DatasetsManager, "get"), (
         "DomoCard_DatasetsManager should have get method"
     )
 
     # Verify it's a dataclass
-    assert hasattr(dmdc.DomoCard_DatasetsManager, "__dataclass_fields__"), (
-        "Should be a dataclass"
-    )
+    assert hasattr(
+        dmdc_card_default.DomoCard_DatasetsManager, "__dataclass_fields__"
+    ), "Should be a dataclass"
 
     # Check fields
-    fields = dmdc.DomoCard_DatasetsManager.__dataclass_fields__
+    fields = dmdc_card_default.DomoCard_DatasetsManager.__dataclass_fields__
     assert "parent" in fields, "Should have parent field"
     assert "auth" in fields, "Should have auth field"
 
     # Verify it inherits from DomoManager
     from domolibrary.base.entities import DomoManager
 
-    assert issubclass(dmdc.DomoCard_DatasetsManager, DomoManager), (
+    assert issubclass(dmdc_card_default.DomoCard_DatasetsManager, DomoManager), (
         "Should inherit from DomoManager"
     )
 
@@ -94,9 +97,9 @@ def test_card_datasets_export():
     )
 
     # Verify it can be imported
-    from domolibrary.classes.DomoCard import DomoCard_DatasetsManager
+    from domolibrary.classes.DomoCard.card_default import DomoCard_DatasetsManager
 
-    assert DomoCard_DatasetsManager is dmdc.DomoCard_DatasetsManager
+    assert DomoCard_DatasetsManager is dmdc_card_default.DomoCard_DatasetsManager
 
     print("✓ DomoCard_DatasetsManager in __all__")
     print("✓ DomoCard_DatasetsManager can be imported")

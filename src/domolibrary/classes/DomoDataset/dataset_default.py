@@ -13,19 +13,18 @@ from typing import Any, ClassVar, Literal, overload
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...client.response import ResponseGetData
-from ...routes import dataset as dataset_routes
-from ...routes.dataset import (
-    ShareDataset_AccessLevelEnum,
-)
+from ...routes.dataset import core as dataset_routes_core
+from ...routes.dataset import sharing as dataset_routes_sharing
+from ...routes.dataset.sharing import ShareDataset_AccessLevelEnum
 from ...routes.dataset.stream import Stream_CRUD_Error, create_stream, execute_stream
 from ...utils import convert as dmcv
 from ...utils.federation_utils import is_federated_dataset
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from ..subentity import certification as dmdc
 from ..subentity import tags as dmtg
 from ..subentity.schedule import DomoSchedule_Base
@@ -623,7 +622,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         if parent_class:
             context.parent_class = parent_class
 
-        res = await dataset_routes.get_dataset_by_id(
+        res = await dataset_routes_core.get_dataset_by_id(
             auth=auth,
             dataset_id=dataset_id,
             context=context,
@@ -785,7 +784,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             **context_kwargs,
         )
 
-        res = await dataset_routes.delete(
+        res = await dataset_routes_core.delete(
             auth=auth, dataset_id=dataset_id, context=context
         )
 
@@ -805,7 +804,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         local ``name``/``description`` on success.
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
-        res = await dataset_routes.update_dataset_properties(
+        res = await dataset_routes_core.update_dataset_properties(
             auth=self.auth,
             dataset_id=self.id,
             name=name,
@@ -840,14 +839,14 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             **context_kwargs,
         )
 
-        body = dataset_routes.generate_share_dataset_payload(
+        body = dataset_routes_sharing.generate_share_dataset_payload(
             entity_type="GROUP" if isinstance(member, DomoGroup) else "USER",
             entity_id=member.id if isinstance(member.id, str) else str(member.id),
             access_level=share_type,
             is_send_email=is_send_email,
         )
 
-        res = await dataset_routes.share_dataset(
+        res = await dataset_routes_sharing.share_dataset(
             auth=auth or self.auth,
             dataset_id=self.id,
             body=body,
@@ -884,7 +883,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             ]
         }
 
-        res = await dataset_routes.create(
+        res = await dataset_routes_core.create(
             dataset_name=dataset_name,
             dataset_type=dataset_type,
             schema=schema,

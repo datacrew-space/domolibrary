@@ -16,7 +16,8 @@ import os
 import urllib
 from typing import Any, TypedDict
 
-from ... import auth as dmda
+from ...auth import jupyter as dmda_jupyter
+from ...auth import utils as dmda_utils
 from ...client import (
     get_data as gd,
 )
@@ -25,12 +26,8 @@ from ...client import (
 )
 from ...client.context import RouteContext
 from ...utils import chunk_execution as dmce
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import (
     Jupyter_CRUD_Error,
     Jupyter_GET_Error,
@@ -167,7 +164,7 @@ class JupyterUpdateBody(TypedDict, total=False):
 
 
 def _build_jupyter_contents_url(
-    auth: dmda.DomoJupyterAuth, content_path: str = ""
+    auth: dmda_jupyter.DomoJupyterAuth, content_path: str = ""
 ) -> str:
     """Build a fully-qualified, URL-safe Jupyter Contents API URL."""
     prefix = auth.service_prefix.rstrip("/")
@@ -177,7 +174,7 @@ def _build_jupyter_contents_url(
 
 
 def _build_jupyter_notebook_dataflow_url(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     workspace_id: str,
     notebook_id: str,
 ) -> str:
@@ -250,7 +247,7 @@ _LOG_DECORATORS = {
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def get_jupyter_content(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     content_path: str = "",
     include_content: bool = True,
     is_run_test_jupyter_auth: bool = True,
@@ -281,7 +278,7 @@ async def get_jupyter_content(
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     if is_run_test_jupyter_auth:
-        dmda.test_is_jupyter_auth(auth)
+        dmda_utils.test_is_jupyter_auth(auth)
 
     url = _build_jupyter_contents_url(auth, content_path)
 
@@ -315,7 +312,7 @@ async def get_jupyter_content(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def create_jupyter_obj(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     new_content: Any = "",
     content_path: str = "",
     return_raw: bool = False,
@@ -350,7 +347,7 @@ async def create_jupyter_obj(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     if content_path.startswith("./"):
         content_path = content_path[2:]
@@ -416,7 +413,7 @@ async def create_jupyter_obj(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def rename_jupyter_content(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     old_path: str,
     new_path: str,
     return_raw: bool = False,
@@ -444,7 +441,7 @@ async def rename_jupyter_content(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     url = _build_jupyter_contents_url(auth, old_path)
     body: JupyterRenameBody = {"path": new_path}
@@ -485,7 +482,7 @@ async def rename_jupyter_content(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def create_folder(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     folder_path: str,
     return_raw: bool = False,
     *,
@@ -515,7 +512,7 @@ async def create_folder(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     if folder_path.startswith("./"):
         folder_path = folder_path[2:]
@@ -566,7 +563,7 @@ async def create_folder(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def delete_jupyter_content(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     content_path: str,
     return_raw: bool = False,
     *,
@@ -592,7 +589,7 @@ async def delete_jupyter_content(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     url = _build_jupyter_contents_url(auth, content_path)
 
@@ -628,7 +625,7 @@ async def delete_jupyter_content(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def update_jupyter_file(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     new_content: Any,
     content_path: str = "",
     body: dict | None = None,
@@ -659,7 +656,7 @@ async def update_jupyter_file(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     body = body or generate_update_jupyter_body(new_content, content_path)
 
@@ -703,7 +700,7 @@ async def update_jupyter_file(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def get_checkpoints(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     content_path: str,
     return_raw: bool = False,
     *,
@@ -728,7 +725,7 @@ async def get_checkpoints(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     url = _build_jupyter_contents_url(auth, f"{content_path}/checkpoints")
 
@@ -753,7 +750,7 @@ async def get_checkpoints(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def create_checkpoint(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     content_path: str,
     return_raw: bool = False,
     *,
@@ -778,7 +775,7 @@ async def create_checkpoint(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     url = _build_jupyter_contents_url(auth, f"{content_path}/checkpoints")
 
@@ -811,7 +808,7 @@ async def create_checkpoint(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def get_notebook_dataflow(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     workspace_id: str,
     notebook_id: str,
     return_raw: bool = False,
@@ -839,7 +836,7 @@ async def get_notebook_dataflow(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     url = _build_jupyter_notebook_dataflow_url(auth, workspace_id, notebook_id)
 
@@ -870,7 +867,7 @@ async def get_notebook_dataflow(
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def update_notebook_dataflow(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     workspace_id: str,
     notebook_id: str,
     body: dict[str, Any],
@@ -900,7 +897,7 @@ async def update_notebook_dataflow(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     url = _build_jupyter_notebook_dataflow_url(auth, workspace_id, notebook_id)
 
@@ -942,7 +939,7 @@ def _jupyter_item_name_is_hidden(name: str) -> bool:
 
 
 async def get_content_recursive(  # noqa: C901
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     all_rows: list,
     content_path: str,
     res: rgd.ResponseGetData,
@@ -1082,7 +1079,7 @@ async def get_content_recursive(  # noqa: C901
 @gd.route_function
 @log_call(**_LOG_DECORATORS)
 async def get_content(
-    auth: dmda.DomoJupyterAuth,
+    auth: dmda_jupyter.DomoJupyterAuth,
     content_path: str = "",
     ignore_folders: list[str] | None = None,
     included_filetypes: list[str] | None = None,
@@ -1118,7 +1115,7 @@ async def get_content(
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
 
-    dmda.test_is_jupyter_auth(auth)
+    dmda_utils.test_is_jupyter_auth(auth)
 
     all_rows: list = []
     seen_paths: set = set()

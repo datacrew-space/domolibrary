@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
 
 
 def _beast_mode(bm_id: str) -> DomoBeastMode:
-    auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+    auth = dmda_token.DomoTokenAuth(
+        domo_instance="test-instance", domo_access_token="t"
+    )
     return DomoBeastMode(id=bm_id, auth=auth, raw={})
 
 

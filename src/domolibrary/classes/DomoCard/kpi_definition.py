@@ -47,7 +47,7 @@ from typing import Any, ClassVar
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import beastmode as beastmode_routes
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoBeastMode.formula import ColumnRef, Formula, _extra_keys, _strip_backticks
 from ..DomoBeastMode.template_definition import BeastModeTemplate
 

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Protocol
 
-import domolibrary.auth as dmda
+from domolibrary.auth import base as dmda_base
 
 __all__ = ["AuthMethod", "AuthProvider", "AuthResult"]
 
@@ -31,7 +31,7 @@ class AuthResult:
         details: Additional metadata (e.g., instance, account name, provider name)
     """
 
-    auth: dmda.DomoAuth
+    auth: dmda_base.DomoAuth
     method: AuthMethod
     details: dict[str, Any]
 
@@ -58,7 +58,7 @@ class AuthProvider(Protocol):
 
     method: AuthMethod
 
-    async def try_auth(self, **kwargs) -> dmda.DomoAuth | None:
+    async def try_auth(self, **kwargs) -> dmda_base.DomoAuth | None:
         """
         Attempt authentication. Return None if this method unavailable or fails.
 

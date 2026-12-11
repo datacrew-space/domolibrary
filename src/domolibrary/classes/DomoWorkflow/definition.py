@@ -6,7 +6,8 @@ from typing import Any
 
 from .design import DomoWorkflow_Design
 from .parameter import DomoWorkflow_Parameter
-from .tile import DomoWorkflow_Edge, DomoWorkflow_Tile
+from .tile.base import DomoWorkflow_Tile
+from .tile.edge import DomoWorkflow_Edge
 
 __all__ = ["DomoWorkflow_Definition"]
 

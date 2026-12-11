@@ -6,12 +6,12 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
-from ...base import DomoManager
+from ...auth.base import DomoAuth
+from ...base.entities import DomoManager
 from ...client.context import RouteContext
 from ...routes import bootstrap as bootstrap_routes
 from ...utils import chunk_execution as dmce
-from .. import DomoPage as dmpg
+from ..DomoPage import core as dmpg_core
 
 
 @dataclass
@@ -41,7 +41,7 @@ class DomoBootstrap(DomoManager):
     auth: DomoAuth = field(repr=False)
 
     customer_id: str = None
-    page_ls: list[dmpg.DomoPage] = field(default=None)
+    page_ls: list[dmpg_core.DomoPage] = field(default=None)
     feature_ls: list[DomoBootstrap_Feature] = field(default=None)
 
     raw: dict = field(default=None)
@@ -118,7 +118,7 @@ class DomoBootstrap(DomoManager):
         *,
         context: RouteContext | None = None,
         **context_kwargs,
-    ) -> list[dmpg.DomoPage]:
+    ) -> list[dmpg_core.DomoPage]:
         context = RouteContext.build_context(
             context=context,
             session=session,
@@ -142,7 +142,7 @@ class DomoBootstrap(DomoManager):
         self.page_ls = await dmce.gather_with_concurrency(
             n=60,
             *[  # noqa: B026
-                dmpg.DomoPage._from_bootstrap(page_obj, auth=self.auth)
+                dmpg_core.DomoPage._from_bootstrap(page_obj, auth=self.auth)
                 for page_obj in res.response
             ],
         )

@@ -28,7 +28,7 @@ from importlib import import_module
 from typing import Any
 
 from ....base.exceptions import ClassError
-from ....utils.logging import get_colored_logger
+from ....utils.logging.colored_logger import get_colored_logger
 from .lineage_link import DomoLineage_Link
 
 logger = get_colored_logger()

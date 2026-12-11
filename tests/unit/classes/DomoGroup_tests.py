@@ -6,12 +6,13 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
-from domolibrary.classes.DomoGroup import DomoGroup, DomoGroups
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoGroup.core import DomoGroup, DomoGroups
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

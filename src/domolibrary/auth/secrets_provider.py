@@ -16,7 +16,7 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 from ..base.exceptions import AuthError
-from ..utils.logging import get_colored_logger
+from ..utils.logging.colored_logger import get_colored_logger
 
 __all__ = [
     "PROVIDER_SETTING",

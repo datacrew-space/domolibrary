@@ -17,10 +17,12 @@ __all__ = ["DomoSemanticModel", "DomoSemanticModels"]
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoManager
-from ...classes.subentity.lineage import register_lineage_type
 from ...client.context import RouteContext
+from ...routes.datacenter import core as datacenter_routes_core
+from ...routes.dataset import dataset_views as dataset_routes_dataset_views
+from ..subentity.lineage.base import register_lineage_type
 from .dataset_default import DomoDataset_Default
 from .manager_data_model import DomoSemanticModel_ModelManager
 
@@ -149,11 +151,10 @@ class DomoSemanticModels(DomoManager):
         Returns:
             List of DomoSemanticModel objects.
         """
-        from ...routes import datacenter as datacenter_routes
 
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await datacenter_routes.search_semantic_models(
+        res = await datacenter_routes_core.search_semantic_models(
             auth=self.auth,
             maximum=maximum,
             last_updated_bucket=last_updated_bucket,
@@ -203,11 +204,10 @@ class DomoSemanticModels(DomoManager):
             Set ``primary=True`` on all relationships in the schema to work
             around this.
         """
-        from ...routes import dataset as dataset_routes
 
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await dataset_routes.create_semantic_model(
+        res = await dataset_routes_dataset_views.create_semantic_model(
             auth=self.auth,
             data_source_name=data_source_name,
             schema=schema,

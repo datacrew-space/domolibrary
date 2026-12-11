@@ -24,14 +24,12 @@ import os
 import pytest
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.base.exceptions import DomoError
-from domolibrary.classes.DomoCodeEngine import (
-    CodeEngineManifest,
-    DomoCodeEngine_Package,
-)
-from domolibrary.routes.codeengine import upload_package_version
+from domolibrary.classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
+from domolibrary.classes.DomoCodeEngine.Manifest import CodeEngineManifest
 from domolibrary.routes.codeengine.exceptions import CodeEngine_CRUD_Error
+from domolibrary.routes.codeengine.upload import upload_package_version
 
 load_dotenv()
 
@@ -344,9 +342,7 @@ class TestCodeEngineIntegration:
 
         Set TEST_CODEENGINE_PACKAGE_ID to test with a specific package.
         """
-        from domolibrary.classes.DomoCodeEngine import (
-            DomoCodeEngine_Package,
-        )
+        from domolibrary.classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
 
         package_id = os.environ.get(
             "TEST_CODEENGINE_PACKAGE_ID",

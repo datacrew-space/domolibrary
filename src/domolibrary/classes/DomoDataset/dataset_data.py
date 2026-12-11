@@ -16,15 +16,16 @@ from ...base.entities import DomoSubEntity
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...client.response import ResponseGetData
-from ...routes import dataset as dataset_routes
-from ...routes.dataset import (
+from ...routes.dataset import core as dataset_routes_core
+from ...routes.dataset import exceptions as dataset_routes_exceptions
+from ...routes.dataset import query as dataset_routes_query
+from ...routes.dataset import upload as dataset_routes_upload
+from ...routes.dataset.exceptions import (
     DatasetNotFoundError as RouteDatasetNotFoundError,
 )
-from ...routes.dataset import (
-    QueryRequestError as RouteQueryRequestError,
-)
+from ...routes.dataset.exceptions import QueryRequestError as RouteQueryRequestError
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -72,7 +73,7 @@ class DomoDataset_Data(DomoSubEntity):
 
         while (not res or not res.is_success) and retry <= maximum_retry:
             try:
-                res = await dataset_routes.query_dataset_private(
+                res = await dataset_routes_query.query_dataset_private(
                     auth=auth,
                     dataset_id=dataset_id,
                     sql=sql,
@@ -148,7 +149,7 @@ class DomoDataset_Data(DomoSubEntity):
             **context_kwargs,
         )
 
-        return await dataset_routes.index_dataset(
+        return await dataset_routes_upload.index_dataset(
             auth=auth, dataset_id=dataset_id, context=context
         )
 
@@ -219,7 +220,7 @@ class DomoDataset_Data(DomoSubEntity):
             try:
                 await logger.debug(f"Starting Stage 1 - {status_message}")
 
-                res = await dataset_routes.upload_dataset_stage_1(
+                res = await dataset_routes_upload.upload_dataset_stage_1(
                     auth=auth,
                     dataset_id=dataset_id,
                     partition_tag=partition_key,
@@ -231,7 +232,7 @@ class DomoDataset_Data(DomoSubEntity):
 
                 dataset_upload_id = res.response
 
-            except dataset_routes.UploadDataError as e:
+            except dataset_routes_exceptions.UploadDataError as e:
                 await logger.warning(f"{e} - attempt{retry}")
                 retry += 1
 
@@ -250,7 +251,7 @@ class DomoDataset_Data(DomoSubEntity):
             res = await dmce.gather_with_concurrency(
                 n=60,
                 *[  # noqa: B026
-                    dataset_routes.upload_dataset_stage_2_file(
+                    dataset_routes_upload.upload_dataset_stage_2_file(
                         auth=auth,
                         dataset_id=dataset_id,
                         upload_id=dataset_upload_id,
@@ -269,7 +270,7 @@ class DomoDataset_Data(DomoSubEntity):
             res = await dmce.gather_with_concurrency(
                 n=60,
                 *[  # noqa: B026
-                    dataset_routes.upload_dataset_stage_2_df(
+                    dataset_routes_upload.upload_dataset_stage_2_df(
                         auth=auth,
                         dataset_id=dataset_id,
                         upload_id=dataset_upload_id,
@@ -290,7 +291,7 @@ class DomoDataset_Data(DomoSubEntity):
 
         await asyncio.sleep(5)  # wait for uploads to finish
 
-        res = await dataset_routes.upload_dataset_stage_3(
+        res = await dataset_routes_upload.upload_dataset_stage_3(
             auth=auth,
             dataset_id=dataset_id,
             upload_id=dataset_upload_id,
@@ -345,7 +346,7 @@ class DomoDataset_Data(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await dataset_routes.list_partitions(
+        res = await dataset_routes_upload.list_partitions(
             auth=auth, dataset_id=dataset_id, context=context
         )
         return res.response
@@ -414,7 +415,7 @@ class DomoDataset_Data(DomoSubEntity):
 
         await logger.debug("Starting Stage 1 - delete partition")
 
-        res = await dataset_routes.delete_partition_stage_1(
+        res = await dataset_routes_core.delete_partition_stage_1(
             auth=auth,
             dataset_id=dataset_id,
             dataset_partition_id=dataset_partition_id,
@@ -424,7 +425,7 @@ class DomoDataset_Data(DomoSubEntity):
 
         await logger.debug("Starting Stage 2")
 
-        res = await dataset_routes.delete_partition_stage_2(
+        res = await dataset_routes_core.delete_partition_stage_2(
             auth=auth,
             dataset_id=dataset_id,
             dataset_partition_id=dataset_partition_id,
@@ -435,7 +436,7 @@ class DomoDataset_Data(DomoSubEntity):
 
         await logger.debug("Starting Stage 3")
 
-        res = await dataset_routes.index_dataset(
+        res = await dataset_routes_upload.index_dataset(
             auth=auth, dataset_id=dataset_id, context=context
         )
         await logger.debug(f"Stage 3 response -- {res.status}")
@@ -478,7 +479,7 @@ class DomoDataset_Data(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await dataset_routes.list_data_versions(
+        res = await dataset_routes_upload.list_data_versions(
             auth=self.parent.auth, dataset_id=self.parent.id, context=context
         )
         return res.response
@@ -523,7 +524,7 @@ class DomoDataset_Data(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await dataset_routes.delete_data_version(
+        res = await dataset_routes_upload.delete_data_version(
             auth=self.parent.auth,
             dataset_id=self.parent.id,
             data_id=data_id,

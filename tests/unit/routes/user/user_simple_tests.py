@@ -10,11 +10,32 @@ import os
 
 import pytest
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.base.exceptions import DomoError
+from domolibrary.routes.instance_config.user_attributes import (
+    UserAttributes_IssuerType,
+    clean_attribute_id,
+    create_user_attribute,
+    delete_user_attribute,
+    generate_create_user_attribute_body,
+    get_user_attribute_by_id,
+    get_user_attributes,
+    update_user_attribute,
+)
+from domolibrary.routes.user.core import (
+    create_user,
+    delete_user,
+    get_all_users,
+    get_by_id,
+    process_v1_search_users,
+    search_users,
+    search_users_by_email,
+    search_users_by_id,
+    search_virtual_user_by_subscriber_instance,
+)
 
 # Import all user route functions to test they exist and are callable
-from domolibrary.routes.user import (  # Exception classes; User attributes; User properties; Core user functions
+from domolibrary.routes.user.exceptions import (
     DeleteUserError,
     DownloadAvatar_Error,
     ResetPasswordPasswordUsedError,
@@ -23,33 +44,18 @@ from domolibrary.routes.user import (  # Exception classes; User attributes; Use
     User_GET_Error,
     UserAttributes_CRUD_Error,
     UserAttributes_GET_Error,
-    UserAttributes_IssuerType,
+    UserSharing_Error,
+)
+from domolibrary.routes.user.properties import (
     UserProperty,
     UserProperty_Type,
-    UserSharing_Error,
-    clean_attribute_id,
-    create_user,
-    create_user_attribute,
-    delete_user,
-    delete_user_attribute,
     download_avatar,
     generate_avatar_bytestr,
-    generate_create_user_attribute_body,
     generate_patch_user_property_body,
-    get_all_users,
-    get_by_id,
-    get_user_attribute_by_id,
-    get_user_attributes,
-    process_v1_search_users,
     request_password_reset,
     reset_password,
-    search_users,
-    search_users_by_email,
-    search_users_by_id,
-    search_virtual_user_by_subscriber_instance,
     set_user_landing_page,
     update_user,
-    update_user_attribute,
     upload_avatar,
     user_is_allowed_direct_signon,
 )

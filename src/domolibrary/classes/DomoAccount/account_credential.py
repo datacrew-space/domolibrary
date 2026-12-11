@@ -15,11 +15,13 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth, DomoFullAuth, DomoTokenAuth
+from ...auth.base import DomoAuth
+from ...auth.full import DomoFullAuth
+from ...auth.token import DomoTokenAuth
 from ...base.exceptions import AuthError, ClassError, DomoError
 from ...client.context import RouteContext
 from ...utils import convert as dmcv
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoInstanceConfig.access_token import DomoAccessToken
 from ..DomoUser import DomoUser, DomoUsers
 from .account_default import DomoAccount_Default

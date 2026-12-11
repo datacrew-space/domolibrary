@@ -2,6 +2,9 @@
 
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoCard as dmdc
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCard import card_default as dmdc_card_default
+from domolibrary.classes.DomoCard import core as dmdc_core
 
 
 def test_card_datasets_get_caching():
@@ -12,12 +15,12 @@ def test_card_datasets_get_caching():
     print("=" * 80)
 
     # Create mock auth
-    mock_auth = dmda.DomoTokenAuth(
+    mock_auth = dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 
     # Create a card
-    card = dmdc.DomoCard(
+    card = dmdc_core.DomoCard(
         id="card-123", auth=mock_auth, title="Test Card", raw={"datasources": []}
     )
 
@@ -57,7 +60,7 @@ def test_cardmanager_fields():
     print("=" * 80)
 
     # Check dataclass fields
-    fields = dmdc.DomoCard_DatasetsManager.__dataclass_fields__
+    fields = dmdc_card_default.DomoCard_DatasetsManager.__dataclass_fields__
 
     required_fields = ["parent", "auth", "datasets"]
     for field_name in required_fields:

@@ -13,13 +13,13 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
-from ...routes import dataflow as dataflow_routes
+from ...routes.dataflow import core as dataflow_routes_core
 from ...utils.files import upsert_folder
 from ..subentity.trigger import DomoTriggerSettings
-from .action import DomoDataflow_Actions
 from .action.base import DomoDataflow_Action_Base
+from .action.manager import DomoDataflow_Actions
 from .canvas import render_svg
 from .gui import CanvasElements
 from .layout_optimizer import optimize_canvas as _optimize
@@ -147,7 +147,7 @@ class DomoDataflow_Definition:
             session=session, debug_api=debug_api, **context_kwargs
         )
 
-        res = await dataflow_routes.get_dataflow_by_id(
+        res = await dataflow_routes_core.get_dataflow_by_id(
             auth=self.auth,
             dataflow_id=self.dataflow_id,
             context=context,
@@ -227,7 +227,7 @@ class DomoDataflow_Definition:
             **context_kwargs,
         )
 
-        await dataflow_routes.update_dataflow_definition(
+        await dataflow_routes_core.update_dataflow_definition(
             auth=self.auth,
             dataflow_id=self.dataflow_id,
             dataflow_definition=new_definition,

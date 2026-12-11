@@ -17,7 +17,7 @@ if "CL_DEFAULT_LOG_PATH" not in os.environ:
 
 import datetime as dt
 
-from domolibrary.classes.DomoJupyter import DomoJupyterWorkspace
+from domolibrary.classes.DomoJupyter.Jupyter import DomoJupyterWorkspace
 
 
 def _make_raw_workspace(**overrides) -> dict:

@@ -10,6 +10,7 @@ import httpx
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoAppDb import (
     AppDbCollection,
     AppDbCollections,
@@ -47,7 +48,7 @@ def _session(routes: dict[str, object]) -> httpx.AsyncClient:
 
 @pytest.fixture
 def auth():
-    return dmda.DomoTokenAuth(domo_access_token="tok", domo_instance=INSTANCE)
+    return dmda_token.DomoTokenAuth(domo_access_token="tok", domo_instance=INSTANCE)
 
 
 async def test_collection_constructs_from_api_payload(auth):

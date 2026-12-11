@@ -20,8 +20,10 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
-from domolibrary.classes.DomoJupyter import DomoJupyterWorkspace, DomoJupyterWorkspaces
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoJupyter.Jupyter import (
+    DomoJupyterWorkspace,
+    DomoJupyterWorkspaces,
     _disk_relative_under_remote,
     _join_remote_path,
     _jupyter_item_remote_path,
@@ -33,7 +35,7 @@ from domolibrary.routes.jupyter.exceptions import Jupyter_GET_Error
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )
@@ -148,7 +150,7 @@ async def test_workspace_get_notebook_dataflow_delegates_to_route():
         is_success=True,
     )
     with patch(
-        "domolibrary.classes.DomoJupyter.Jupyter.jupyter_routes.get_notebook_dataflow",
+        "domolibrary.routes.jupyter.content.get_notebook_dataflow",
         new_callable=AsyncMock,
         return_value=mock_response,
     ) as mock_get:
@@ -178,7 +180,7 @@ async def test_workspace_update_notebook_dataflow_delegates_to_route():
         is_success=True,
     )
     with patch(
-        "domolibrary.classes.DomoJupyter.Jupyter.jupyter_routes.update_notebook_dataflow",
+        "domolibrary.routes.jupyter.content.update_notebook_dataflow",
         new_callable=AsyncMock,
         return_value=mock_response,
     ) as mock_update:

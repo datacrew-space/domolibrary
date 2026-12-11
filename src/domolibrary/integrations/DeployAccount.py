@@ -4,11 +4,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass, fields
 from typing import Any
 
-from ..auth import DomoAuth
-from ..classes.DomoAccount import DomoAccount, DomoAccounts
+from ..auth.base import DomoAuth
 from ..classes.DomoAccount.config import AccountConfig, DomoAccount_Config
+from ..classes.DomoAccount.core import DomoAccount, DomoAccounts
 from ..client.context import RouteContext
-from ..utils.logging import get_colored_logger, log_call
+from ..utils.logging.colored_logger import get_colored_logger, log_call
 
 __all__ = ["DeployAccount"]
 

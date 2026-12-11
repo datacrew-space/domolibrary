@@ -1,7 +1,5 @@
-from .action import (
-    DomoDataflow_ActionResult,
-    DomoDataflow_Actions,
-)
+from .action.manager import DomoDataflow_Actions
+from .action.result import DomoDataflow_ActionResult
 from .core import DomoDataflow
 from .definition import DomoDataflow_Definition
 from .exceptions import DomoDataflowNotFoundError

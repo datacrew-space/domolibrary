@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 
 from ...client.context import RouteContext
-from ...routes import datacenter as datacenter_routes
+from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import chunk_execution as dmce
 from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
@@ -59,7 +59,7 @@ class DomoLineage_Dataset(DomoLineage):
         )
 
         # Always traverse upstream when called from get()
-        res = await datacenter_routes.get_lineage_upstream(
+        res = await datacenter_routes_core.get_lineage_upstream(
             auth=self.parent.auth,
             entity_type=self.parent_type,
             entity_id=self.parent.id,

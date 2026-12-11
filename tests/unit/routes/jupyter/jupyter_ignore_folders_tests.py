@@ -6,6 +6,7 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.auth import jupyter as dmda_jupyter
 from domolibrary.routes.jupyter.content import _jupyter_item_name_is_hidden
 
 load_dotenv()
@@ -63,7 +64,7 @@ async def test_get_content_with_ignore_folders():
     if not os.environ.get("DOMO_INSTANCE"):
         pytest.skip("DOMO_INSTANCE not set in environment")
 
-    auth = dmda.DomoJupyterAuth(
+    auth = dmda_jupyter.DomoJupyterAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         jupyter_token=jupyter_token,
     )

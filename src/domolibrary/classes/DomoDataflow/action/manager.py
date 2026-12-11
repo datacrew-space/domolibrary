@@ -13,14 +13,14 @@ from typing import Any
 
 import httpx
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....client.context import RouteContext
-from ....integrations.graphs.mermaid import (
+from ....integrations.graphs.mermaid.column_relationship_erd_converter import (
     ColumnRelationshipERConverter,
-    MermaidERDiagram,
 )
-from ....routes import dataflow as dataflow_routes
-from ...subentity import ColumnRelationship
+from ....integrations.graphs.mermaid.mermaid_erd import MermaidERDiagram
+from ....routes.dataflow import core as dataflow_routes_core
+from ...subentity.column_relationship import ColumnRelationship
 from ..protocols import DomoDataflowProtocol
 from .base import DomoDataflow_Action_Base
 from .sql_converter import _topo_sort_actions, convert_entire_workflow_to_sql_tiles
@@ -116,7 +116,7 @@ class DomoDataflow_Actions:
             )
         else:
             # Fallback: directly fetch and update raw
-            res = await dataflow_routes.get_dataflow_by_id(
+            res = await dataflow_routes_core.get_dataflow_by_id(
                 auth=self.auth,
                 dataflow_id=self.dataflow_id,
                 context=context,

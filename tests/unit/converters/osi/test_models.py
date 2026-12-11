@@ -2,7 +2,7 @@
 
 import pytest
 
-from domolibrary.integrations.osi import (
+from domolibrary.integrations.osi.models import (
     OsiDimension,
     OsiEntity,
     OsiMetric,

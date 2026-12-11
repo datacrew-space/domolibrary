@@ -4,9 +4,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.exceptions import DomoError
-from ..routes import appdb as appdb_routes
+from ..routes.appdb import collections as appdb_routes_collections
+from ..routes.appdb import datastores as appdb_routes_datastores
+from ..routes.appdb import documents as appdb_routes_documents
 
 
 class DescribeDataflowArtifactError(Exception):
@@ -70,7 +72,9 @@ class DescribeDataflowArtifactService:
 
     async def _resolve_collection_id(self) -> str:
         try:
-            datastores_res = await appdb_routes.get_datastores(auth=self.auth)
+            datastores_res = await appdb_routes_datastores.get_datastores(
+                auth=self.auth
+            )
         except DomoError as err:
             status = self._status_code_from_exception(err)
             if status in {401, 403}:
@@ -98,7 +102,7 @@ class DescribeDataflowArtifactService:
 
         datastore_id = datastore.get("id")
         try:
-            collections_res = await appdb_routes.get_collections(
+            collections_res = await appdb_routes_collections.get_collections(
                 auth=self.auth,
                 datastore_id=datastore_id,
             )
@@ -139,7 +143,7 @@ class DescribeDataflowArtifactService:
         collection_id = await self._resolve_collection_id()
 
         try:
-            query_res = await appdb_routes.get_documents_from_collection(
+            query_res = await appdb_routes_documents.get_documents_from_collection(
                 auth=self.auth,
                 collection_id=collection_id,
                 query={"content.dataflow_id": dataflow_id},
@@ -179,7 +183,7 @@ class DescribeDataflowArtifactService:
             query["content.database_type"] = database_type
 
         try:
-            query_res = await appdb_routes.get_documents_from_collection(
+            query_res = await appdb_routes_documents.get_documents_from_collection(
                 auth=self.auth,
                 collection_id=collection_id,
                 query=query,

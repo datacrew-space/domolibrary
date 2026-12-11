@@ -17,6 +17,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoBuzz import (
     DomoBuzzChannel,
     DomoBuzzChannelMeta,
@@ -29,7 +30,7 @@ from domolibrary.client.response import ResponseGetData
 
 @pytest.fixture
 def mock_auth():
-    return dmda.DomoTokenAuth(
+    return dmda_token.DomoTokenAuth(
         domo_instance="test-instance",
         domo_access_token="test-token",
     )

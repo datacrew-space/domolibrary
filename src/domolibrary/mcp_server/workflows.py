@@ -15,7 +15,7 @@ from ..base.exceptions import DomoError
 from ..classes.DomoInstanceConfig.role import DomoRoles
 from ..client.context import RouteContext
 from ..routes import role as role_routes
-from ..utils.logging import get_colored_logger
+from ..utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 

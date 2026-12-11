@@ -15,7 +15,7 @@ from domolibrary.classes.DomoDataset.access_controller import (
     ShareDataset_UnsupportedAccessLevel,
 )
 from domolibrary.classes.subentity.Relationships import RelationshipType
-from domolibrary.routes.dataset import ShareDataset_AccessLevelEnum
+from domolibrary.routes.dataset.sharing import ShareDataset_AccessLevelEnum
 
 _map = DomoDatasetAccessController._map_relationship_to_dataset_access
 

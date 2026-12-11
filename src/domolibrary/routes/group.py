@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from enum import Enum
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base import exceptions as dmde
 from ..base.base import DomoEnumMixin
 from ..client import (
@@ -18,13 +18,12 @@ from ..utils import (
 from ..utils import (
     enums as dmue,
 )
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
+from ..utils.logging.colored_logger import (
     LogDecoratorConfig,
     get_colored_logger,
     log_call,
 )
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 
 logger = get_colored_logger()
 

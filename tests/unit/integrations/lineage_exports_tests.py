@@ -13,12 +13,12 @@ import pytest
 import pytest_asyncio
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoCard import DomoCard
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoCard.core import DomoCard
+from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.classes.DomoDataset.view import DomoDatasetView
-from domolibrary.classes.DomoPage import DomoPage
-from domolibrary.integrations.graphs import MermaidDiagram
+from domolibrary.classes.DomoPage.core import DomoPage
+from domolibrary.integrations.graphs.mermaid.mermaid_diagram import MermaidDiagram
 
 CARD_ID = "5494334942"
 VIEW_DATASET_ID = "491079cb-cea7-40a8-b2d9-67b0c3f1c5f3"

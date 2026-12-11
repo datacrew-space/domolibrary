@@ -25,7 +25,7 @@ from __future__ import annotations
 import os
 import warnings
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.exceptions import RouteError
 from ..client import (
     get_data as gd,
@@ -35,12 +35,8 @@ from ..client import (
 )
 from ..client.context import RouteContext
 from ..utils import files as dmfi
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 
 __all__ = [
     "EnterpriseAppAssets_GET_Error",

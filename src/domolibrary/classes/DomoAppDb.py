@@ -10,13 +10,16 @@ from typing import Any
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.entities import DomoEntity, DomoManager
 from ..client.context import RouteContext
-from ..routes import appdb as appdb_routes
+from ..routes.appdb import collections as appdb_routes_collections
+from ..routes.appdb import datastores as appdb_routes_datastores
+from ..routes.appdb import documents as appdb_routes_documents
+from ..routes.appdb import exceptions as appdb_routes_exceptions
 from ..utils import chunk_execution as dmce
 from ..utils import convert as dlcv
-from ..utils.logging import get_colored_logger
+from ..utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -148,7 +151,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.create_document(
+        res = await appdb_routes_documents.create_document(
             auth=auth,
             collection_id=collection_id,
             content=content,
@@ -184,7 +187,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.update_document(
+        res = await appdb_routes_documents.update_document(
             auth=self.auth,
             collection_id=self.collection_id,
             document_id=self.id,
@@ -220,7 +223,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.delete_document(
+        res = await appdb_routes_documents.delete_document(
             auth=self.auth,
             collection_id=self.collection_id,
             document_id=self.id,
@@ -254,7 +257,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.create_documents_bulk(
+        res = await appdb_routes_documents.create_documents_bulk(
             auth=auth,
             collection_id=collection_id,
             documents=documents,
@@ -288,7 +291,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.delete_documents_bulk(
+        res = await appdb_routes_documents.delete_documents_bulk(
             auth=auth,
             collection_id=collection_id,
             document_ids=document_ids,
@@ -322,7 +325,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.upsert_documents_bulk(
+        res = await appdb_routes_documents.upsert_documents_bulk(
             auth=auth,
             collection_id=collection_id,
             documents=documents,
@@ -356,7 +359,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.import_documents(
+        res = await appdb_routes_documents.import_documents(
             auth=auth,
             collection_id=collection_id,
             documents=documents,
@@ -390,7 +393,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.update_documents_bulk(
+        res = await appdb_routes_documents.update_documents_bulk(
             auth=auth,
             collection_id=collection_id,
             body=body,
@@ -423,7 +426,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.download_documents(
+        res = await appdb_routes_documents.download_documents(
             auth=auth,
             collection_id=collection_id,
             context=context,
@@ -589,7 +592,7 @@ class AppDbDocument(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.get_collection_document_by_id(
+        res = await appdb_routes_documents.get_collection_document_by_id(
             auth=auth,
             collection_id=collection_id,
             document_id=document_id,
@@ -668,7 +671,7 @@ class AppDbCollection(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.get_collection_by_id(
+        res = await appdb_routes_collections.get_collection_by_id(
             auth=auth,
             collection_id=collection_id,
             context=context,
@@ -697,7 +700,7 @@ class AppDbCollection(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.delete_collection(
+        res = await appdb_routes_collections.delete_collection(
             auth=self.auth,
             collection_id=self.id,
             context=context,
@@ -727,7 +730,7 @@ class AppDbCollection(DomoEntity):
             **context_kwargs,
         )
 
-        res = await appdb_routes.update_collection(
+        res = await appdb_routes_collections.update_collection(
             auth=self.auth,
             collection_id=self.id,
             body=body,
@@ -743,14 +746,14 @@ class AppDbCollection(DomoEntity):
         self,
         domo_user: Any = None,
         domo_group: Any = None,
-        permission: appdb_routes.Collection_Permission_Enum = appdb_routes.Collection_Permission_Enum.READ_CONTENT,
+        permission: appdb_routes_collections.Collection_Permission_Enum = appdb_routes_collections.Collection_Permission_Enum.READ_CONTENT,
         *,
         context: RouteContext | None = None,
         **context_kwargs,
     ):
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        return await appdb_routes.modify_collection_permissions(
+        return await appdb_routes_collections.modify_collection_permissions(
             collection_id=self.id,
             user_id=(domo_user and domo_user.id)
             or (await self.auth.who_am_i()).response["id"],
@@ -784,7 +787,7 @@ class AppDbCollection(DomoEntity):
         loop_retry = 0
         while loop_retry <= 1 and not documents:
             try:
-                res = await appdb_routes.get_documents_from_collection(
+                res = await appdb_routes_documents.get_documents_from_collection(
                     auth=self.auth,
                     collection_id=self.id,
                     query=query,
@@ -793,7 +796,7 @@ class AppDbCollection(DomoEntity):
 
                 documents = res.response
 
-            except appdb_routes.AppDb_GET_Error as e:
+            except appdb_routes_exceptions.AppDb_GET_Error as e:
                 if try_auto_share:
                     await self.share_collection(context=context)
                     await asyncio.sleep(2)
@@ -924,7 +927,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.get_datastores(
+        res = await appdb_routes_datastores.get_datastores(
             auth=self.auth,
             context=context,
         )
@@ -953,7 +956,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.get_datastore_by_id(
+        res = await appdb_routes_datastores.get_datastore_by_id(
             auth=self.auth,
             datastore_id=datastore_id,
             context=context,
@@ -983,7 +986,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.create_datastore(
+        res = await appdb_routes_datastores.create_datastore(
             auth=self.auth,
             datastore_name=datastore_name,
             context=context,
@@ -1013,7 +1016,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.delete_datastore(
+        res = await appdb_routes_datastores.delete_datastore(
             auth=self.auth,
             datastore_id=datastore_id,
             context=context,
@@ -1044,7 +1047,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.update_datastore(
+        res = await appdb_routes_datastores.update_datastore(
             auth=self.auth,
             datastore_id=datastore_id,
             body=body,
@@ -1075,7 +1078,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.get_datastore_cards(
+        res = await appdb_routes_datastores.get_datastore_cards(
             auth=self.auth,
             datastore_ids=datastore_ids,
             context=context,
@@ -1104,7 +1107,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.get_collections(
+        res = await appdb_routes_collections.get_collections(
             auth=self.auth,
             datastore_id=datastore_id,
             context=context,
@@ -1143,7 +1146,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.create_collection(
+        res = await appdb_routes_collections.create_collection(
             auth=self.auth,
             datastore_id=datastore_id,
             collection_name=collection_name,
@@ -1174,7 +1177,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.delete_collection(
+        res = await appdb_routes_collections.delete_collection(
             auth=self.auth,
             collection_id=collection_id,
             context=context,
@@ -1205,7 +1208,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.update_collection(
+        res = await appdb_routes_collections.update_collection(
             auth=self.auth,
             collection_id=collection_id,
             body=body,
@@ -1236,7 +1239,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.get_collection_permissions(
+        res = await appdb_routes_collections.get_collection_permissions(
             auth=self.auth,
             collection_id=collection_id,
             context=context,
@@ -1268,7 +1271,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.remove_collection_access(
+        res = await appdb_routes_collections.remove_collection_access(
             auth=self.auth,
             collection_id=collection_id,
             entity_type=entity_type,
@@ -1300,7 +1303,7 @@ class AppDbCollections(DomoManager):
             **context_kwargs,
         )
 
-        res = await appdb_routes.validate_collection(
+        res = await appdb_routes_collections.validate_collection(
             auth=self.auth,
             body=body,
             context=context,

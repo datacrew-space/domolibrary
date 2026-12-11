@@ -15,8 +15,12 @@ import sqlglot
 import sqlglot.expressions as sqlexp
 
 from ....utils import DictDot as util_dd
-from ....utils.logging import get_colored_logger
-from ...subentity import ColumnDirectness, ColumnRelationship, ColumnTransformationType
+from ....utils.logging.colored_logger import get_colored_logger
+from ...subentity.column_relationship import (
+    ColumnDirectness,
+    ColumnRelationship,
+    ColumnTransformationType,
+)
 from .base import DomoDataflow_Action_Base, register_action_type
 
 logger = get_colored_logger()

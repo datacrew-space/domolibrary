@@ -4,7 +4,7 @@ __all__ = ["DomoAi"]
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..client.context import RouteContext
 from ..routes import ai as ai_routes
 

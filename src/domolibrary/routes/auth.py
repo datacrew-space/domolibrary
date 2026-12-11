@@ -13,7 +13,8 @@ from ..base.exceptions import AuthError
 from ..client import get_data as gd
 from ..client import response as rgd
 from ..client.context import RouteContext
-from ..utils.logging import LogDecoratorConfig, ResponseGetDataProcessor, log_call
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import ResponseGetDataProcessor
 
 __all__ = [
     "AccountLockedError",

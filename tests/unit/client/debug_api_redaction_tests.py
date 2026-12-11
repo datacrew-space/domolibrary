@@ -11,6 +11,7 @@ import pytest
 from cl import CrewLogger
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 
 FAKE_TOKEN = "tok-FAKE-1780-do-not-log"
@@ -41,8 +42,8 @@ def _session() -> httpx.AsyncClient:
     )
 
 
-def _auth() -> dmda.DomoTokenAuth:
-    return dmda.DomoTokenAuth(domo_instance="test", domo_access_token=FAKE_TOKEN)
+def _auth() -> dmda_token.DomoTokenAuth:
+    return dmda_token.DomoTokenAuth(domo_instance="test", domo_access_token=FAKE_TOKEN)
 
 
 def _leaks(records: list[str]) -> list[str]:

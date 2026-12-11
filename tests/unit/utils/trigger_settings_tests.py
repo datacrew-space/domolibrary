@@ -52,7 +52,7 @@ test_trigger_settings = {
 @pytest.mark.asyncio
 async def test_trigger_settings_demo():
     """Test DomoTriggerSettings parsing and display"""
-    from domolibrary.classes.subentity import DomoTriggerSettings
+    from domolibrary.classes.subentity.trigger import DomoTriggerSettings
 
     # Parse trigger settings
     trigger_settings = DomoTriggerSettings.from_dict(

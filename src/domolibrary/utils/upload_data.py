@@ -3,11 +3,11 @@ __all__ = ["upload_data"]
 import httpx
 import pandas as pd
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.exceptions import DomoError
 from ..classes import DomoDataset
-from ..utils.logging import get_colored_logger
 from ..utils.logging.protocols import ColoredLoggerProtocol
+from .logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 

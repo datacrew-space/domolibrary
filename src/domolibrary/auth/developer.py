@@ -5,12 +5,8 @@ from dataclasses import dataclass, field
 from ..base.exceptions import AuthError
 from ..client.response import ResponseGetData
 from ..routes import auth as auth_routes
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .base import DomoAuth
 
 

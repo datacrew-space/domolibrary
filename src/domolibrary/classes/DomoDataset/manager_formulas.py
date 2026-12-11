@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from ...base.entities import DomoSubEntity
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoBeastMode.core import DomoBeastMode
 from ..DomoBeastMode.manager import DomoBeastModes
 from ..DomoBeastMode.template_definition import BeastModeTemplate

@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, "src")
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.models.fileset import FilesetResponse
 from domolibrary.routes.filesets import get_fileset_by_id, search_filesets
 

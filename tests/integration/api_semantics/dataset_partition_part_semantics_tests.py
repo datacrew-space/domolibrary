@@ -17,8 +17,9 @@ import uuid
 
 import pandas as pd
 
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.routes import dataset as dataset_routes
+from domolibrary.routes.dataset import core as dataset_routes_core
 from domolibrary.routes.dataset.exceptions import DatasetNotFoundError
 
 SCHEMA = {
@@ -32,7 +33,7 @@ SCHEMA = {
 @contextlib.asynccontextmanager
 async def _throwaway_dataset(auth):
     """Create `POC_parts_<rand>`; always hard-delete it afterwards."""
-    created = await dataset_routes.create(
+    created = await dataset_routes_core.create(
         auth=auth,
         dataset_name=f"POC_parts_{uuid.uuid4().hex[:8]}",
         schema=SCHEMA,
@@ -41,7 +42,7 @@ async def _throwaway_dataset(auth):
     try:
         yield await DomoDataset.get_by_id(auth=auth, dataset_id=dataset_id)
     finally:
-        await dataset_routes.delete(auth=auth, dataset_id=dataset_id)
+        await dataset_routes_core.delete(auth=auth, dataset_id=dataset_id)
 
 
 async def _wait_for_count(ds, expected: int, attempts: int = 40) -> int | None:

@@ -6,12 +6,14 @@ Routes are mocked at the route boundary; no Domo instance is contacted.
 
 import pytest
 
-from domolibrary.base import DomoManager
-from domolibrary.classes.DomoBeastMode import DomoBeastMode, DomoBeastModes
-from domolibrary.classes.DomoEverywhere import DomoEverywhere, DomoPublication
-from domolibrary.classes.DomoPage import DomoPage, DomoPages
-from domolibrary.classes.DomoVariable import DomoVariable, DomoVariables
-from domolibrary.classes.DomoWorkflow import DomoWorkflow, DomoWorkflows
+from domolibrary.base.entities import DomoManager
+from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
+from domolibrary.classes.DomoBeastMode.manager import DomoBeastModes
+from domolibrary.classes.DomoEverywhere.core import DomoEverywhere, DomoPublication
+from domolibrary.classes.DomoPage.core import DomoPage
+from domolibrary.classes.DomoPage.pages import DomoPages
+from domolibrary.classes.DomoVariable.core import DomoVariable, DomoVariables
+from domolibrary.classes.DomoWorkflow.core import DomoWorkflow, DomoWorkflows
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import (
     beastmode as beastmode_routes,
@@ -25,6 +27,8 @@ from domolibrary.routes import (
 from domolibrary.routes import (
     workflows as workflow_routes,
 )
+from domolibrary.routes.page import core as page_routes_core
+from domolibrary.routes.publish import publications as publish_routes_publications
 
 
 class _StubAuth:
@@ -57,7 +61,7 @@ async def test_pages_get_returns_every_page(monkeypatch):
         )
 
     monkeypatch.setattr(
-        page_routes, "get_pages_adminsummary", fake_get_pages_adminsummary
+        page_routes_core, "get_pages_adminsummary", fake_get_pages_adminsummary
     )
 
     pages = await DomoPages(auth=_StubAuth()).get()
@@ -139,9 +143,11 @@ async def test_everywhere_get_returns_the_instances_publications(monkeypatch):
             }
         )
 
-    monkeypatch.setattr(publish_routes, "search_publications", fake_search_publications)
     monkeypatch.setattr(
-        publish_routes, "get_publication_by_id", fake_get_publication_by_id
+        publish_routes_publications, "search_publications", fake_search_publications
+    )
+    monkeypatch.setattr(
+        publish_routes_publications, "get_publication_by_id", fake_get_publication_by_id
     )
 
     publications = await DomoEverywhere(auth=_StubAuth()).get()

@@ -2,7 +2,7 @@
 
 __all__ = ["DomoPage_GetRecursive", "Page_NoAccess"]
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
 
 

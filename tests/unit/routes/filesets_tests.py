@@ -12,12 +12,13 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes import filesets as filesets_routes
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -46,7 +47,7 @@ async def test_cell_1(token_auth=token_auth):
     if not token_auth.domo_instance or not token_auth.domo_access_token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     )

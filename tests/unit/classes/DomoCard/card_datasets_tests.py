@@ -7,11 +7,13 @@ from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoCard as dmdc
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCard import core as dmdc_core
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", "test-instance"),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", "test-token"),
 )
@@ -32,7 +34,7 @@ async def test_card_datasets():
     print("=" * 80)
 
     # Get card
-    card = await dmdc.DomoCard.get_by_id(
+    card = await dmdc_core.DomoCard.get_by_id(
         auth=token_auth,
         card_id=TEST_CARD_ID,
     )
@@ -59,7 +61,7 @@ async def test_card_datasets():
         print(f"  Type: {type(dataset).__name__}")
 
         # Verify it's a DomoDataset instance
-        from domolibrary.classes.DomoDataset import DomoDataset
+        from domolibrary.classes.DomoDataset.core import DomoDataset
 
         assert isinstance(dataset, DomoDataset), "Should return DomoDataset instances"
 
@@ -83,7 +85,7 @@ async def test_card_without_datasets():
     print("=" * 80)
 
     # Create a mock card (you may need to use a real card ID that has no datasets)
-    card = await dmdc.DomoCard.get_by_id(
+    card = await dmdc_core.DomoCard.get_by_id(
         auth=token_auth,
         card_id=TEST_CARD_ID,  # Replace with card without datasets if needed
     )

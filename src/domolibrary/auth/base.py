@@ -9,15 +9,14 @@ import httpx
 from ..base.exceptions import AuthError
 from ..client.response import ResponseGetData
 from ..routes import auth as auth_routes
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
+from ..utils.logging.colored_logger import (
     LogDecoratorConfig,
     LogStreamConfigError,
     flush_logs,
     get_colored_logger,
     log_call,
 )
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 
 logger = get_colored_logger()
 

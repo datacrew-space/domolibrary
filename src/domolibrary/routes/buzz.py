@@ -80,7 +80,7 @@ import uuid
 from typing import Any
 from urllib.parse import urlencode
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.exceptions import RouteError
 from ..client import (
     get_data as gd,
@@ -89,13 +89,12 @@ from ..client import (
     response as rgd,
 )
 from ..client.context import RouteContext
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
+from ..utils.logging.colored_logger import (
     LogDecoratorConfig,
     get_colored_logger,
     log_call,
 )
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 
 logger = get_colored_logger()
 

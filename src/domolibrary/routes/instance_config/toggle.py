@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
 )
@@ -11,12 +11,11 @@ from ...client import (
 )
 from ...client.context import RouteContext
 from ...utils.convert import convert_string_to_bool
-from ...utils.logging import (
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
-    LogDecoratorConfig,
     ResponseGetDataProcessor,
-    log_call,
 )
 from .exceptions import Config_CRUD_Error, Config_GET_Error
 

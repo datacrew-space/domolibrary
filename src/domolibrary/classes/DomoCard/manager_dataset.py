@@ -10,12 +10,12 @@ from typing import TYPE_CHECKING, Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoManager
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...utils import chunk_execution as dmce
-from ..DomoDataset import DomoDataset
+from ..DomoDataset.core import DomoDataset
 
 if TYPE_CHECKING:
     from .card_default import DomoCard_Default

@@ -10,7 +10,7 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.entities import DomoEntity, DomoManager
 from ..client.context import RouteContext
 from ..client.response import ResponseGetData

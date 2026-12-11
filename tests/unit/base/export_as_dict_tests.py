@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from domolibrary.classes.subentity import DomoTriggerSettings
+from domolibrary.classes.subentity.trigger import DomoTriggerSettings
 
 # Test data
 test_data = {

@@ -6,7 +6,7 @@ from typing import Any
 import httpx
 import pandas as pd
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes import application as application_routes
 from ...utils import (

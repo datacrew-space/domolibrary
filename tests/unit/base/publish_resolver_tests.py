@@ -11,7 +11,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from domolibrary.base import PublishResolver
+from domolibrary.classes.subentity.lineage.publish_resolver import PublishResolver
+from domolibrary.routes.publish import content as publish_routes_content
+from domolibrary.routes.publish import subscriptions as publish_routes_subscriptions
 
 
 def _fake_response(**kwargs):
@@ -77,10 +79,12 @@ async def test_get_subscription_for_entity_card(
         return _fake_response(response=content_details_response)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(
@@ -131,10 +135,12 @@ async def test_get_subscription_for_entity_data_source(
         return _fake_response(response=content_details_response)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(
@@ -182,10 +188,12 @@ async def test_get_subscription_for_entity_page(
         return _fake_response(response=content_details_response)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(
@@ -233,10 +241,12 @@ async def test_get_subscription_for_entity_data_app(
         return _fake_response(response=content_details_response)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(
@@ -301,10 +311,12 @@ async def test_subscription_discovery_multiple_subscriptions(
         return result
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     # Mock auth retrieval to return different auths for different domains
@@ -359,10 +371,12 @@ async def test_id_mapping_string_conversion(
         return _fake_response(response=content_details_response)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(
@@ -411,10 +425,12 @@ async def test_error_no_subscriptions_found(
         return _fake_response(response=content_details_response)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(
@@ -444,7 +460,7 @@ async def test_error_failed_subscription_summaries(
         return _fake_response(is_success=False, response=None)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
 
     resolver = PublishResolver(
@@ -504,10 +520,12 @@ async def test_max_subscriptions_to_check_limit(
         return _fake_response(response=[])
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(
@@ -557,10 +575,12 @@ async def test_async_auth_retrieval_fn(
         return _fake_response(response=content_details_response)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     # Create async auth retrieval function
@@ -616,10 +636,12 @@ async def test_skips_incomplete_subscription_summaries(
         return _fake_response(response=content_details_response)
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(
@@ -682,10 +704,12 @@ async def test_handles_exception_during_subscription_check(
         )
 
     monkeypatch.setattr(
-        publish_routes, "get_subscription_summaries", fake_get_summaries
+        publish_routes_subscriptions, "get_subscription_summaries", fake_get_summaries
     )
     monkeypatch.setattr(
-        publish_routes, "get_subscriber_content_details", fake_get_content_details
+        publish_routes_content,
+        "get_subscriber_content_details",
+        fake_get_content_details,
     )
 
     resolver = PublishResolver(

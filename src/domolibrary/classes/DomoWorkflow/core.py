@@ -6,14 +6,14 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
-from ...base import DomoEntity, DomoManager
+from ...auth.base import DomoAuth
+from ...base.entities import DomoEntity, DomoManager
 from ...base.exceptions import ClassError, DomoError
 from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import workflows as workflow_routes
 from ...utils.convert import convert_string_to_datetime
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .version import DomoWorkflow_Version, DomoWorkflow_Versions
 
 __all__ = ["DomoWorkflow", "DomoWorkflow_DeployedVersionError", "DomoWorkflows"]

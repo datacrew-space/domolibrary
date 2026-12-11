@@ -48,8 +48,8 @@ from httpx import ConnectError
 from onepasswordconnectsdk.client import Client
 from onepasswordconnectsdk.models import Item
 
-import domolibrary.auth as dmda
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.auth import token as dmda_token
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -274,7 +274,7 @@ async def get_auth_from_onepass(
     domo_instance: str | None = None,
     client: Client | None = None,
     debug_api: bool = False,
-) -> dmda.DomoTokenAuth | None:
+) -> dmda_token.DomoTokenAuth | None:
     """
     Retrieve Domo auth from 1Password.
 
@@ -318,7 +318,7 @@ async def get_auth_from_onepass(
             await logger.warning("Domo token or instance not found in 1Password item")
             return None
 
-        auth = dmda.DomoTokenAuth(
+        auth = dmda_token.DomoTokenAuth(
             domo_instance=domo_instance, domo_access_token=domo_access_token
         )
 

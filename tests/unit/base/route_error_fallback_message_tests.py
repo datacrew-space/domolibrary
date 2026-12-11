@@ -4,7 +4,7 @@ import pytest
 
 import domolibrary.base.exceptions as dmde
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes.publish import CRUD_Publish_Error, GET_Publish_Error
+from domolibrary.routes.publish.exceptions import CRUD_Publish_Error, GET_Publish_Error
 
 NO_DETAIL = "Response carried no error message"
 

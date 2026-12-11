@@ -7,9 +7,9 @@ from typing import Any
 
 import httpx
 
-from ...base import DomoManager
+from ...base.entities import DomoManager
 from ...client.context import RouteContext
-from ...routes import page as page_routes
+from ...routes.page import core as page_routes_core
 from ...utils import chunk_execution as dmce
 
 
@@ -52,7 +52,7 @@ class DomoPages(DomoManager):
             **context_kwargs,
         )
 
-        res = await page_routes.get_pages_adminsummary(
+        res = await page_routes_core.get_pages_adminsummary(
             auth=self.auth,
             context=context,
             search_title=search_title,

@@ -6,7 +6,7 @@ __all__ = ["DomoCardAccessController"]
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import card as card_routes

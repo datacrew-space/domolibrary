@@ -12,7 +12,7 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...base.exceptions import DomoError
 from ...client import response as rgd
@@ -30,7 +30,7 @@ from ...routes.instance_config.exceptions import (
     SearchApiClientNotFoundError,
 )
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoUser import DomoUser
 
 logger = get_colored_logger()

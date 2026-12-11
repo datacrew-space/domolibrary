@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 import pytest_asyncio
 
-from domolibrary.classes.DomoCard import DomoCard
+from domolibrary.classes.DomoCard.core import DomoCard
 
 CARD_ID = "5426091139"
 CARD_DATASET_VIEW_ID = "491079cb-cea7-40a8-b2d9-67b0c3f1c5f3"

@@ -1,13 +1,13 @@
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import group as group_routes
 from ...routes.group import Group_CRUD_Error, GroupType_Enum
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .exceptions import DomoGroupError
 
 logger = get_colored_logger()

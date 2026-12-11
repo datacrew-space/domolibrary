@@ -21,12 +21,12 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.base import DomoBase
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...routes import brandkit as brandkit_routes
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 

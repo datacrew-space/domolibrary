@@ -43,6 +43,12 @@ from domolibrary.routes import (
 from domolibrary.routes import (
     workflows as workflow_routes,
 )
+from domolibrary.routes.dataflow import (
+    magic_etl_tile_documentation as dataflow_routes_magic_etl_tile_documentation,
+)
+from domolibrary.routes.jupyter import content as jupyter_routes_content
+from domolibrary.routes.publish import content as publish_routes_content
+from domolibrary.routes.publish import subscriptions as publish_routes_subscriptions
 
 DOMO = DomoError(message="domo said no")
 UNKNOWN = RuntimeError("a bug")
@@ -130,11 +136,15 @@ def test_non_parser_error_in_sql_propagates():
 async def test_expression_docs_fallback(monkeypatch, error):
     v1 = AsyncMock(return_value=SimpleNamespace(response="v1 docs"))
     monkeypatch.setattr(
-        dataflow_routes,
+        dataflow_routes_magic_etl_tile_documentation,
         "get_magic_etl_tile_documentation",
         AsyncMock(side_effect=error),
     )
-    monkeypatch.setattr(dataflow_routes, "get_magic_etl_tile_documentation_v1", v1)
+    monkeypatch.setattr(
+        dataflow_routes_magic_etl_tile_documentation,
+        "get_magic_etl_tile_documentation_v1",
+        v1,
+    )
     dataflow = SimpleNamespace(auth=MagicMock())
 
     res = await _expect(lambda: MagicETL_Dataflow.instructions(dataflow), error)
@@ -146,11 +156,11 @@ async def test_expression_docs_fallback(monkeypatch, error):
 async def test_upload_folder_existence_check(monkeypatch, tmp_path, error):
     (tmp_path / "a.txt").write_text("x")
     monkeypatch.setattr(
-        jupyter_routes, "get_jupyter_content", AsyncMock(side_effect=error)
+        jupyter_routes_content, "get_jupyter_content", AsyncMock(side_effect=error)
     )
     create = AsyncMock()
-    monkeypatch.setattr(jupyter_routes, "create_jupyter_obj", create)
-    monkeypatch.setattr(jupyter_routes, "create_folder", AsyncMock())
+    monkeypatch.setattr(jupyter_routes_content, "create_jupyter_obj", create)
+    monkeypatch.setattr(jupyter_routes_content, "create_folder", AsyncMock())
 
     await _expect(
         lambda: DomoJupyterWorkspace.upload_folder(
@@ -268,7 +278,7 @@ def _resolver(auth_fn):
 
 def _one_subscription(monkeypatch):
     monkeypatch.setattr(
-        publish_routes,
+        publish_routes_subscriptions,
         "get_subscription_summaries",
         AsyncMock(
             return_value=SimpleNamespace(
@@ -328,7 +338,7 @@ async def test_unknown_auth_function_error_propagates(monkeypatch):
 async def test_unknown_content_details_error_propagates(monkeypatch):
     _one_subscription(monkeypatch)
     monkeypatch.setattr(
-        publish_routes,
+        publish_routes_content,
         "get_subscriber_content_details",
         AsyncMock(side_effect=UNKNOWN),
     )

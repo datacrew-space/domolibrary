@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from urllib.parse import quote_plus
 
-from ... import auth as dmda
+from ...auth import base as dmda_base
 from ...base import exceptions as dmde
 from ...client import (
     get_data as gd,
@@ -11,12 +11,11 @@ from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...utils.logging import (
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
-    LogDecoratorConfig,
     ResponseGetDataProcessor,
-    log_call,
 )
 from .exceptions import Config_CRUD_Error, Config_GET_Error
 
@@ -83,7 +82,7 @@ class SSO_CRUD_Error(dmde.RouteError):
     ),
 )
 async def toggle_user_direct_signon_access(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     user_id_ls: list[str],
     is_enable_direct_signon: bool,
     return_raw: bool = False,
@@ -129,7 +128,7 @@ async def toggle_user_direct_signon_access(
     ),
 )
 async def add_note_to_user_direct_signon(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     user_id_ls: list[str],
     note: str,  # add a note to the sso entry
     return_raw: bool = False,
@@ -170,7 +169,7 @@ async def add_note_to_user_direct_signon(
     ),
 )
 async def get_sso_oidc_config(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     *,
     context: RouteContext | None = None,
     **context_kwargs,
@@ -245,7 +244,7 @@ def generate_sso_oidc_body(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def _update_sso_oidc_temp_config(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     body_sso: dict,
     *,
     context: RouteContext | None = None,
@@ -274,7 +273,7 @@ async def _update_sso_oidc_temp_config(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def _update_sso_oidc_standard_config(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     body_sso: dict,
     *,
     context: RouteContext | None = None,
@@ -310,7 +309,7 @@ async def _update_sso_oidc_standard_config(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def update_sso_oidc_config(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     body_sso: dict,
     *,
     context: RouteContext | None = None,
@@ -344,7 +343,7 @@ async def update_sso_oidc_config(
     ),
 )
 async def get_sso_saml_config(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     *,
     context: RouteContext | None = None,
     **context_kwargs,
@@ -375,7 +374,7 @@ async def get_sso_saml_config(
     ),
 )
 async def get_sso_saml_certificate(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     *,
     context: RouteContext | None = None,
     **context_kwargs,
@@ -455,7 +454,7 @@ def generate_sso_saml_body(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def _update_sso_saml_temp_config(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     body_sso: dict,
     *,
     context: RouteContext | None = None,
@@ -484,7 +483,7 @@ async def _update_sso_saml_temp_config(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def _update_sso_saml_standard_config(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     body_sso: dict,
     *,
     context: RouteContext | None = None,
@@ -518,7 +517,7 @@ async def _update_sso_saml_standard_config(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def update_sso_saml_config(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     body_sso: dict,
     *,
     context: RouteContext | None = None,
@@ -551,7 +550,7 @@ async def update_sso_saml_config(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def toggle_sso_skip_to_idp(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     is_skip_to_idp: bool,
     *,
     context: RouteContext | None = None,
@@ -580,7 +579,7 @@ async def toggle_sso_skip_to_idp(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def toggle_sso_custom_attributes(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     is_custom_attributes: bool,
     *,
     context: RouteContext | None = None,
@@ -612,7 +611,7 @@ async def toggle_sso_custom_attributes(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def set_sso_certificate(
-    auth: dmda.DomoAuth,
+    auth: dmda_base.DomoAuth,
     idp_certificate: str,
     return_raw: bool = False,
     *,

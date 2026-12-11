@@ -9,12 +9,14 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes import datacenter as datacenter_routes
+from domolibrary.routes.datacenter import core as datacenter_routes_core
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -24,7 +26,7 @@ token_auth = dmda.DomoTokenAuth(
 @pytest.mark.asyncio
 async def test_cell_1(token_auth=token_auth):
     """Test token authentication creation."""
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )
@@ -35,9 +37,9 @@ async def test_cell_1(token_auth=token_auth):
 @pytest.mark.asyncio
 async def test_cell_2(token_auth=token_auth):
     """Test generating datacenter search filter."""
-    filter_obj = datacenter_routes.generate_search_datacenter_filter(
-        field=datacenter_routes.Datacenter_Filter_Field_Enum.CERTIFICATION,
-        value=datacenter_routes.Datacenter_Filter_Field_Certification_Enum.CERTIFIED,
+    filter_obj = datacenter_routes_core.generate_search_datacenter_filter(
+        field=datacenter_routes_core.Datacenter_Filter_Field_Enum.CERTIFICATION,
+        value=datacenter_routes_core.Datacenter_Filter_Field_Certification_Enum.CERTIFIED,
     )
 
     assert isinstance(filter_obj, dict)
@@ -50,7 +52,7 @@ async def test_cell_2(token_auth=token_auth):
 @pytest.mark.asyncio
 async def test_cell_3(token_auth=token_auth):
     """Test generating datacenter search term filter."""
-    filter_obj = datacenter_routes.generate_search_datacenter_filter_search_term(
+    filter_obj = datacenter_routes_core.generate_search_datacenter_filter_search_term(
         "hello world*"
     )
 

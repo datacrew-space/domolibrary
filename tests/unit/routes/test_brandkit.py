@@ -9,6 +9,7 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes import brandkit as brandkit_routes
 
 load_dotenv()
@@ -21,7 +22,7 @@ def token_auth():
     domo_access_token = os.environ.get("DOMO_ACCESS_TOKEN", "")
     if not domo_instance or not domo_access_token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
-    return dmda.DomoTokenAuth(
+    return dmda_token.DomoTokenAuth(
         domo_instance=domo_instance,
         domo_access_token=domo_access_token,
     )
@@ -76,7 +77,7 @@ SAMPLE_PALETTE_CONFIG = {
 @pytest.mark.asyncio
 async def test_auth_creation():
     """Test token authentication creation."""
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance="test-instance",
         domo_access_token="test-token",
     )
@@ -190,7 +191,7 @@ async def test_delete_color_palette(token_auth):
 @pytest.mark.asyncio
 async def test_create_palette_missing_keys():
     """Test that creating a palette with missing required keys raises ValueError."""
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance="test-instance",
         domo_access_token="test-token",
     )

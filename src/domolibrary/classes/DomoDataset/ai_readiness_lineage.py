@@ -29,13 +29,13 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
-from ...routes import datacenter as datacenter_routes
+from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
-from ..subentity.lineage import DomoLineage
+from ...utils.logging.colored_logger import get_colored_logger
+from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.lineage_link import DomoLineage_Link, _get_lineage_link_class
 from .ai_readiness import DomoDataset_AI_Readiness
 from .core import DomoDataset
@@ -244,7 +244,7 @@ async def _fetch_upstream_lineage(
     """
     ctx = RouteContext.build_context(context=context)
 
-    res = await datacenter_routes.get_lineage_upstream(
+    res = await datacenter_routes_core.get_lineage_upstream(
         auth=auth,
         entity_type="DATA_SOURCE",
         entity_id=dataset_id,
@@ -310,7 +310,7 @@ async def _fetch_downstream_lineage(
         pass  # Fall through to direct API call
 
     # Fallback: direct API call (original implementation)
-    res = await datacenter_routes.get_lineage_upstream(
+    res = await datacenter_routes_core.get_lineage_upstream(
         auth=auth,
         entity_type="DATA_SOURCE",
         entity_id=dataset_id,

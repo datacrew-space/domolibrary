@@ -6,7 +6,7 @@ import pandas as pd
 
 from domolibrary.base.base import DomoBase
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes import (
     application as application_routes,
@@ -61,9 +61,9 @@ class DomoInstanceConfig(DomoBase):
     Toggle: DomoToggle = field(default=None)
 
     def __post_init__(self):
-        from ..DomoAccount import DomoAccounts
-        from ..DomoDataset import DomoConnectors
-        from ..DomoEverywhere import DomoEverywhere
+        from ..DomoAccount.core import DomoAccounts
+        from ..DomoDataset.connector import DomoConnectors
+        from ..DomoEverywhere.core import DomoEverywhere
 
         self.Accounts = DomoAccounts(auth=self.auth)
         self.AccessTokens = DomoAccessTokens(auth=self.auth)

@@ -11,7 +11,8 @@ from domolibrary.classes.DomoDataset.data_model_definition import (
     DataModelRelationship,
     DataModelTemplate,
 )
-from domolibrary.integrations.osi import DataModelConverter, OsiSemanticModel
+from domolibrary.integrations.osi.data_model_converter import DataModelConverter
+from domolibrary.integrations.osi.models import OsiSemanticModel
 
 # ---------------------------------------------------------------------------
 # Fake helpers

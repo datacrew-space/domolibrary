@@ -25,6 +25,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoDatacenter import DomoDatacenter
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import card as card_routes
@@ -57,7 +58,7 @@ CARD_MATCHING_VIA_PARENT_PAGE = {
 
 @pytest.fixture
 def mock_auth():
-    return dmda.DomoTokenAuth(
+    return dmda_token.DomoTokenAuth(
         domo_instance="test-instance",
         domo_access_token="test-token",
     )

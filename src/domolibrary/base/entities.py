@@ -21,12 +21,11 @@ from typing import Any, ClassVar
 import httpx
 
 from ..auth.base import DomoAuth
-from ..classes.subentity.lineage import DomoLineage
-from ..classes.subentity.lineage.base import _LINEAGE_TYPE_REGISTRY
+from ..classes.subentity.lineage.base import _LINEAGE_TYPE_REGISTRY, DomoLineage
 from ..classes.subentity.lineage.federation_context import FederationContext
 from ..classes.subentity.schedule import DomoSchedule
 from ..client.context import RouteContext
-from ..utils.logging import get_colored_logger, log_call
+from ..utils.logging.colored_logger import get_colored_logger, log_call
 from .base import DomoBase, DomoEnumMixin
 from .exceptions import DomoError
 

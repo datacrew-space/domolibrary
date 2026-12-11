@@ -11,7 +11,7 @@ import httpx
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
-from ...routes import objectives as objectives_routes
+from ...routes.objectives import key_results as objectives_routes_key_results
 
 
 @dataclass
@@ -106,7 +106,7 @@ class DomoKeyResults(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await objectives_routes.create_key_result(
+        res = await objectives_routes_key_results.create_key_result(
             auth=self.auth,
             name=name,
             owner_id=owner_id,
@@ -138,7 +138,7 @@ class DomoKeyResults(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await objectives_routes.update_key_result(
+        res = await objectives_routes_key_results.update_key_result(
             auth=self.auth,
             key_result_id=key_result_id,
             payload=payload,
@@ -166,7 +166,7 @@ class DomoKeyResults(DomoSubEntity):
             **context_kwargs,
         )
 
-        return await objectives_routes.update_key_result_tags(
+        return await objectives_routes_key_results.update_key_result_tags(
             auth=self.auth,
             key_result_id=key_result_id,
             tag_ids=tag_ids,
@@ -191,7 +191,7 @@ class DomoKeyResults(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await objectives_routes.delete_key_result(
+        res = await objectives_routes_key_results.delete_key_result(
             auth=self.auth,
             key_result_id=key_result_id,
             context=context,
@@ -219,7 +219,7 @@ class DomoKeyResults(DomoSubEntity):
             **context_kwargs,
         )
 
-        return await objectives_routes.get_key_result_chart(
+        return await objectives_routes_key_results.get_key_result_chart(
             auth=self.auth,
             key_result_id=key_result_id,
             context=context,
@@ -242,7 +242,7 @@ class DomoKeyResults(DomoSubEntity):
             **context_kwargs,
         )
 
-        return await objectives_routes.get_key_result_values(
+        return await objectives_routes_key_results.get_key_result_values(
             auth=self.auth,
             key_result_id=key_result_id,
             context=context,

@@ -71,13 +71,13 @@ import httpx
 
 from ..base.exceptions import DomoError, GetDataError, TransportError
 from ..utils import chunk_execution as dmce
-from ..utils.logging import (
+from ..utils.logging.colored_logger import (
     LogDecoratorConfig,
-    ResponseGetDataProcessor,
     get_colored_logger,
     log_call,
 )
 from ..utils.logging.expected_status import is_expected_status
+from ..utils.logging.processors import ResponseGetDataProcessor
 from . import response as rgd
 from .cached_transport import CachedAsyncHTTPTransport
 from .context import RouteContext

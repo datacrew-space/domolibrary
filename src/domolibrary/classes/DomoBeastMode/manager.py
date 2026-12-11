@@ -9,7 +9,7 @@ __all__ = ["DomoBeastModes"]
 
 from dataclasses import dataclass
 
-from ...base import DomoManager
+from ...base.entities import DomoManager
 from ...client.context import RouteContext
 from ...routes import beastmode as beastmode_routes
 from .core import DomoBeastMode

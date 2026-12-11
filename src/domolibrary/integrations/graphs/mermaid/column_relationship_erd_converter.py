@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 
-from ....classes.subentity import (
+from ....classes.subentity.column_relationship import (
     ColumnDirectness,
     ColumnRelationship,
     ColumnTransformationType,

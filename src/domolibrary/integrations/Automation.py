@@ -13,17 +13,13 @@ import datetime as dt
 
 import pandas as pd
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.exceptions import ClassError, DomoError
-from ..classes import (
-    DomoAccount as dmacc,
-)
-from ..classes import (
-    DomoDataset as dmds,
-)
+from ..classes.DomoAccount import core as dmacc_core
+from ..classes.DomoDataset import core as dmds_core
 from ..classes.DomoGroup import core as dmdg
-from ..routes.account import AccountAccess
-from ..utils.logging import get_colored_logger
+from ..routes.account.access import AccountAccess
+from ..utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -109,8 +105,8 @@ class DJW_NoAccountError(ClassError):
 
 async def search_domo_account_by_name(
     auth: DomoAuth, account_name: str
-) -> dmacc.DomoAccount:
-    domo_accounts = dmacc.DomoAccounts(auth=auth)
+) -> dmacc_core.DomoAccount:
+    domo_accounts = dmacc_core.DomoAccounts(auth=auth)
 
     await domo_accounts.get()
 
@@ -165,7 +161,7 @@ async def remove_partition_by_x_days(
     date_index: int = 0,
     date_format: str = "%Y-%m-%d",
 ):
-    domo_ds = dmds.DomoDataset(auth=auth, id=dataset_id)
+    domo_ds = dmds_core.DomoDataset(auth=auth, id=dataset_id)
 
     list_partition = await domo_ds.list_partitions(auth=auth, dataset_id=dataset_id)
 
@@ -201,7 +197,9 @@ async def get_company_domains(
     execution_env: str | None = None,
     debug_api: bool = False,
 ) -> pd.DataFrame:
-    ds = await dmds.DomoDataset.get_by_id(auth=auth, id=dataset_id, debug_api=debug_api)
+    ds = await dmds_core.DomoDataset.get_by_id(
+        auth=auth, id=dataset_id, debug_api=debug_api
+    )
 
     await logger.info(f"⚙️ START - Retrieving company list \n{ds.display_url()}")
     await logger.info(f"⚙️ SQL = {sql}")

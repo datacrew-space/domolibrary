@@ -151,22 +151,23 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager, DomoSubEntity
 from ...base.exceptions import ClassError, DomoError
 from ...client import response as rgd
 from ...client.context import RouteContext
-from ...routes import codeengine as codeengine_routes
-from ...routes import datacenter as datacenter_routes
-from ...routes.codeengine import increment_version, upsert_package
+from ...routes.codeengine import core as codeengine_routes_core
+from ...routes.codeengine import crud as codeengine_routes_crud
+from ...routes.codeengine.crud import increment_version, upsert_package
 from ...routes.codeengine.exceptions import (
     CodeEngine_CRUD_Error,
     CodeEngine_GET_Error,
     SearchCodeEngineNotFoundError,
 )
+from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import files as dmuf
 from ...utils.convert import convert_string_to_datetime
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .. import DomoUser as dmdu
 from .Manifest import CodeEngineManifest
 
@@ -399,7 +400,7 @@ class DomoCodeEngine_PackageVersion(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await codeengine_routes.get_codeengine_package_by_id_and_version(
+        res = await codeengine_routes_core.get_codeengine_package_by_id_and_version(
             auth=auth,
             package_id=package_id,
             version=version,
@@ -458,7 +459,7 @@ class DomoCodeEngine_PackageVersion(DomoSubEntity):
         await logger.info(
             f"Deleting version {self.version} from package {self.package_id}"
         )
-        res = await codeengine_routes.delete_codeengine_package_version(
+        res = await codeengine_routes_core.delete_codeengine_package_version(
             auth=self.auth,
             package_id=self.package_id,
             version=self.version,
@@ -775,7 +776,7 @@ class DomoCodeEngine_Package(DomoEntity):
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        return await codeengine_routes.share_accounts_with_package(
+        return await codeengine_routes_crud.share_accounts_with_package(
             auth=self.auth,
             package_id=self.id,
             account_mappings=account_mappings,
@@ -990,7 +991,7 @@ class DomoCodeEngine_Package(DomoEntity):
             **context_kwargs,
         )
 
-        res = await codeengine_routes.create_codeengine_package(
+        res = await codeengine_routes_crud.create_codeengine_package(
             auth=auth,
             payload=payload,
             context=context,
@@ -1045,7 +1046,7 @@ class DomoCodeEngine_Package(DomoEntity):
         )
 
         await logger.debug(f"Fetching CodeEngine package {package_id}")
-        res = await codeengine_routes.get_codeengine_package_by_id(
+        res = await codeengine_routes_core.get_codeengine_package_by_id(
             auth=auth,
             package_id=package_id,
             params=params,
@@ -1218,7 +1219,7 @@ class DomoCodeEngine_Package(DomoEntity):
         await logger.info(
             f"Deploying release for package {package_id} version {version}"
         )
-        res = await codeengine_routes.deploy_codeengine_package(
+        res = await codeengine_routes_crud.deploy_codeengine_package(
             auth=auth,
             package_id=package_id,
             version=version,
@@ -1272,7 +1273,7 @@ class DomoCodeEngine_Package(DomoEntity):
         await logger.info(
             f"Running function '{function_name}' on package {package_id} v{version}"
         )
-        res = await codeengine_routes.execute_codeengine_function(
+        res = await codeengine_routes_core.execute_codeengine_function(
             auth=auth,
             package_id=package_id,
             version=version,
@@ -1313,7 +1314,7 @@ class DomoCodeEngine_Package(DomoEntity):
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         await logger.info(f"Deleting CodeEngine package {self.id}")
-        res = await codeengine_routes.delete_codeengine_package(
+        res = await codeengine_routes_core.delete_codeengine_package(
             auth=self.auth,
             package_id=self.id,
             context=context,
@@ -1350,7 +1351,7 @@ class DomoCodeEngine_Package(DomoEntity):
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         await logger.info(f"Updating owner to {owner_id} for package {self.id}")
-        res = await codeengine_routes.update_codeengine_package_owner(
+        res = await codeengine_routes_core.update_codeengine_package_owner(
             auth=self.auth,
             package_id=self.id,
             owner_id=owner_id,
@@ -1616,7 +1617,7 @@ class DomoCodeEngine_Packages(DomoManager):
             **context_kwargs,
         )
 
-        res = await codeengine_routes.get_packages(
+        res = await codeengine_routes_core.get_packages(
             auth=self.auth,
             context=context,
         )
@@ -1696,10 +1697,10 @@ class DomoCodeEngine_Packages(DomoManager):
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         await logger.debug("Searching CodeEngine packages via datacenter API")
-        res = await datacenter_routes.search_datacenter(
+        res = await datacenter_routes_core.search_datacenter(
             auth=self.auth,
             search_text=search_text,
-            entity_type=datacenter_routes.Datacenter_Enum.PACKAGE.value,
+            entity_type=datacenter_routes_core.Datacenter_Enum.PACKAGE.value,
             additional_filters_ls=additional_filters_ls,
             maximum=maximum,
             context=context,

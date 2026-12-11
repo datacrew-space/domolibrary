@@ -9,11 +9,13 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.entities import DomoEntity, DomoManager
 from ..client.context import RouteContext
 from ..client.response import ResponseGetData
-from ..routes import alerts as alert_routes
+from ..routes.alerts import core as alert_routes_core
+from ..routes.alerts import crud as alert_routes_crud
+from ..routes.alerts import ownership as alert_routes_ownership
 from .alert_builder import build_alert_payload
 
 
@@ -67,7 +69,7 @@ class DomoAlert(DomoEntity):
             **context_kwargs,
         )
 
-        res = await alert_routes.get_alert(
+        res = await alert_routes_core.get_alert(
             auth=auth,
             alert_id=str(alert_id),
             context=context,
@@ -146,7 +148,9 @@ class DomoAlert(DomoEntity):
                 value=value,
             )
 
-        res = await alert_routes.create_alert(auth=auth, body=body, context=context)
+        res = await alert_routes_crud.create_alert(
+            auth=auth, body=body, context=context
+        )
 
         if return_raw:
             return res
@@ -167,7 +171,7 @@ class DomoAlert(DomoEntity):
         **context_kwargs: Any,
     ) -> ResponseGetData:
         """Delete this alert."""
-        return await alert_routes.delete_alert(
+        return await alert_routes_crud.delete_alert(
             auth=self.auth, alert_id=self.id, context=context, **context_kwargs
         )
 
@@ -179,7 +183,7 @@ class DomoAlert(DomoEntity):
         **context_kwargs: Any,
     ) -> DomoAlert:
         """Change the owner of this alert. Updates self.owner_id in place."""
-        await alert_routes.update_alert_owner(
+        await alert_routes_ownership.update_alert_owner(
             auth=self.auth,
             alert_id=self.id,
             to_user_id=to_user_id,
@@ -204,7 +208,7 @@ class DomoAlerts(DomoManager):
         **context_kwargs: Any,
     ) -> list[DomoAlert] | ResponseGetData:
         """List all alerts visible to the authenticated user."""
-        res = await alert_routes.list_alerts(
+        res = await alert_routes_core.list_alerts(
             auth=self.auth, context=context, **context_kwargs
         )
 
@@ -222,7 +226,7 @@ class DomoAlerts(DomoManager):
         **context_kwargs: Any,
     ) -> list[ResponseGetData]:
         """Transfer all alerts owned by from_user_id to to_user_id."""
-        return await alert_routes.transfer_alerts(
+        return await alert_routes_ownership.transfer_alerts(
             auth=self.auth,
             from_user_id=from_user_id,
             to_user_id=to_user_id,

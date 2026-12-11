@@ -4,7 +4,8 @@ import pytest
 from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.auth import token as dmda_token
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 # import domolibrary.routes.access_token as access_token_routes
 
@@ -25,7 +26,7 @@ async def test_logger():
 
     logger.info("Starting test_logger function.")
 
-    dmda.DomoTokenAuth(
+    dmda_token.DomoTokenAuth(
         domo_access_token=domo_access_token,
         domo_instance=domo_instance,
     )

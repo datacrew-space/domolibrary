@@ -5,10 +5,10 @@ from typing import Any
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..client.context import RouteContext
-from ..routes import dataflow as dataflow_routes
 from ..routes import dataflow_gaps as dataflow_gaps_routes
+from ..routes.dataflow import tags as dataflow_routes_tags
 
 
 @dataclass
@@ -37,7 +37,7 @@ class DomoDataflowGaps:
             debug_api=debug_api,
             **context_kwargs,
         )
-        res = await dataflow_routes.put_dataflow_tags_by_id(
+        res = await dataflow_routes_tags.put_dataflow_tags_by_id(
             auth=self.auth,
             dataflow_id=dataflow_id,
             tag_ls=tag_ls,

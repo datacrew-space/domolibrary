@@ -9,11 +9,12 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
-from ...routes import objectives as objectives_routes
+from ...routes.objectives import core as objectives_routes_core
+from ...routes.objectives import crud as objectives_routes_crud
 from ...utils import convert as cd
 from .key_result import DomoKeyResults
 from .tag import DomoObjectiveTags
@@ -115,7 +116,7 @@ class DomoObjective(DomoEntity):
             **context_kwargs,
         )
 
-        res = await objectives_routes.get_objectives(
+        res = await objectives_routes_core.get_objectives(
             auth=auth,
             period_id=period_id,
             context=context,
@@ -158,7 +159,7 @@ class DomoObjective(DomoEntity):
             **context_kwargs,
         )
 
-        res = await objectives_routes.create_objective(
+        res = await objectives_routes_crud.create_objective(
             auth=auth,
             name=name,
             period_id=period_id,
@@ -188,7 +189,7 @@ class DomoObjective(DomoEntity):
             **context_kwargs,
         )
 
-        payload = payload or objectives_routes.generate_create_objective_body(
+        payload = payload or objectives_routes_crud.generate_create_objective_body(
             name=self.name,
             period_id=self.period_id,
             description=self.description,
@@ -202,7 +203,7 @@ class DomoObjective(DomoEntity):
             type=self.type,
         )
 
-        res = await objectives_routes.update_objective(
+        res = await objectives_routes_crud.update_objective(
             auth=self.auth,
             objective_id=self.id,
             payload=payload,
@@ -239,7 +240,7 @@ class DomoObjective(DomoEntity):
             **context_kwargs,
         )
 
-        return await objectives_routes.delete_objective(
+        return await objectives_routes_crud.delete_objective(
             auth=self.auth,
             objective_id=self.id,
             context=context,
@@ -271,7 +272,7 @@ class DomoObjectives(DomoManager):
             **context_kwargs,
         )
 
-        res = await objectives_routes.get_objectives(
+        res = await objectives_routes_core.get_objectives(
             auth=self.auth,
             period_id=period_id,
             filter_key_results=filter_key_results,

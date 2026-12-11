@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
-from ...routes import dataset as dataset_routes
+from ...routes.dataset import dataset_views as dataset_routes_dataset_views
 from .data_model_definition import (
     DataModelObject,
     DataModelRelationship,
@@ -62,7 +62,7 @@ class DomoSemanticModel_ModelManager(DomoSubEntity):
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await dataset_routes.get_dataset_view_schema_indexed(
+        res = await dataset_routes_dataset_views.get_dataset_view_schema_indexed(
             auth=self.auth,
             dataset_id=self.parent.id,
             flatten=False,  # required to surface model.objects + modeledColumns
@@ -103,7 +103,7 @@ class DomoSemanticModel_ModelManager(DomoSubEntity):
             schema = self.template.to_schema()
 
         context = RouteContext.build_context(context=context, **context_kwargs)
-        return await dataset_routes.update_semantic_model(
+        return await dataset_routes_dataset_views.update_semantic_model(
             auth=self.auth,
             model_id=self.parent.id,
             schema=schema,

@@ -15,9 +15,10 @@ from __future__ import annotations
 import datetime as dt
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoInstanceConfig.access_token import DomoAccessToken
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance="test-instance",
     domo_access_token="test-access-token",
 )

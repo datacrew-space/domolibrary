@@ -15,7 +15,7 @@ Exception Classes:
 
 from __future__ import annotations
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import RouteError
 from ...client import response as rgd
 

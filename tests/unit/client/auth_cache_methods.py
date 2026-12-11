@@ -5,7 +5,7 @@ import os
 import pytest
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 
 load_dotenv()
 

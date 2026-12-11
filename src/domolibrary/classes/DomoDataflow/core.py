@@ -5,13 +5,14 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
-from ...base import DomoEntity_w_Lineage
+from ...auth.base import DomoAuth
+from ...base.entities import DomoEntity_w_Lineage
 from ...client.context import RouteContext
-from ...routes import dataflow as dataflow_routes
+from ...routes.dataflow import core as dataflow_routes_core
+from ...routes.dataflow import jupyter as dataflow_routes_jupyter
 from ...utils import chunk_execution as dmce
 from ..DomoJupyter import Jupyter as dmdj
-from ..subentity import lineage as dmdl
+from ..subentity.lineage import base as dmdl_base
 from .definition import DomoDataflow_Definition
 from .history import DomoDataflow_History
 from .layout_optimizer import optimize_canvas as _optimize
@@ -99,7 +100,7 @@ class DomoDataflow(DomoEntity_w_Lineage):
 
         self.History = DomoDataflow_History(dataflow_id=self.id, auth=self.auth)
 
-        self.Lineage = dmdl.DomoLineage.from_parent(auth=self.auth, parent=self)
+        self.Lineage = dmdl_base.DomoLineage.from_parent(auth=self.auth, parent=self)
 
     @classmethod
     def from_dict(cls, auth, obj, version_id=None, version_number=None):
@@ -144,7 +145,7 @@ class DomoDataflow(DomoEntity_w_Lineage):
             **context_kwargs,
         )
 
-        res = await dataflow_routes.get_dataflow_by_id(
+        res = await dataflow_routes_core.get_dataflow_by_id(
             auth=auth,
             dataflow_id=dataflow_id,
             context=context,
@@ -199,7 +200,7 @@ class DomoDataflow(DomoEntity_w_Lineage):
             **context_kwargs,
         )
 
-        res = await dataflow_routes.search_dataflows_to_jupyter_workspaces(
+        res = await dataflow_routes_jupyter.search_dataflows_to_jupyter_workspaces(
             auth=self.auth,
             dataflow_id=self.id,
             context=context,
@@ -234,7 +235,7 @@ class DomoDataflow(DomoEntity_w_Lineage):
             debug_num_stacks_to_drop=debug_num_stacks_to_drop,
         )
 
-        return await dataflow_routes.execute_dataflow(
+        return await dataflow_routes_core.execute_dataflow(
             auth=self.auth,
             dataflow_id=self.id,
             context=context,
@@ -262,7 +263,7 @@ class DomoDataflow(DomoEntity_w_Lineage):
             **context_kwargs,
         )
 
-        res = await dataflow_routes.get_dataflow_by_id_and_version(
+        res = await dataflow_routes_core.get_dataflow_by_id_and_version(
             auth=auth,
             dataflow_id=dataflow_id,
             version_id=version_id,
@@ -356,7 +357,7 @@ class DomoDataflow(DomoEntity_w_Lineage):
             **context_kwargs,
         )
 
-        res = await dataflow_routes.get_dataflow_versions(
+        res = await dataflow_routes_core.get_dataflow_versions(
             auth=self.auth,
             dataflow_id=self.id,
             context=context,

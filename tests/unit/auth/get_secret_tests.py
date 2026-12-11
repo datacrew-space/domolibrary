@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-from domolibrary.auth import (
+from domolibrary.auth.secrets_provider import (
     RecursiveSecretsProviderError,
     SecretNotFoundError,
     get_secret,

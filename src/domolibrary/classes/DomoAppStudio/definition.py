@@ -32,7 +32,7 @@ from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
 from ...routes import appstudio as appstudio_routes
 from ...utils import DictDot as util_dd
-from .. import DomoPage as dp
+from ..DomoPage import core as dp_core
 
 
 def _to_plain(obj):
@@ -447,7 +447,7 @@ class DomoAppStudio_ViewsManager(DomoSubEntity):
         # Hydrate each view as a DomoPage
         self.views = []
         for view_ref in view_refs:
-            page = await dp.DomoPage.get_by_id(
+            page = await dp_core.DomoPage.get_by_id(
                 auth=self.parent.auth,
                 page_id=str(view_ref.view_id),
                 include_layout=True,

@@ -3,7 +3,7 @@ from __future__ import annotations
 import warnings
 from enum import Enum
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base import exceptions as de
 from ..base.base import DomoEnumMixin
 from ..client import (
@@ -14,12 +14,8 @@ from ..client import (
 )
 from ..client.context import RouteContext
 from ..utils import enums as dmue
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 
 __all__ = [
     "CardApiError",
