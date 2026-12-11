@@ -14,8 +14,8 @@ from dotenv import load_dotenv
 import domolibrary.auth as dmda
 from domolibrary.base.exceptions import DomoError
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes import datacenter as datacenter_routes
 from domolibrary.routes import dataset as dataset_routes
+from domolibrary.routes.dataset import core as dataset_core
 
 load_dotenv()
 
@@ -35,7 +35,7 @@ async def test_search_datasets_with_data_provider_type(monkeypatch):
         captured_kwargs.update(kwargs)
         return ResponseGetData(status=200, response=[], is_success=True)
 
-    monkeypatch.setattr(datacenter_routes, "search_datacenter", fake_search_datacenter)
+    monkeypatch.setattr(dataset_core, "search_datacenter", fake_search_datacenter)
 
     res = await dataset_routes.search_datasets(
         auth=token_auth,

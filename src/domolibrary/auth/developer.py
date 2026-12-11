@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 from ..base.exceptions import AuthError
 from ..client.response import ResponseGetData
+from ..routes import auth as auth_routes
 from ..utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
@@ -88,8 +89,6 @@ class DomoDeveloperAuth(DomoAuth):
         **context_kwargs,
     ) -> str:
         """Retrieve the developer token using client credentials and update internal attributes."""
-        from ..routes import auth as auth_routes
-
         res = await auth_routes.get_developer_auth(
             auth=None,
             domo_client_id=self.domo_client_id,

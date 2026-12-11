@@ -10,11 +10,11 @@ DomoError                    base — carries structured context (this module)
 ├── RouteError               a Domo API returned an error response
 │   ├── <Module>_GET_Error   per-route-module retrieval failures
 │   └── <Module>_CRUD_Error  per-route-module write failures
+├── GetDataError             Domo served an HTML block page (VPN/allowlist)
 ├── TransportError           no HTTP response at all (DNS, TLS, timeout)
 └── ClassError               entity-class (curated layer) failures
 
-Defined in domolibrary.client.get_data (also DomoError subclasses):
-├── GetDataError             Domo served an HTML block page (VPN/allowlist)
+Defined in domolibrary.client.get_data (also a DomoError subclass):
 └── LooperError              reserved for paginated-retrieval failures
 ```
 
@@ -54,7 +54,7 @@ except DomoError as e:
 ```
 
 `TransportError` means the request never got a response (network-level),
-and `domolibrary.client.get_data.GetDataError` means Domo served an HTML
+and `GetDataError` means Domo served an HTML
 block page (VPN/allowlist) instead of JSON — both are distinct from a Domo
 API that answered with an error status, which always surfaces as a
 `RouteError` subclass.
@@ -62,7 +62,14 @@ API that answered with an error status, which always surfaces as a
 
 from typing import Any
 
-__all__ = ["AuthError", "ClassError", "DomoError", "RouteError", "TransportError"]
+__all__ = [
+    "AuthError",
+    "ClassError",
+    "DomoError",
+    "GetDataError",
+    "RouteError",
+    "TransportError",
+]
 
 
 class DomoError(Exception):
@@ -310,3 +317,16 @@ class ClassError(DomoError):
             return self.cls.__name__
 
         return None
+
+
+class GetDataError(DomoError):
+    """Raised for Domo-specific ``get_data`` failures (e.g. VPN / allowlist HTML)."""
+
+    def __init__(
+        self,
+        message: str,
+        url: str,
+        response: Any | None = None,
+    ) -> None:
+        super().__init__(message=message, domo_instance=url)
+        self.response = response

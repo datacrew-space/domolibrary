@@ -69,10 +69,7 @@ from typing import Any
 
 import httpx
 
-from ..auth import (
-    base as dmda,
-)
-from ..base.exceptions import DomoError, TransportError
+from ..base.exceptions import DomoError, GetDataError, TransportError
 from ..utils import chunk_execution as dmce
 from ..utils.logging import (
     LogDecoratorConfig,
@@ -82,7 +79,9 @@ from ..utils.logging import (
 )
 from ..utils.logging.expected_status import is_expected_status
 from . import response as rgd
+from .cached_transport import CachedAsyncHTTPTransport
 from .context import RouteContext
+from .protocols import AuthProtocol
 
 __all__ = [
     "GetDataError",
@@ -102,19 +101,6 @@ logger = get_colored_logger()
 DEFAULT_TIMEOUT = 20
 DEFAULT_STREAM_TIMEOUT = 10
 STREAM_BODY_PEEK_MAX = 65536
-
-
-class GetDataError(DomoError):
-    """Raised for Domo-specific ``get_data`` failures (e.g. VPN / allowlist HTML)."""
-
-    def __init__(
-        self,
-        message: str,
-        url: str,
-        response: rgd.ResponseGetData | None = None,
-    ) -> None:
-        super().__init__(message=message, domo_instance=url)
-        self.response = response
 
 
 def _body_may_contain_domo_html_block_page(content_type: str, text: str) -> bool:
@@ -229,7 +215,7 @@ _SENSITIVE_HEADER_NAMES = frozenset(
 )
 
 
-def _headers_for_log(headers: dict, auth: "dmda.DomoAuth | None" = None) -> dict:
+def _headers_for_log(headers: dict, auth: AuthProtocol | None = None) -> dict:
     """Copy of ``headers`` with auth and credential headers masked."""
     sensitive = set(_SENSITIVE_HEADER_NAMES)
     if auth is not None:
@@ -242,7 +228,7 @@ def _headers_for_log(headers: dict, auth: "dmda.DomoAuth | None" = None) -> dict
 async def _log_debug_request(
     method: str,
     request_metadata: rgd.RequestMetadata,
-    auth: "dmda.DomoAuth | None",
+    auth: AuthProtocol | None,
 ) -> None:
     """DEBUG record for an outgoing request (``debug_api``), credentials masked."""
     await logger.debug(
@@ -340,7 +326,7 @@ async def _log_transport_failure(
 
 
 def create_headers(
-    auth: "dmda.DomoAuth" = None,  # The authentication object containing the Domo API token.
+    auth: AuthProtocol = None,  # The authentication object containing the Domo API token.
     content_type: (
         str | None
     ) = None,  # The content type for the request. Defaults to None.
@@ -407,8 +393,6 @@ async def httpx_session_context(
     else:
         # Create new session with optional caching
         if cache_responses:
-            from .cached_transport import CachedAsyncHTTPTransport
-
             # Filter cache_config to only include valid CachedAsyncHTTPTransport parameters
             valid_transport_params = {
                 "cache_size",
@@ -489,8 +473,6 @@ def _create_httpx_session(
         is_close_session = True
 
         if cache_responses:
-            from .cached_transport import CachedAsyncHTTPTransport
-
             valid_transport_params = {
                 "cache_size",
                 "default_ttl",
@@ -555,7 +537,7 @@ def _is_session_usable(session: httpx.AsyncClient | None) -> bool:
 async def get_data(  # noqa: C901
     url: str,
     method: str,
-    auth: "dmda.DomoAuth" = None,
+    auth: AuthProtocol = None,
     content_type: str | None = None,
     headers: dict | None = None,
     body: dict | list | str | None = None,
@@ -801,7 +783,7 @@ async def get_data(  # noqa: C901
 )
 async def get_data_stream(  # noqa: C901
     url: str,
-    auth: dmda.DomoAuth,
+    auth: AuthProtocol,
     method: str = "GET",
     content_type: str | None = "application/json",
     headers: dict | None = None,
@@ -1046,7 +1028,7 @@ class LooperError(DomoError):
 
 @log_call(action_name="looper", level_name="client", log_level="DEBUG")
 async def looper(  # noqa: C901
-    auth: dmda.DomoAuth,
+    auth: AuthProtocol,
     session: httpx.AsyncClient | None = None,
     url: str | None = None,
     offset_params: dict | None = None,

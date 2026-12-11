@@ -36,6 +36,7 @@ from ...utils.logging import (
     log_call,
 )
 from .exceptions import (
+    CodeEngine_CRUD_Error,
     CodeEngine_FunctionCallError,
     CodeEngine_GET_Error,
 )
@@ -580,8 +581,6 @@ async def delete_codeengine_package(
         CodeEngine_FunctionCallError: If package_id is not provided
         CodeEngine_CRUD_Error: If package deletion fails
     """
-    from .crud import CodeEngine_CRUD_Error
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     if not package_id:
@@ -648,8 +647,6 @@ async def delete_codeengine_package_version(
         CodeEngine_FunctionCallError: If package_id or version is not provided
         CodeEngine_CRUD_Error: If version deletion fails
     """
-    from .crud import CodeEngine_CRUD_Error
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     if not package_id or not version:
@@ -714,8 +711,6 @@ async def update_codeengine_package_owner(
         CodeEngine_FunctionCallError: If package_id is not provided
         CodeEngine_CRUD_Error: If owner update fails
     """
-    from .crud import CodeEngine_CRUD_Error
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     if not package_id:

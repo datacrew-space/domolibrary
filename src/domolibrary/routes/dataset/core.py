@@ -16,6 +16,16 @@ from ...utils.logging import (
     LogDecoratorConfig,
     log_call,
 )
+from ..datacenter import (
+    Datacenter_Enum,
+    Datacenter_Filter_Field_Enum,
+    generate_data_center_profile_body,
+    generate_search_datacenter_filter,
+    generate_search_datacenter_filter_search_term,
+    generate_search_datacenter_filters,
+    search_datacenter,
+)
+from ..datacenter.exceptions import SearchDatacenterNoResultsFoundError
 from .exceptions import Dataset_CRUD_Error, Dataset_GET_Error, DatasetNotFoundError
 
 
@@ -440,17 +450,6 @@ async def search_datasets(
         Dataset_GET_Error: If search operation fails
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
-
-    from ..datacenter import (
-        Datacenter_Enum,
-        Datacenter_Filter_Field_Enum,
-        generate_data_center_profile_body,
-        generate_search_datacenter_filter,
-        generate_search_datacenter_filter_search_term,
-        generate_search_datacenter_filters,
-        search_datacenter,
-    )
-    from ..datacenter.exceptions import SearchDatacenterNoResultsFoundError
 
     # Normalize tags to a list
     if tags is not None and isinstance(tags, str):

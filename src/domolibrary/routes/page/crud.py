@@ -32,7 +32,7 @@ from ...utils.logging import (
     log_call,
 )
 from ..card_gaps import put_content_cards_bulk_pages
-from .exceptions import Page_CRUD_Error
+from .exceptions import Page_CRUD_Error, Page_GET_Error
 
 __all__ = [
     "bulk_add_cards_to_pages",
@@ -372,8 +372,6 @@ async def get_page_layout(
     Raises:
         Page_GET_Error: If layout retrieval fails
     """
-    from .exceptions import Page_GET_Error
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     url = f"https://{auth.domo_instance}.domo.com/api/content/v4/pages/layouts/{layout_id}"

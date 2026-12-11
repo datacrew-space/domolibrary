@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 from ..base.exceptions import AuthError
 from ..client.response import ResponseGetData
+from ..routes import auth as auth_routes
 from ..utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
@@ -82,8 +83,6 @@ class DomoFullAuth(DomoAuth):
         **context_kwargs,
     ) -> str | ResponseGetData:
         """Retrieve the authentication token from product APIs using the provided credentials."""
-        from ..routes import auth as auth_routes
-
         res = await auth_routes.get_full_auth(
             auth=None,
             domo_instance=self.domo_instance,

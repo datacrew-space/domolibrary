@@ -42,6 +42,7 @@ from ..utils.logging import (
     LogDecoratorConfig,
     log_call,
 )
+from . import page as page_routes
 
 # Backticked column tokens in a Beast Mode expression, e.g. `Amount`.
 _BACKTICK_COLUMN = re.compile(r"`[^`]+`")
@@ -608,8 +609,6 @@ async def get_page_beastmodes(
 ):
     # ✅ Correct: Accept context from wrapper and pass it through
     # ❌ DO NOT call RouteContext.build_context() here - the wrapper handles it!
-    from . import page as page_routes
-
     page_definition = (
         await page_routes.get_page_definition(
             page_id=page_id, auth=auth, context=context, **context_kwargs

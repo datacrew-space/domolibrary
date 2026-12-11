@@ -7,6 +7,8 @@ from ..utils.logging import (
     LogDecoratorConfig,
     log_call,
 )
+from .full import DomoFullAuth
+from .jupyter import DomoJupyterAuth
 
 
 @log_call(
@@ -34,8 +36,6 @@ def test_is_full_auth(
     Raises:
         AuthError: If auth is not a DomoFullAuth instance
     """
-    from .full import DomoFullAuth
-
     function_name = function_name or "test_is_full_auth"
     if not isinstance(auth, DomoFullAuth):
         raise AuthError(
@@ -68,8 +68,6 @@ def test_is_jupyter_auth(
     Raises:
         AuthError: If auth is not one of the required Jupyter auth types
     """
-    from .jupyter import DomoJupyterAuth
-
     if required_auth_type_ls is None:
         if not isinstance(auth, DomoJupyterAuth):
             raise AuthError(

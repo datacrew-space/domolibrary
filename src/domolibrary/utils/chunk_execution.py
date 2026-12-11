@@ -35,7 +35,7 @@ import functools
 
 import httpx
 
-from ..base.exceptions import DomoError
+from ..base.exceptions import AuthError, DomoError, GetDataError
 from ..utils.logging import get_colored_logger
 
 # Initialize colored logger
@@ -86,9 +86,6 @@ def run_with_retry(
                     return await run_fn(*args, **kwargs)
 
                 except handled_errors as e:
-                    from domolibrary.base.exceptions import AuthError
-                    from domolibrary.client.get_data import GetDataError
-
                     if isinstance(e, GetDataError | AuthError):
                         raise
 

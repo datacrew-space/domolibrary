@@ -8,6 +8,7 @@ import httpx
 
 from ..base.exceptions import AuthError
 from ..client.response import ResponseGetData
+from ..routes import auth as auth_routes
 from ..utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
@@ -148,8 +149,6 @@ class DomoAuth(ABC):
         **context_kwargs,
     ) -> ResponseGetData:
         """Perform an API call to identify the user associated with the token."""
-        from ..routes import auth as auth_routes
-
         res = await auth_routes.who_am_i(
             auth=self,
             parent_class=self.__class__.__name__,
@@ -181,8 +180,6 @@ class DomoAuth(ABC):
         """Elevate the authentication to include OTP (One-Time Password) if required."""
         if session is None:
             async with httpx.AsyncClient() as client_session:
-                from ..routes import auth as auth_routes
-
                 return await auth_routes.elevate_user_otp(
                     auth=self,
                     debug_api=debug_api,
@@ -190,8 +187,6 @@ class DomoAuth(ABC):
                     one_time_password=one_time_password,
                     debug_num_stacks_to_drop=debug_num_stacks_to_drop,
                 )
-        from ..routes import auth as auth_routes
-
         return await auth_routes.elevate_user_otp(
             auth=self,
             debug_api=debug_api,
