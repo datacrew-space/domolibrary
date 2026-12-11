@@ -5,13 +5,11 @@ from __future__ import annotations
 __all__ = ["DomoLineageLink_Card", "DomoLineage_Card"]
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx
 
-if TYPE_CHECKING:
-    from ...auth.base import DomoAuth
-
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoPage.core import DomoPage

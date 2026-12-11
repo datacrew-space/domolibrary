@@ -96,11 +96,13 @@ class CodeEngineManifest:
             python_file_path=file_path, return_str=True
         )
 
-        ast_module = dmcv.convert_python_to_ast(python_str=content, return_str=False)
+        ast_module = dmcv.convert_python_to_ast_module(python_str=content)
 
         return cls(
             functions=[
-                CodeEngineManifest_Function.from_ast_function(ast_fn, content=content)
+                CodeEngineManifest_Function.from_ast_function_def(
+                    ast_fn, original_module_string=content
+                )
                 for ast_fn in dmcv.extract_ast_functions(ast_module)
             ],
             configuration={"accountsMapping": accounts_mapping or []},

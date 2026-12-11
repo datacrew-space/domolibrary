@@ -15,6 +15,17 @@ uv run python -c "import importlib.metadata as m; print(m.version('domolibrary')
 
 Breaking changes.
 
+- Bug fixes in code that could never have run:
+  - `CodeEngineManifest.from_python_file` called two functions that do not
+    exist and raised `AttributeError`; it now builds the manifest.
+  - `DomoJupyter` account regeneration called `set_target_user_password`,
+    `reset_access_token` and `dmac.DAC_NoTargetUser`, none of which exist. It
+    now calls `update_target_user_password`,
+    `regenerate_target_access_token` and raises `DACNoTargetUserError`, and it
+    passes `target_auth` to `DomoAccounts.upsert_target_account`.
+  - `numpy`, imported by `utils.images` and `utils.sample_data`, is now a
+    declared dependency.
+
 - The `timeout` parameter is now `timeout_seconds` everywhere it appeared:
   `get_data`, `get_data_stream`, `looper`, the dataset query, instance switcher
   and publish routes, and the matching class methods. The value, its unit

@@ -23,9 +23,11 @@ from ...base.exceptions import ClassError, DomoError
 from ...routes.account.exceptions import AccountNoMatchError
 from ...utils import xkcd_password as dmxkcd
 from ...utils.logging.colored_logger import get_colored_logger
-from .. import DomoAccount as dmac
 from ..DomoAccount import core as dmac_core
-from ..DomoAccount.account_credential import DomoAccountCredential
+from ..DomoAccount.account_credential import (
+    DACNoTargetUserError,
+    DomoAccountCredential,
+)
 
 logger = get_colored_logger()
 
@@ -286,7 +288,7 @@ class DomoJupyter_Account(DomoBase):
             )
 
         if not self.domo_account.target_user:
-            raise dmac.DAC_NoTargetUser(self.domo_account)
+            raise DACNoTargetUserError(self.domo_account)
 
         await self.domo_account.test_full_auth()
 
@@ -299,13 +301,14 @@ class DomoJupyter_Account(DomoBase):
             f"Phase 1: Password Invalid on {self.alias} - for user {self.domo_account.target_user.display_name} - reseting password {new_password}"
         )
 
-        await self.domo_account.set_target_user_password(
+        await self.domo_account.update_target_user_password(
             new_password=new_password, debug_api=debug_api
         )
 
         if is_deploy_account_to_target_instance:
             await dmac_core.DomoAccounts.upsert_target_account(
                 self.domo_account,
+                target_auth=self.domo_account.target_auth,
                 account_name=target_account_name or self.domo_account.name,
                 debug_api=debug_api,
             )
@@ -346,7 +349,7 @@ class DomoJupyter_Account(DomoBase):
             f"Phase 1: Invalid token on {self.alias} - regenerating token"
         )
 
-        await self.domo_account.reset_access_token(
+        await self.domo_account.regenerate_target_access_token(
             token_name=target_account_name or self.domo_account.name,
             debug_api=debug_api,
         )
@@ -354,6 +357,7 @@ class DomoJupyter_Account(DomoBase):
         if is_deploy_account_to_target_instance:
             await dmac_core.DomoAccounts.upsert_target_account(
                 self.domo_account,
+                target_auth=self.domo_account.target_auth,
                 account_name=target_account_name or self.domo_account.name,
                 debug_api=debug_api,
             )

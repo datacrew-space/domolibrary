@@ -29,16 +29,14 @@ __all__ = [
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from ...auth.base import DomoAuth
 from ...base.exceptions import RouteError
+from ...client.context import RouteContext
 from ...routes import beastmode as beastmode_routes
 from ...utils.logging.colored_logger import get_colored_logger
 from .formula import ColumnRef, Formula
-
-if TYPE_CHECKING:
-    from ...auth.base import DomoAuth
-    from ...client.context import RouteContext
 
 logger = get_colored_logger()
 
