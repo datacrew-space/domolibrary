@@ -15,6 +15,7 @@ from collections.abc import Callable
 import httpx
 
 from ....auth import DomoAuth
+from ....base.exceptions import DomoError
 from ....client.context import RouteContext
 from ....utils.logging import get_colored_logger
 from .lineage_link import (
@@ -121,9 +122,11 @@ class DomoLineage_FederationMixin:
                         context=context,
                         **context_kwargs,
                     )
-                except Exception:  # noqa: BLE001
+                except (DomoError, ValueError, LookupError) as e:
+                    # ValueError/LookupError: no auth for the publisher instance.
                     await logger.warning(
-                        f"Failed to trace federation for dataset {link.id}"
+                        f"Failed to trace federation for dataset {link.id}: "
+                        f"{type(e).__name__}: {e}"
                     )
                     continue
 

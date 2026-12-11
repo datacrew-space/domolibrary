@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from ...base.entities import DomoSubEntity
+from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...utils.logging import get_colored_logger
@@ -105,7 +106,10 @@ class DomoCard_DefinitionManager(DomoSubEntity):
         """
         try:
             datasets = await self.parent.Datasets.get(context=context)
-        except Exception:  # noqa: BLE001
+        except DomoError as e:
+            await logger.warning(
+                f"datasets of card {self.parent.id} not loaded: {type(e).__name__}: {e}"
+            )
             return
 
         for ds in datasets:
@@ -116,7 +120,7 @@ class DomoCard_DefinitionManager(DomoSubEntity):
                     context=context,
                 )
                 self.kpi.resolve_unresolved_formulas(ds.Formulas)
-            except Exception as e:  # noqa: BLE001
+            except DomoError as e:
                 await logger.warning(
                     f"formulas of dataset {ds.id} not loaded: {type(e).__name__}: {e}"
                 )

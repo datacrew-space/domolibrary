@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import httpx
 
+from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import dataflow as dataflow_routes
 from ...utils.logging import get_colored_logger
@@ -99,9 +100,9 @@ class MagicETL_Dataflow(DomoDataflow):
             if return_raw:
                 return res
             return res.response
-        except Exception as e:
+        except DomoError as e:
             # Only fallback if not auth error
-            if hasattr(e, "status") and e.status in {401, 403}:
+            if e.status in {401, 403}:
                 raise
             await logger.warning(
                 f"Falling back to v1 expression-docs endpoint due to: {e}"
@@ -114,7 +115,7 @@ class MagicETL_Dataflow(DomoDataflow):
                 if return_raw:
                     return res
                 return res.response
-            except Exception as e2:  # noqa: BLE001
+            except DomoError as e2:
                 raise RuntimeError(  # noqa: B904
                     f"Both v2 and v1 expression-docs endpoints failed: v2 error: {e}, v1 error: {e2}"
                 )

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..auth import DomoAuth
-from ..base.exceptions import RouteError
+from ..base.exceptions import DomoError, RouteError
 from ..client import (
     get_data as gd,
 )
@@ -668,7 +668,7 @@ async def upsert_workflow_version(
                     f"Current metadata: active={version_meta.get('active')}, "
                     f"deployedOn={version_meta.get('deployedOn')}."
                 )
-            except Exception as e:  # noqa: BLE001
+            except DomoError as e:
                 # Keep the core 403 hint even if metadata lookup fails.
                 await logger.warning(
                     f"metadata of workflow {model_id} not read: {type(e).__name__}: {e}"

@@ -21,6 +21,7 @@ from .protocols import (
     DomoPublicationProtocol,
     DomoSubscriptionProtocol,
 )
+from .publish_resolver import call_auth_retrieval_fn
 
 logger = get_colored_logger()
 
@@ -282,9 +283,12 @@ class FederationContext(DomoBase):
         target_id = entity_id or self.entity_id
 
         # If we have parent_auth but no fn, create a simple lambda that returns the auth
+        def parent_auth_for(_domain, **_kwargs):
+            return self._parent_auth
+
         effective_fn = fn
         if not effective_fn and self._parent_auth:
-            effective_fn = lambda _domain, **_kwargs: self._parent_auth  # noqa: E731
+            effective_fn = parent_auth_for
 
         await self.check_if_published(
             retrieve_parent_auth_fn=effective_fn,
@@ -335,7 +339,11 @@ class FederationContext(DomoBase):
                 "No parent auth retrieval function available for published entity. "
                 "Provide parent_auth or parent_auth_retrieval_fn."
             )
-        auth = self._parent_auth_fn(self.subscription.publisher_domain, context=context)
+        auth = call_auth_retrieval_fn(
+            self._parent_auth_fn,
+            self.subscription.publisher_domain,
+            context=context,
+        )
         if isinstance(auth, Awaitable):
             return await auth
         return auth

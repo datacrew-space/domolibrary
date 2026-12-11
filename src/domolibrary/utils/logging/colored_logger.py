@@ -174,20 +174,10 @@ def _get_global_logger(app_name: str = "domolibrary") -> CrewLogger:
     Uses cl's public ``get_logger`` API, which returns the existing
     global logger or initializes a default one when needed.
     """
-    # Outside the fallback below: a bad DOMOLIBRARY_LOG_STREAM must raise, not
-    # silently fall back to stdout.
+    # A bad DOMOLIBRARY_LOG_STREAM raises here. cl itself skips a handler it
+    # cannot open (for example an unwritable /logs) and says so on stderr.
     _install_stream_logger(app_name)
-    try:
-        return get_logger(app_name=app_name)
-    except Exception:  # noqa: BLE001
-        # Fallback for restricted environments where cl's default file handler
-        # cannot create /logs (e.g. CI and sandboxed test runners).
-        fallback = CrewLogger(
-            config=_console_config(LogLevel.INFO),
-            app_name=app_name,
-        )
-        set_global_logger(fallback)
-        return fallback
+    return get_logger(app_name=app_name)
 
 
 __all__ = [

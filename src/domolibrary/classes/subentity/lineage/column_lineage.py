@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import httpx
 
+from ....base.exceptions import DomoError
 from ....client.context import RouteContext
 from ....utils.logging import get_colored_logger
 from ..column_relationship import ColumnRelationship
@@ -27,7 +28,7 @@ class DomoLineage_ColumnMixin:
     This mixin is mixed into DomoLineage in base.py.
     """
 
-    async def get_column_lineage(  # noqa: C901
+    async def get_column_lineage(
         self,
         *,
         column_name: str | None = None,
@@ -103,21 +104,16 @@ class DomoLineage_ColumnMixin:
                     )
                     if view_def:
                         all_rels.update(view_def.column_relationships)
-                except Exception as e:  # noqa: BLE001
+                except DomoError as e:
                     await logger.warning(
                         f"Failed to get view definition for {link.type} {link.id}: {e}"
                     )
 
             # Dataflow actions
             if include_dataflows and hasattr(entity, "Actions"):
-                try:
-                    actions = entity.Actions
-                    if actions:
-                        all_rels.update(actions.column_relationships)
-                except Exception as e:  # noqa: BLE001
-                    await logger.warning(
-                        f"Failed to get actions for dataflow {link.id}: {e}"
-                    )
+                actions = entity.Actions
+                if actions:
+                    all_rels.update(actions.column_relationships)
 
         # Filter/trace by column name if provided
         if column_name:

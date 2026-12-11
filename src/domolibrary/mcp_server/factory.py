@@ -16,8 +16,11 @@ from fastmcp import Context
 from fastmcp.tools import Tool
 
 from ..client.context import RouteContext
+from ..utils.logging import get_colored_logger
 from .context_logger import MCPContextLogger
 from .serialize import to_mcp_json
+
+logger = get_colored_logger()
 
 # domolibrary plumbing params that must never become MCP tool inputs. `ctx` is the
 # FastMCP Context — stripped from the public schema and injected into targets
@@ -51,7 +54,9 @@ def _extract_bearer_token(ctx: Any) -> str | None:
     try:
         headers = ctx.request_context.request.headers
         auth = headers.get("authorization") or headers.get("Authorization")
-    except Exception:  # noqa: BLE001
+    except AttributeError as e:
+        # No HTTP request on this context (for example the stdio transport).
+        logger.debug_sync(f"no bearer token on the MCP context: {e}")
         return None
     if auth and auth.lower().startswith("bearer "):
         return auth[len("bearer ") :]

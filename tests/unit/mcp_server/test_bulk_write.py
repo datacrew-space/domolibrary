@@ -1,5 +1,8 @@
 """Behavior tests for the dry-run-first bulk write workflow."""
 
+import pytest
+
+from domolibrary.base.exceptions import DomoError
 from domolibrary.mcp_server.workflows import update_users_role
 from domolibrary.routes import role as role_routes
 
@@ -58,7 +61,7 @@ async def test_apply_calls_per_user_and_reports_progress(monkeypatch):
 async def test_apply_partial_failure_is_captured(monkeypatch):
     async def fake_add(auth, role_id, user_ids, *, context=None, **k):
         if user_ids == ["u2"]:
-            raise RuntimeError("boom")
+            raise DomoError(message="boom")
 
     monkeypatch.setattr(role_routes, "role_membership_add_users", fake_add)
 
@@ -70,3 +73,15 @@ async def test_apply_partial_failure_is_captured(monkeypatch):
     assert by_id["u1"]["success"] is True
     assert by_id["u2"]["success"] is False
     assert by_id["u2"]["error"]
+
+
+async def test_apply_unknown_error_propagates(monkeypatch):
+    async def fake_add(auth, role_id, user_ids, *, context=None, **k):
+        raise RuntimeError("a bug")
+
+    monkeypatch.setattr(role_routes, "role_membership_add_users", fake_add)
+
+    with pytest.raises(RuntimeError):
+        await update_users_role(
+            auth=object(), user_ids=["u1"], target_role_id="2", dry_run=False
+        )

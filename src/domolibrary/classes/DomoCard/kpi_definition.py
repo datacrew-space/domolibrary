@@ -43,6 +43,7 @@ __all__ = [
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
+from ...base.exceptions import DomoError
 from ...utils.logging import get_colored_logger
 
 logger = get_colored_logger()
@@ -791,7 +792,7 @@ class KpiDefinition:
                     from ..DomoBeastMode.template_definition import BeastModeTemplate
 
                     all_refs[tid] = BeastModeTemplate.from_dict(res.response)
-            except Exception as e:  # noqa: BLE001
+            except DomoError as e:
                 await logger.warning(
                     f"beast mode {tid} not resolved: {type(e).__name__}: {e}"
                 )

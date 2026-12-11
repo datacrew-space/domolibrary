@@ -22,6 +22,13 @@ Breaking changes.
 - Search your scripts for `timeout=` before you upgrade. `get_data` and most
   route functions accept extra keyword arguments, so an old `timeout=` can be
   ignored without an error, and the default timeout then applies.
+- Best-effort lookups (beast mode formulas, lineage and publish resolution,
+  the Jupyter folder upload, the Magic ETL docs fallback, the workflow
+  validator and bulk role assignment) now skip only the errors they expect,
+  mostly `DomoError`, and log them. Any other error now reaches your code.
+- A publisher auth function with the documented signature
+  `fn(publisher_domain)` is now called correctly. `context` is passed only to a
+  function that accepts it.
 
 ## 5.0.0
 

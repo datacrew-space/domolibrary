@@ -8,14 +8,17 @@ import httpx
 
 from ...auth import DomoAuth
 from ...base import DomoEntity, DomoManager
-from ...base.exceptions import ClassError
+from ...base.exceptions import ClassError, DomoError
 from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import workflows as workflow_routes
 from ...utils.convert import convert_string_to_datetime
+from ...utils.logging import get_colored_logger
 from .version import DomoWorkflow_Version, DomoWorkflow_Versions
 
 __all__ = ["DomoWorkflow", "DomoWorkflow_DeployedVersionError", "DomoWorkflows"]
+
+logger = get_colored_logger()
 
 
 class DomoWorkflow_DeployedVersionError(ClassError):
@@ -471,7 +474,11 @@ class DomoWorkflow(DomoEntity):
                     errors.append(
                         f"Domo validator rejected the workflow: {res.response}"
                     )
-            except Exception as exc:  # noqa: BLE001
+            except DomoError as exc:
+                await logger.warning(
+                    f"Domo validator call for workflow {model_id} failed: "
+                    f"{type(exc).__name__}: {exc}"
+                )
                 is_valid = False
                 errors.append(f"Domo validator call failed: {exc}")
 

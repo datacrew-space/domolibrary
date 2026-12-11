@@ -970,7 +970,10 @@ class DomoJupyterWorkspace(DomoEntity):
                     return_raw=True,
                     context=context,
                 )
-            except Exception:  # noqa: BLE001
+            except dmde.DomoError as e:
+                await logger.warning(
+                    f"folder {dir_path} not read, creating it: {type(e).__name__}: {e}"
+                )
                 res = None
             if not res or not res.is_success:
                 await jupyter_routes.create_folder(
@@ -992,7 +995,10 @@ class DomoJupyterWorkspace(DomoEntity):
                     return_raw=True,
                     context=context,
                 )
-            except Exception:  # noqa: BLE001
+            except dmde.DomoError as e:
+                await logger.warning(
+                    f"file {remote_path} not read, creating it: {type(e).__name__}: {e}"
+                )
                 res = None
             if res and res.is_success:
                 await jupyter_routes.update_jupyter_file(

@@ -28,7 +28,10 @@ from importlib import import_module
 from typing import Any
 
 from ....base.exceptions import ClassError
+from ....utils.logging import get_colored_logger
 from .lineage_link import DomoLineage_Link
+
+logger = get_colored_logger()
 
 
 @dataclass
@@ -178,8 +181,10 @@ def _try_register_lineage(parent_class_name: str) -> None:
         return
     try:
         import_module(module_path)
-    except Exception:  # noqa: BLE001
-        return
+    except ImportError as e:
+        logger.warning_sync(
+            f"lineage module {module_path} not imported: {type(e).__name__}: {e}"
+        )
 
 
 def register_lineage(*parent_class_names: str):

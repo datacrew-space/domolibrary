@@ -93,7 +93,7 @@ class DomoDataflow_Action_SQL(DomoDataflow_Action_Base):
         for stmt in self.statements or []:
             try:
                 tree = sqlglot.parse_one(stmt, dialect="spark")
-            except Exception as e:  # noqa: BLE001
+            except sqlglot.errors.SqlglotError as e:
                 # The parser message quotes the SQL, so only the type is logged.
                 logger.warning_sync(f"SQL statement not parsed: {type(e).__name__}")
                 continue
