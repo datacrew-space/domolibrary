@@ -43,6 +43,7 @@ from __future__ import annotations
 import os
 from socket import gaierror
 
+from dotenv import load_dotenv
 from httpx import ConnectError
 from onepasswordconnectsdk.client import Client
 from onepasswordconnectsdk.models import Item
@@ -109,8 +110,6 @@ async def generate_client(
     """
 
     if env_path:
-        from dotenv import load_dotenv
-
         assert load_dotenv(env_path, override=True), (
             f"Failed to load environment variables from {env_path}"
         )

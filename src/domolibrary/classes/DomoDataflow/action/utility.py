@@ -7,8 +7,12 @@ These correspond to the "Utility" category in the Domo ETL UI sidebar.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
+
+import sqlglot
+import sqlglot.expressions as sqlexp
 
 from ....utils import DictDot as util_dd
 from ....utils.logging import get_colored_logger
@@ -84,9 +88,6 @@ class DomoDataflow_Action_SQL(DomoDataflow_Action_Base):
             {"tables": sorted list of table names,
              "fields": sorted list of column names (empty for SELECT *)}
         """
-        import sqlglot
-        import sqlglot.expressions as sqlexp
-
         tables: set[str] = set()
         fields: set[str] = set()
 
@@ -376,8 +377,6 @@ class DomoDataflow_Action_ExpressionEvaluator(DomoDataflow_Action_Base):
 
             # Try to extract referenced columns from the expression
             # Simple approach: look for column references in backticks
-            import re
-
             referenced_cols = re.findall(r"`([^`]+)`", expression_str or "")
 
             if referenced_cols:

@@ -60,6 +60,7 @@ and the [Query Dataset API](https://developer.domo.com/portal/daf88698611f8-quer
 """
 
 import asyncio
+import inspect
 import json
 from collections.abc import Callable
 from contextlib import asynccontextmanager
@@ -1361,8 +1362,6 @@ def route_function(func: Callable[..., Any]) -> Callable[..., Any]:  # noqa: C90
         context (RouteContext, optional): A pre-built route context object. Defaults to None.
         **kwargs (Any): Additional keyword arguments for the decorated function.
     """
-    import inspect
-
     # Check if the function accepts 'context' parameter
     sig = inspect.signature(func)
     is_accepts_context = "context" in sig.parameters or any(

@@ -40,6 +40,7 @@ __all__ = [
     "Subscription",
 ]
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
@@ -760,8 +761,6 @@ class KpiDefinition:
             auth: Authentication object for API requests
             context: Optional RouteContext for request configuration
         """
-        import re
-
         from ...client.context import RouteContext
         from ...routes import beastmode as beastmode_routes
 

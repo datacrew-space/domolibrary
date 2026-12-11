@@ -7,6 +7,7 @@ __all__ = [
 ]
 import asyncio
 import datetime as dt
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
@@ -529,8 +530,6 @@ class DomoAccount_Default(DomoEntity):
         """
         upsert an account in a target instance with self.Config
         """
-        from copy import deepcopy
-
         # Import here to avoid circular import
         from . import core
 

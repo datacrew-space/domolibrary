@@ -76,11 +76,13 @@ async def my_route_function(auth, **kwargs):
 """
 
 import contextlib
+import inspect
 import os
 import sys
 import weakref
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import wraps
 from typing import Any
 
 from cl import (
@@ -316,9 +318,6 @@ def log_call(  # noqa: C901
     Note: Route functions (level_name='route') default to DEBUG level for API operations.
     Business logic decisions should use INFO level explicitly in method implementations.
     """
-    import inspect
-    from functools import wraps
-
     # Extract parameters from config if provided
     if config and hasattr(config, "entity_extractor"):
         pass

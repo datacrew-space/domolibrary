@@ -150,8 +150,6 @@ class DomoSchedule_Base(DomoBase, ABC):
         at_str = schedule_data.get("at")
         if at_str:
             # Expect format like '09:02 AM' or '14:30'
-            import re
-
             match = re.match(
                 r"(\d{1,2}):(\d{2})\s*(AM|PM)?", at_str.strip(), re.IGNORECASE
             )

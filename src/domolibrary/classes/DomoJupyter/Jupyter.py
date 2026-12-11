@@ -11,6 +11,7 @@ __all__ = [
 
 import asyncio
 import datetime as dt
+import json as _json
 import os
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -939,8 +940,6 @@ class DomoJupyterWorkspace(DomoEntity):
         Returns:
             List of remote content paths that were created or updated.
         """
-        import json as _json
-
         context = RouteContext.build_context(
             context=context,
             session=session,

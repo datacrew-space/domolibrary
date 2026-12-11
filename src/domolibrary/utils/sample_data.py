@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 _REGIONS = ["North America", "EMEA", "APAC", "LATAM"]
@@ -37,8 +38,6 @@ def generate_cfo_sample_data(
     Returns:
         A pandas DataFrame with one row per customer per month.
     """
-    import numpy as np
-
     rng = np.random.default_rng(seed)
 
     dates = pd.date_range(start=start_date, periods=num_months, freq="MS")
