@@ -467,9 +467,12 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             and (parent_auth_retrieval_fn or parent_auth)
         ):
             # Create a retrieval function from parent_auth if only parent_auth was provided
+            def parent_auth_for(_domain, **_kwargs):
+                return parent_auth
+
             effective_retrieval_fn = parent_auth_retrieval_fn
             if not effective_retrieval_fn and parent_auth:
-                effective_retrieval_fn = lambda _domain: parent_auth  # noqa: E731
+                effective_retrieval_fn = parent_auth_for
 
             # Local import to avoid circular dependency
             from ..subentity.lineage.federation_context import FederationContext

@@ -8,9 +8,13 @@ from __future__ import annotations
 __all__ = ["DomoCard_BeastModesManager"]
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
+
+if TYPE_CHECKING:
+    from ..DomoBeastMode.core import DomoBeastMode
 
 # Lazy import to break the circular dependency:
 #   DomoBeastMode.core → DomoCard.kpi_definition → DomoCard.__init__
@@ -32,14 +36,14 @@ class DomoCard_BeastModesManager(DomoSubEntity):
         card.BeastModes.beast_modes   # list[DomoBeastMode]
     """
 
-    beast_modes: list[DomoBeastMode] = field(default_factory=list, repr=False)  # noqa: F821
+    beast_modes: list[DomoBeastMode] = field(default_factory=list, repr=False)
 
     async def get(
         self,
         *,
         context: RouteContext | None = None,
         **context_kwargs,
-    ) -> list[DomoBeastMode]:  # noqa: F821
+    ) -> list[DomoBeastMode]:
         """Fetch beast modes linked to this card.
 
         Delegates to DomoBeastModes.get_by_card and caches the result.

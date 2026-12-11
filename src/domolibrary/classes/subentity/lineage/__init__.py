@@ -22,6 +22,8 @@ Note:
 
 from __future__ import annotations
 
+from importlib import import_module
+
 # Import lineage_link module for direct access
 from . import lineage_link
 
@@ -42,6 +44,7 @@ from .lineage_link import (
     register_lineage_link,
 )
 from .publish_resolver import PublishResolver
+from .registry import _LINEAGE_IMPORT_MAP
 
 __all__ = [
     # Base class and registry
@@ -85,13 +88,8 @@ def __getattr__(name: str):
         # Import lineage modules for registration side effects
         # Do this only once when graph classes are first accessed
         if not globals().get("_lineage_registered", False):
-            from ...DomoAppStudio import lineage as _appstudio_lineage  # noqa: F401
-            from ...DomoCard import lineage as _card_lineage  # noqa: F401
-            from ...DomoDataflow import lineage as _dataflow_lineage  # noqa: F401
-            from ...DomoDataset import lineage as _dataset_lineage  # noqa: F401
-            from ...DomoEverywhere import lineage as _everywhere_lineage  # noqa: F401
-            from ...DomoPage import lineage as _page_lineage  # noqa: F401
-            from ...DomoSandbox import lineage as _sandbox_lineage  # noqa: F401
+            for module_path in sorted(set(_LINEAGE_IMPORT_MAP.values())):
+                import_module(module_path)
 
             globals()["_lineage_registered"] = True
 
