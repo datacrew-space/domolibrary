@@ -28,8 +28,8 @@ from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
 from domolibrary.classes.DomoCodeEngine.Manifest import CodeEngineManifest
+from domolibrary.classes.DomoCodeEngine.upload import upload_package_version
 from domolibrary.routes.codeengine.exceptions import CodeEngine_CRUD_Error
-from domolibrary.routes.codeengine.upload import upload_package_version
 
 load_dotenv()
 

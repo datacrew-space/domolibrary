@@ -1,12 +1,12 @@
 """CodeEngine Upload Route Functions.
 
-This module provides route functions for uploading Python code to CodeEngine packages.
+This module provides a function for uploading Python code to CodeEngine packages.
 
 Functions:
     upload_package_version: Upload Python code to a CodeEngine package
 
 Example:
-    >>> from domolibrary.routes.codeengine.upload import upload_package_version
+    >>> from domolibrary.classes.DomoCodeEngine.upload import upload_package_version
     >>> result = await upload_package_version(
     ...     auth=auth,
     ...     package_id="688afd22-6830-4a5f-be0c-9a62d1c19ed0",
@@ -25,9 +25,10 @@ from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
+from ...routes.codeengine.exceptions import CodeEngine_CRUD_Error
 from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
 from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
-from .exceptions import CodeEngine_CRUD_Error
+from .CodeEngine import DomoCodeEngine_Package
 
 __all__ = [
     "upload_package_version",
@@ -123,9 +124,6 @@ async def upload_package_version(
             entity_id=package_id,
             message="code is required and cannot be empty",
         )
-
-    # Import here to avoid circular imports
-    from ...classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
 
     # Get package instance and deploy
     package = await DomoCodeEngine_Package.get_by_id(
