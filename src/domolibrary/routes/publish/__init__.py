@@ -1,8 +1,7 @@
 """Domo Everywhere publish routes (``/api/publish/v2``).
 
-A package so every publish route lives under one import path. This
-``__init__`` re-exports the public names of each module; callers import
-from ``domolibrary.routes.publish`` and never from the submodules.
+A package so every publish route lives under one import path. Import each name
+from the module that defines it.
 
 Modules:
     publications: Publication CRUD, search, refresh, status and history

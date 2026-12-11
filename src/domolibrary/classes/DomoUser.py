@@ -111,6 +111,8 @@ class DomoUser(DomoEntity):
     ApiClients: Any | None = None  # DomoApiClients
 
     def __post_init__(self):
+        # Local import: DomoInstanceConfig.api_client imports DomoUser, so a module-level
+        # import here closes a DomoUser <-> DomoInstanceConfig cycle.
         from .DomoInstanceConfig.api_client import ApiClients
 
         self.id = str(self.id)
@@ -180,6 +182,8 @@ class DomoUser(DomoEntity):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
+        # Local import: DomoInstanceConfig.role imports DomoUser, so a module-level
+        # import here closes a DomoUser <-> DomoInstanceConfig cycle.
         from .DomoInstanceConfig.role import DomoRole
 
         context = RouteContext.build_context(
@@ -415,6 +419,8 @@ class DomoUser(DomoEntity):
         )
 
         if not role:
+            # Local import: DomoInstanceConfig.role imports DomoUser, so a module-level
+            # import here closes a DomoUser <-> DomoInstanceConfig cycle.
             from .DomoInstanceConfig.role import DomoRoles
 
             role = await DomoRoles(auth=auth).get_default_role(context=context)
@@ -666,6 +672,8 @@ class DomoUser(DomoEntity):
         Note : the values will be masked, raw text values can only be retrieved via the UI
         """
 
+        # Local import: DomoInstanceConfig.api_client imports DomoUser, so a module-level
+        # import here closes a DomoUser <-> DomoInstanceConfig cycle.
         from .DomoInstanceConfig.api_client import ApiClients
 
         context = RouteContext.build_context(
@@ -715,6 +723,8 @@ class DomoUser(DomoEntity):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
+        # Local import: DomoInstanceConfig.access_token imports DomoUser, so a module-level
+        # import here closes a DomoUser <-> DomoInstanceConfig cycle.
         from .DomoInstanceConfig import access_token as dmat
 
         context = RouteContext.build_context(

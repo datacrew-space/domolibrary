@@ -18,11 +18,11 @@ The folder structure matches Domo's UI categories:
 - ai_services: AI-powered actions (TextGeneration)
 
 Usage:
-    from domolibrary.classes.DomoDataflow.action import (
-        DomoDataflow_Action_Base,
+    from domolibrary.classes.DomoDataflow.action.base import DomoDataflow_Action_Base
+    from domolibrary.classes.DomoDataflow.action.datasets import (
         DomoDataflow_Action_LoadFromVault,
-        DomoDataflow_Action_SQL,
     )
+    from domolibrary.classes.DomoDataflow.action.utility import DomoDataflow_Action_SQL
 
     # Create typed action from API response dict (polymorphic dispatch on base)
     action = DomoDataflow_Action_Base.from_dict(raw_action_dict)

@@ -1,1 +1,1 @@
-"""Dataflow route module - re-exports all dataflow functionality."""
+"""Dataflow routes. Import each name from the module that defines it."""

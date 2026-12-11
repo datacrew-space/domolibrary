@@ -47,6 +47,8 @@ class DomoLineage_Card(DomoLineage):
         Delegates to DomoCard_PageManager.get() which uses the card metadata API
         for more reliable page discovery than the datacenter lineage API.
         """
+        # Local import: DomoPage.lineage imports this module for DomoLineageLink_Card,
+        # so a module-level import here closes a card <-> page lineage cycle.
         from ..DomoPage.lineage import DomoLineageLink_Page
 
         if self.parent.Pages is None:
@@ -297,6 +299,7 @@ class DomoLineageLink_Card(DomoLineage_Link):
         context=None,
     ):
         """Get the entity associated with this lineage link."""
+        # Local import: DomoCard.core -> card_default imports this module.
         from .core import DomoCard
 
         if context is None:

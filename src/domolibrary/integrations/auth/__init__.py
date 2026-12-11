@@ -29,8 +29,8 @@ auth = result.auth  # Use the DomoAuth instance
 
 Custom provider chain:
 ```python
-from domolibrary.integrations.auth import (
-    get_auth_with_providers,
+from domolibrary.integrations.auth.core import get_auth_with_providers
+from domolibrary.integrations.auth.providers import (
     EnvironmentAuthProvider,
     OnePasswordAuthProvider
 )
@@ -49,8 +49,9 @@ result = await get_auth_with_providers(
 
 Custom provider implementation:
 ```python
-from domolibrary.integrations.auth.core import AuthProvider, AuthMethod
-import domolibrary.auth as dmda
+from domolibrary.integrations.auth.types import AuthMethod, AuthProvider
+from domolibrary.auth.base import DomoAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.base.exceptions import DomoError
 from domolibrary.utils.logging.colored_logger import get_colored_logger
 
@@ -60,11 +61,11 @@ class VaultAuthProvider:
     def __init__(self):
         self.method = AuthMethod.CUSTOM
 
-    async def try_auth(self, **kwargs) -> dmda.DomoAuth | None:
+    async def try_auth(self, **kwargs) -> DomoAuth | None:
         # Your custom authentication logic
         try:
             token = retrieve_from_vault(kwargs.get('vault_key'))
-            return dmda.DomoTokenAuth(
+            return DomoTokenAuth(
                 domo_instance=kwargs['target_instance'],
                 domo_access_token=token
             )

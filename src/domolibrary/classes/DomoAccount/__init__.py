@@ -6,7 +6,7 @@ and OAuth settings.
 Classes:
     DomoAccount: Main account class
     DomoAccount_Default: Base account functionality
-    DomoAccount_Credential: Account credential management
+    DomoAccountCredential: Account credential management
     DomoAccount_OAuth: OAuth account configurations
     AccountConfig: Account configuration classes
     DomoAccounts: Collection class for managing multiple accounts
@@ -14,11 +14,11 @@ Classes:
 Example:
     Basic account usage:
 
-        >>> from domolibrary.classes.Account import DomoAccount
+        >>> from domolibrary.classes.DomoAccount.core import DomoAccount
         >>> account = DomoAccount.from_dict(account_data)
 
     Working with account collections:
 
-        >>> from domolibrary.classes.Account import DomoAccounts
+        >>> from domolibrary.classes.DomoAccount.core import DomoAccounts
         >>> accounts = await DomoAccounts(auth=auth).get()
 """

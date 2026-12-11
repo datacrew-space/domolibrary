@@ -24,7 +24,7 @@ function or entity class:
 ```python
 import asyncio
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.routes.access_token import get_access_tokens
 
 
@@ -84,7 +84,7 @@ predates a route wrapper for its endpoints).
   `domolibrary.base.exceptions.RouteError` named after the module and HTTP
   method family, e.g. `AccessToken_GET_Error`, `Jupyter_CRUD_Error`.
 - **Import from subpackages, not the package root** — e.g.
-  `from domolibrary.auth import DomoTokenAuth`. The root re-exports only
+  `from domolibrary.auth.token import DomoTokenAuth`. The root re-exports only
   `__version__`, `entities`, and `exceptions`.
 - **Session reuse is on by default** — one pooled `httpx.AsyncClient` per
   auth object amortizes TCP/TLS handshakes across calls (opt out with

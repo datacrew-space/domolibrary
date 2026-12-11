@@ -43,7 +43,7 @@ async def get_auth_with_providers(
         print(f"Authenticated via {result.method.value}")
 
         # Custom provider order
-        from domolibrary.integrations.auth import (
+        from domolibrary.integrations.auth.providers import (
             EnvironmentAuthProvider,
             OnePasswordAuthProvider
         )
@@ -62,7 +62,7 @@ async def get_auth_with_providers(
         "sudo_package_version", os.environ.get("SUDO_PACKAGE_VERSION")
     )
 
-    # Default provider order - import here to avoid circular imports
+    # Default provider order
     if providers is None:
         # If config_auth is provided, prioritize CodeEngine and skip Environment
         # (since we already have auth for sudo operations)

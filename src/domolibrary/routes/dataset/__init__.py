@@ -1,1 +1,1 @@
-"""Dataset route module - re-exports all dataset functionality."""
+"""Dataset routes. Import each name from the module that defines it."""

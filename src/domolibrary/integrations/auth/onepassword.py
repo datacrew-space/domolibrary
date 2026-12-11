@@ -15,7 +15,7 @@ in 1Password vaults via the 1Password Connect API.
 
 Basic authentication from 1Password:
 ```python
-from domolibrary.integrations.onepassword import get_auth_from_onepass
+from domolibrary.integrations.auth.onepassword import get_auth_from_onepass
 
 auth = await get_auth_from_onepass(
     vault_id="your-vault-id",
@@ -26,7 +26,7 @@ auth = await get_auth_from_onepass(
 
 Working with 1Password items directly:
 ```python
-from domolibrary.integrations.onepassword import (
+from domolibrary.integrations.auth.onepassword import (
     generate_client,
     get_item_by_title,
     format_item

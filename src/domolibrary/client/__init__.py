@@ -1,12 +1,5 @@
-"""Client package public API.
+"""Client package.
 
-Keep this module minimal to avoid circular imports. Individual modules should
-import concrete symbols directly from submodules (for example
-``from domolibrary.auth.base import DomoAuth``) rather than relying on
-package-level re-exports.
-
-The client modules are still available via dot notation:
-- domolibrary.auth
-- domolibrary.entities
-- etc.
+Import each name from the module that defines it, for example
+``from domolibrary.client.context import RouteContext``.
 """

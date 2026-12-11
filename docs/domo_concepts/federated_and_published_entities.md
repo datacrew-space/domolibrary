@@ -629,7 +629,7 @@ sequenceDiagram
 ### Creating Publications
 
 ```python
-from domolibrary.classes.DomoInstanceConfig import DomoPublication
+from domolibrary.classes.DomoEverywhere.core import DomoPublication
 
 async def create_new_publication():
     """Create a publication on publisher instance"""
