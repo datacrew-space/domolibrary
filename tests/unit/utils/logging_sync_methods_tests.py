@@ -2,6 +2,7 @@
 
 import cl.logger as cl_logger_module
 import pytest
+
 from domolibrary.utils.logging import get_colored_logger
 from domolibrary.utils.logging.colored_logger import ColoredLogger
 

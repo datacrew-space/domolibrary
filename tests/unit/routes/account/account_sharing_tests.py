@@ -7,8 +7,10 @@ Tests require real API credentials via environment variables.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.routes.account import (
     AccountAccess,
     AccountAccess_v1,
@@ -18,7 +20,6 @@ from domolibrary.routes.account import (
     share_account,
     share_account_v1,
 )
-from dotenv import load_dotenv
 
 # Setup authentication for tests
 

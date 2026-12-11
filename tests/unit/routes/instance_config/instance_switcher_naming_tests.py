@@ -12,6 +12,7 @@ import inspect
 from typing import get_type_hints
 
 import pytest
+
 from domolibrary.routes.instance_config.instance_switcher import (
     InstanceSwitcher_CRUD_Error,
     InstanceSwitcher_GET_Error,

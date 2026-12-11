@@ -5,12 +5,13 @@ Tests repository/sandbox retrieval and operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoSandbox import DomoRepository
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.sandbox import Sandbox_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

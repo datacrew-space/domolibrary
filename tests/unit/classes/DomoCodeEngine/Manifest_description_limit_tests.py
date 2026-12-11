@@ -11,6 +11,7 @@ returns an anonymous 400.
 """
 
 import pytest
+
 from domolibrary.classes.DomoCodeEngine.Manifest import (
     MAX_FUNCTION_DESCRIPTION_LEN,
     CodeEngineManifest,

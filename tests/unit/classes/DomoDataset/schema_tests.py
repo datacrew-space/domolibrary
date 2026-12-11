@@ -5,13 +5,14 @@ Following the DomoUser.py test pattern
 
 import os
 
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 from domolibrary.classes.DomoDataset.schema import (
     DatasetSchema_Types,
     DomoDataset_Schema,
     DomoDataset_Schema_Column,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

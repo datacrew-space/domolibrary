@@ -39,7 +39,6 @@ from dataclasses import dataclass
 from ...client.context import RouteContext
 from .definition import AppStudioDefinition
 
-
 # ============================================================================
 # Style Preset dataclass
 # ============================================================================

@@ -1,7 +1,7 @@
 """Unit test for DomoCard.Datasets manager (no credentials needed)"""
 
-import domolibrary.classes.DomoCard as dmdc
 import domolibrary.auth as dmda
+import domolibrary.classes.DomoCard as dmdc
 
 
 def test_card_datasets_initialization():

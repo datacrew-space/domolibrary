@@ -10,6 +10,7 @@ import types
 from unittest.mock import MagicMock
 
 import pytest
+
 from domolibrary.base import PublishResolver
 
 

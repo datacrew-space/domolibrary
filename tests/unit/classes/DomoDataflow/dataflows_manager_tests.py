@@ -7,9 +7,10 @@ import importlib
 import inspect
 import pkgutil
 
+import pytest
+
 import domolibrary.classes as classes_pkg
 import domolibrary.classes.DomoDataflow as dataflow_pkg
-import pytest
 from domolibrary.base import DomoManager
 from domolibrary.classes.DomoDataflow import DomoDataflow, DomoDataflows
 from domolibrary.client.response import ResponseGetData

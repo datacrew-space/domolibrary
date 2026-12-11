@@ -12,7 +12,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Sentinel for "explicitly None entity" (distinct from default-None param)
 # ---------------------------------------------------------------------------

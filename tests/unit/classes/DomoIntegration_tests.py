@@ -5,12 +5,13 @@ Tests integration retrieval and operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.base.exceptions import RouteError
 from domolibrary.classes.DomoIntegration import DomoIntegration
 from domolibrary.client.context import RouteContext
-from dotenv import load_dotenv
 
 load_dotenv()
 

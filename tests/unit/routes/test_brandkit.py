@@ -5,10 +5,11 @@ Tests color palette creation, activation, retrieval, and deletion.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import brandkit as brandkit_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import brandkit as brandkit_routes
 
 load_dotenv()
 

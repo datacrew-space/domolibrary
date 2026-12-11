@@ -20,7 +20,6 @@ from ...client.response import ResponseGetData
 from ...routes import filesets as fileset_routes
 from .access_controller import DomoFilesetAccessController
 
-
 # ---------------------------------------------------------------------------
 # DomoFileset – single fileset entity  # noqa: RUF003
 # ---------------------------------------------------------------------------

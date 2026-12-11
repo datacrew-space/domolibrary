@@ -8,9 +8,11 @@ Tests require real API credentials via environment variables.
 import datetime as dt
 import os
 
-import domolibrary.auth as dmda
 import pandas as pd
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.routes.account import (
     AccountSharing_Error,
     create_oauth_account,
@@ -33,7 +35,6 @@ from domolibrary.routes.account import (
 )
 from domolibrary.routes.account.access import AccountAccess
 from domolibrary.utils.logging import get_colored_logger
-from dotenv import load_dotenv
 
 # Module-level variable to share state between test_cell_9 and test_cell_10
 _created_oauth_account_id = None

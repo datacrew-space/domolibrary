@@ -24,9 +24,10 @@ __all__ = [
     "generate_lineage_report",
 ]
 
-import httpx
 from dataclasses import dataclass, field
 from typing import Any
+
+import httpx
 
 from ...auth import DomoAuth
 from ...base.exceptions import DomoError

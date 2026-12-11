@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-
 from domolibrary.classes.DomoDataflow.gui import (
     TILE_H,
     TILE_W,
@@ -21,7 +20,6 @@ from domolibrary.classes.DomoDataflow.layout_optimizer import (
     standardize_tile_colors,
     topological_layout,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers — lightweight action stub

@@ -9,8 +9,8 @@ from typing import Any
 
 from cl.client.extractors import EntityExtractor, ResultProcessor
 from cl.client.models import (
-    LogEntity,
     HTTPDetails,
+    LogEntity,
 )
 
 from ...client import response as rgd

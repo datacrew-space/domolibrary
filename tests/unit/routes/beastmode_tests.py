@@ -5,11 +5,12 @@ Tests BeastMode search, retrieval, locking, and association with cards/datasets/
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.routes import beastmode as beastmode_routes
 from domolibrary.utils import chunk_execution as dmce
-from dotenv import load_dotenv
 
 load_dotenv()
 

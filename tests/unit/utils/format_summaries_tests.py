@@ -2,9 +2,10 @@
 
 from types import SimpleNamespace
 
+from onepasswordconnectsdk.models import Field, Item
+
 from domolibrary.integrations.auth.onepassword import format_item
 from domolibrary.integrations.graphs.mermaid import MermaidDiagram
-from onepasswordconnectsdk.models import Field, Item
 
 
 def _item() -> Item:

@@ -6,8 +6,9 @@ tenant that drops v2 (or v1) is caught here. Needs DOMO_INSTANCE and DOMO_ACCESS
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.routes.dataflow.magic_etl_tile_documentation import (
     get_magic_etl_tile_documentation,
     get_magic_etl_tile_documentation_v1,

@@ -1,6 +1,6 @@
 from .core import DomoWorkflow, DomoWorkflow_DeployedVersionError, DomoWorkflows
-from .design import DomoWorkflow_Design
 from .definition import DomoWorkflow_Definition
+from .design import DomoWorkflow_Design
 from .parameter import DomoWorkflow_Parameter
 from .tile import (
     DomoWorkflow_Edge,

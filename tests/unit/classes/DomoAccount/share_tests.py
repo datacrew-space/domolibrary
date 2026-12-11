@@ -13,8 +13,9 @@ widened one.
 
 from __future__ import annotations
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoAccount import DomoAccount_Default, DomoAccount_OAuth
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import account as account_routes

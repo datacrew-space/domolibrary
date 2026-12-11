@@ -4,8 +4,9 @@ Comprehensive tests for domolibrary.client.auth using the test harness.
 
 import os
 
-import domolibrary.auth as dmda
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 
 load_dotenv()
 

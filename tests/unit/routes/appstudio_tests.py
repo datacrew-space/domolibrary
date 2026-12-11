@@ -5,10 +5,11 @@ Tests AppStudio retrieval, access, and sharing functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import appstudio as appstudio_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import appstudio as appstudio_routes
 
 load_dotenv()
 

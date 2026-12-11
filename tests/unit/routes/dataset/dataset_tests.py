@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import os
 
-import domolibrary.auth as dmda
 import pandas as pd
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import datacenter as datacenter_routes
 from domolibrary.routes import dataset as dataset_routes
-from dotenv import load_dotenv
 
 load_dotenv()
 

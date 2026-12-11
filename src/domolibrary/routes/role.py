@@ -11,9 +11,9 @@ from ..utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
     LogDecoratorConfig,
+    get_colored_logger,
     log_call,
 )
-from ..utils.logging import get_colored_logger
 
 logger = get_colored_logger()
 

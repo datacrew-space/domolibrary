@@ -13,7 +13,6 @@ from domolibrary.classes.DomoDataset.data_model_definition import (
 )
 from domolibrary.integrations.osi import DataModelConverter, OsiSemanticModel
 
-
 # ---------------------------------------------------------------------------
 # Fake helpers
 # ---------------------------------------------------------------------------

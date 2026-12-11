@@ -5,12 +5,13 @@ Tests publication retrieval and operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoEverywhere import DomoPublication
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.publish import GET_Publish_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

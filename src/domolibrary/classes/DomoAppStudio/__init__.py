@@ -10,8 +10,8 @@ from .definition import (
     DomoAppStudio_ViewsManager,
 )
 from .styling_optimizer import (
-    AppStudioStylePreset,
     PRESETS,
+    AppStudioStylePreset,
     apply_preset_to_definition,
     apply_preset_to_layout,
     get_preset_by_name,

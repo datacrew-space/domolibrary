@@ -7,10 +7,11 @@ and standards.
 
 import os
 
-import domolibrary.classes.DomoAccount.account_default as dmac
-import domolibrary.auth as dmda
-import domolibrary.routes.account as account_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoAccount.account_default as dmac
+import domolibrary.routes.account as account_routes
 
 load_dotenv()
 

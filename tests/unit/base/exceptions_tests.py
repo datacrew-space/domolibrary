@@ -5,10 +5,11 @@ Tests exception creation, error messages, and exception handling.
 
 import os
 
-import domolibrary.auth as dmda
-import domolibrary.base.exceptions as dmde
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.base.exceptions as dmde
 
 load_dotenv()
 

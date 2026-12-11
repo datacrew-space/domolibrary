@@ -22,6 +22,8 @@ Example usage:
 import os
 
 import pytest
+from dotenv import load_dotenv
+
 from domolibrary.auth import DomoTokenAuth
 from domolibrary.classes.DomoCodeEngine import (
     CodeEngineManifest,
@@ -29,7 +31,6 @@ from domolibrary.classes.DomoCodeEngine import (
 )
 from domolibrary.routes.codeengine import upload_package_version
 from domolibrary.routes.codeengine.exceptions import CodeEngine_CRUD_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

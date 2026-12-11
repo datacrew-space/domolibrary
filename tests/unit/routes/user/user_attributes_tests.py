@@ -5,15 +5,16 @@ Tests user attribute retrieval, creation, update, and deletion functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.routes.user import (
     UserAttributes_IssuerType,
     get_user_attribute_by_id,
     get_user_attributes,
     update_user_attribute,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

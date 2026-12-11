@@ -5,11 +5,12 @@ Tests account retrieval and manager operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoAccount import DomoAccount, DomoAccounts
 from domolibrary.client.context import RouteContext
-from dotenv import load_dotenv
 
 load_dotenv()
 

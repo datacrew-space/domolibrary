@@ -2,6 +2,7 @@ import importlib
 import importlib.util
 
 import pytest
+
 from domolibrary.integrations.agents import script_analyzer
 from domolibrary.integrations.agents.script_analyzer import script_analyzer_graph
 from domolibrary.integrations.agents.script_analyzer.errors import (

@@ -5,9 +5,10 @@ Tests instance switcher mapping configuration and management.
 
 import os
 
-import domolibrary.classes.DomoInstanceConfig.instance_switcher as instance_switcher
-import domolibrary.auth as dmda
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoInstanceConfig.instance_switcher as instance_switcher
 
 load_dotenv()
 

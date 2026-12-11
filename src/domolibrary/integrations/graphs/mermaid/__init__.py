@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from .mermaid_node import MermaidNode, _resolve_entity_name
-from .mermaid_relationship import MermaidRelationship
-from .mermaid_diagram import MermaidDiagram
+from .column_relationship_erd_converter import ColumnRelationshipERConverter
 from .mermaid_converter import MermaidConverter
+from .mermaid_diagram import MermaidDiagram
 from .mermaid_erd import (
     MermaidERColumn,
+    MermaidERDiagram,
     MermaidEREntity,
     MermaidERRelationship,
-    MermaidERDiagram,
 )
-from .column_relationship_erd_converter import ColumnRelationshipERConverter
+from .mermaid_node import MermaidNode, _resolve_entity_name
+from .mermaid_relationship import MermaidRelationship
 
 __all__ = [
     "ColumnRelationshipERConverter",

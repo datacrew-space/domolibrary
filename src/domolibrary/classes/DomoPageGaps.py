@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import httpx
 from dataclasses import dataclass, field
 from typing import Any
+
+import httpx
 
 from ..auth import DomoAuth
 from ..client.context import RouteContext

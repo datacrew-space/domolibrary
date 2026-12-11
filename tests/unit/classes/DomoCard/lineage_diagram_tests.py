@@ -9,11 +9,12 @@ federated entities, published entities, and cross-instance scenarios.
 import os
 from pathlib import Path
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoCard import DomoCard
 from domolibrary.integrations.graphs import MermaidDiagram
-from dotenv import load_dotenv
 
 load_dotenv()
 

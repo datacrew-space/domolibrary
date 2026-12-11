@@ -9,11 +9,12 @@ Covers:
 
 import os
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoInstanceConfig.authentication_policies as auth_pol_cls
 import domolibrary.routes.instance_config.authentication_policies as auth_pol_routes
-import pytest
-from dotenv import load_dotenv
 
 load_dotenv()
 

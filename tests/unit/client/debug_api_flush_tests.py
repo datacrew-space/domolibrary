@@ -11,9 +11,10 @@ test here can reach a network.
 
 import socket
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.client import get_data as gd
 from domolibrary.utils.logging import flush_logs, set_domolibrary_logger
 

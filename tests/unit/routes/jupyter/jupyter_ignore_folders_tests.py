@@ -2,10 +2,10 @@
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
 from dotenv import load_dotenv
 
+import domolibrary.auth as dmda
 from domolibrary.routes.jupyter.content import _jupyter_item_name_is_hidden
 
 load_dotenv()

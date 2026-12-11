@@ -7,11 +7,15 @@ from ..base import exceptions as dmde
 from ..base.base import DomoEnumMixin
 from ..client import (
     get_data as gd,
+)
+from ..client import (
     response as rgd,
 )
 from ..client.context import RouteContext
 from ..utils import (
     convert as dmcv,
+)
+from ..utils import (
     enums as dmue,
 )
 from ..utils.logging import (

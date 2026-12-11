@@ -4,8 +4,9 @@ update_dataset_properties, get_datasets_by_ids, query_view_preview.
 
 from __future__ import annotations
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import dataset as dataset_routes

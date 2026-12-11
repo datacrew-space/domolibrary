@@ -73,13 +73,13 @@ functions can accept `DomoAuth` and work with any auth subclass.
 from .base import DomoAuth
 from .developer import DomoDeveloperAuth
 from .full import DomoFullAuth
-from .jupyter import DomoJupyterAuth, DomoJupyterFullAuth, DomoJupyterTokenAuth
 from .infisical import (
     InfisicalCliError,
     InfisicalCliNotFoundError,
     InfisicalNotLoggedInError,
     infisical_provider,
 )
+from .jupyter import DomoJupyterAuth, DomoJupyterFullAuth, DomoJupyterTokenAuth
 from .secrets_provider import (
     RecursiveSecretsProviderError,
     SecretNotFoundError,

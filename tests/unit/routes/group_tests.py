@@ -6,9 +6,11 @@ Tests group CRUD operations, membership management, and visibility toggles.
 import datetime as dt
 import os
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
-import pytest
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.group import (
     GroupType_Enum,
@@ -23,7 +25,6 @@ from domolibrary.routes.group import (
     toggle_system_group_visibility,
     update_group_membership,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

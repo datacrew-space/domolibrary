@@ -5,13 +5,14 @@ Tests card retrieval, sharing, collections, and error handling.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoCard import DomoCard
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.card import CardApiError, CardSearch_NotFoundError
-from dotenv import load_dotenv
 
 load_dotenv()
 

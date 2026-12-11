@@ -29,7 +29,7 @@ __all__ = [
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ...base.exceptions import RouteError
 from ...utils.logging import get_colored_logger

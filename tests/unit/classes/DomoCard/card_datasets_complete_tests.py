@@ -1,7 +1,7 @@
 """Test DomoCard_DatasetsManager.get() method works correctly"""
 
-import domolibrary.classes.DomoCard as dmdc
 import domolibrary.auth as dmda
+import domolibrary.classes.DomoCard as dmdc
 
 
 def test_card_datasets_get_caching():

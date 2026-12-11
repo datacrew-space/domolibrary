@@ -5,10 +5,11 @@ Tests sandbox repository retrieval functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import sandbox as sandbox_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import sandbox as sandbox_routes
 
 load_dotenv()
 

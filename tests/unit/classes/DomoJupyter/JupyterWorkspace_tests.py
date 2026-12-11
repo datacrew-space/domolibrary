@@ -16,8 +16,10 @@ if "CL_DEFAULT_LOG_PATH" not in os.environ:
 
 from types import SimpleNamespace
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoJupyter import DomoJupyterWorkspace, DomoJupyterWorkspaces
 from domolibrary.classes.DomoJupyter.Jupyter import (
     _disk_relative_under_remote,
@@ -28,7 +30,6 @@ from domolibrary.classes.DomoJupyter.Jupyter import (
 from domolibrary.client import response as rgd
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.jupyter.exceptions import Jupyter_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

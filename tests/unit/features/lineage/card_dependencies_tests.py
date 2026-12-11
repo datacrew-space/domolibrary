@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 import pytest_asyncio
+
 from domolibrary.classes.DomoCard import DomoCard
 
 CARD_ID = "5426091139"

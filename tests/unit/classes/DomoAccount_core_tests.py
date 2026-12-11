@@ -7,14 +7,15 @@ with route functions according to domolibrary design patterns.
 
 import os
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.routes.account as account_routes
-import pytest
 from domolibrary.classes.DomoAccount import (
     DomoAccount,
     DomoAccounts,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

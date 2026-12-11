@@ -6,10 +6,11 @@ Note: Bootstrap routes require DomoFullAuth, not DomoTokenAuth.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import bootstrap as bootstrap_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import bootstrap as bootstrap_routes
 
 load_dotenv()
 

@@ -14,13 +14,14 @@ import inspect
 import pkgutil
 from unittest.mock import MagicMock
 
+import pytest
+
 import domolibrary.auth as dmda
 import domolibrary.classes as dmcl
-import pytest
 from domolibrary.base.entities import DomoEntity
-from domolibrary.classes.DomoAccount.core import DomoAccount
 from domolibrary.classes.DomoAccount.account_default import DomoAccount_Default
 from domolibrary.classes.DomoAccount.account_oauth import DomoAccount_OAuth
+from domolibrary.classes.DomoAccount.core import DomoAccount
 from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
 
 

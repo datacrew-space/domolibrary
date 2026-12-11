@@ -21,6 +21,8 @@ from ...auth import DomoAuth
 from ...base import (
     DomoBase,
     DomoManager,
+)
+from ...base import (
     exceptions as dmde,
 )
 from ...client import (

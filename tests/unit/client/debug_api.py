@@ -2,9 +2,10 @@
 
 import os
 
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 from domolibrary.client import get_data as gd
-from dotenv import load_dotenv
 
 load_dotenv()
 

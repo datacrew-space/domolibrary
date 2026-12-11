@@ -5,12 +5,13 @@ Tests CodeEngine package retrieval and operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoCodeEngine import DomoCodeEngine_Package
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.codeengine.exceptions import CodeEngine_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

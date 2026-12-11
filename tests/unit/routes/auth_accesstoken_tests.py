@@ -5,11 +5,12 @@ Tests access token creation, retrieval, and revocation functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pandas as pd
 import pytest
-from domolibrary.routes import access_token as access_token_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import access_token as access_token_routes
 
 load_dotenv()
 

@@ -5,10 +5,11 @@ Tests datacenter search filter generation and utility functions.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import datacenter as datacenter_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import datacenter as datacenter_routes
 
 load_dotenv()
 

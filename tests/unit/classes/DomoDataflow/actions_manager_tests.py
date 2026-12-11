@@ -5,10 +5,11 @@ Tests actions manager functionality and computed properties.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoDataflow import DomoDataflow, DomoDataflow_Actions
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.classes.DomoDataflow import DomoDataflow, DomoDataflow_Actions
 
 load_dotenv()
 

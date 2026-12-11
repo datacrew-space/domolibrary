@@ -6,8 +6,8 @@ sys.path.insert(0, "src")
 
 from dataclasses import fields
 
-from domolibrary.classes.DomoDataset.stream import DomoStream
 from domolibrary.auth import DomoTokenAuth
+from domolibrary.classes.DomoDataset.stream import DomoStream
 
 
 def test_stream_account_field_definition():

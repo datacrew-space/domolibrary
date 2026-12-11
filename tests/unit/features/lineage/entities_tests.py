@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 import pytest_asyncio
+
 from domolibrary.classes.DomoCard import DomoCard
 from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.classes.DomoPage import DomoPage

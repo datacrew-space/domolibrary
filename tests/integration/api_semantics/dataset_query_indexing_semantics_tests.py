@@ -16,6 +16,7 @@ import pandas as pd
 import pytest
 from cl import CrewLogger
 from cl.client.enums import LogLevel
+
 from domolibrary.classes.DomoDataset import DomoDataset
 from domolibrary.routes import dataset as dataset_routes
 from domolibrary.routes.dataset.exceptions import DatasetNotFoundError

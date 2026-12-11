@@ -1,9 +1,10 @@
 """Test that notebook import patterns work"""
 
-import domolibrary.auth as dmda
-import domolibrary.classes.DomoCard as dmdc
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoCard as dmdc
 
 load_dotenv()
 

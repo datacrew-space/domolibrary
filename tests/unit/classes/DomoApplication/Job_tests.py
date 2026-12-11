@@ -5,14 +5,15 @@ Tests application job retrieval and operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoApplication import DomoJob
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.application import (
     Application_GET_Error,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

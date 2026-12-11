@@ -308,10 +308,10 @@ async def test_get_by_page_returns_list_of_domo_beast_modes(mock_auth):
 @pytest.mark.asyncio
 async def test_card_beast_modes_manager_get_delegates_to_beastmodes(mock_auth):
     """DomoCard_BeastModesManager.get should call DomoBeastModes.get_by_card."""
+    from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
     from domolibrary.classes.DomoCard.manager_beastmodes import (
         DomoCard_BeastModesManager,
     )
-    from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
 
     fake_bm = DomoBeastMode(
         id="10",

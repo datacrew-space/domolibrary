@@ -1,6 +1,7 @@
 __all__ = ["DomoAccount", "DomoAccounts", "DomoAccounts_NoAccount"]
 
 
+import contextlib
 from dataclasses import dataclass
 from typing import Any
 
@@ -12,6 +13,8 @@ from ...base.entities import DomoManager
 from ...client.context import RouteContext
 from ...routes import (
     account as account_routes,
+)
+from ...routes import (
     datacenter as datacenter_routes,
 )
 from ...routes.datacenter.exceptions import SearchDatacenterNoResultsFoundError
@@ -24,7 +27,6 @@ from .account_default import (
 )
 from .account_oauth import DomoAccount_OAuth
 from .config import AccountConfig
-import contextlib
 
 logger = get_colored_logger()
 

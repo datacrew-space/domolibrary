@@ -6,8 +6,10 @@ Tests dataset CRUD operations, data queries, schema management, and manager oper
 import os
 from unittest.mock import AsyncMock
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoDataset import DomoDataset, DomoDatasets
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
@@ -16,7 +18,6 @@ from domolibrary.routes.dataset.exceptions import (
     Dataset_GET_Error,
     DatasetNotFoundError,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

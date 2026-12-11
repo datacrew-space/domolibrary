@@ -5,11 +5,12 @@ Tests enterprise app design retrieval, version management, and permissions.
 
 import os
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
-import pytest
 from domolibrary.routes import enterprise_apps as enterprise_apps_routes
-from dotenv import load_dotenv
 
 load_dotenv()
 

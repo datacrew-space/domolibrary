@@ -5,10 +5,11 @@ Tests page retrieval and definition functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import page as page_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import page as page_routes
 
 load_dotenv()
 

@@ -12,9 +12,10 @@ network is required.
 
 import asyncio
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.client import get_data as gd
 from domolibrary.client.cached_transport import CachedAsyncHTTPTransport
 from domolibrary.client.context import RouteContext

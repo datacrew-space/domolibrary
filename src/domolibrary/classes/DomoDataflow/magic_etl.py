@@ -8,8 +8,8 @@ import httpx
 
 from ...client.context import RouteContext
 from ...routes import dataflow as dataflow_routes
-from .core import DomoDataflow
 from ...utils.logging import get_colored_logger
+from .core import DomoDataflow
 
 logger = get_colored_logger()
 

@@ -2,10 +2,11 @@
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoGroup import DomoGroup, DomoGroups
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.classes.DomoGroup import DomoGroup, DomoGroups
 
 load_dotenv()
 

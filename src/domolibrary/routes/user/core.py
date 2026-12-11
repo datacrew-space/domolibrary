@@ -23,6 +23,8 @@ import asyncio
 from ...auth import DomoAuth
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
@@ -34,6 +36,7 @@ from ...utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
     LogDecoratorConfig,
+    get_colored_logger,
     log_call,
 )
 from .exceptions import (
@@ -42,7 +45,6 @@ from .exceptions import (
     User_CRUD_Error,
     User_GET_Error,
 )
-from ...utils.logging import get_colored_logger
 
 logger = get_colored_logger()
 

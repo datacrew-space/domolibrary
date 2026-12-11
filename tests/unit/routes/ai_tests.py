@@ -5,10 +5,11 @@ Tests LLM text generation, summarization, and dataset AI readiness functionality
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import ai as ai_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import ai as ai_routes
 
 load_dotenv()
 

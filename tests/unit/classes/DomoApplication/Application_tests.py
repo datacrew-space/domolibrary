@@ -5,10 +5,11 @@ Updated to work with current codebase.
 
 import os
 
-import domolibrary.auth as dmda
-import domolibrary.routes.application as application_routes
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.routes.application as application_routes
 
 load_dotenv()
 

@@ -40,10 +40,10 @@ Enums:
 # Import all functions and classes for backward compatibility
 from .collections import (
     Collection_Permission_Enum,
+    check_user_edit_permission,
     create_collection,
     create_collection_and_datastore,
     delete_collection,
-    check_user_edit_permission,
     get_collection_by_id,
     get_collection_permissions,
     get_collections,
@@ -58,8 +58,8 @@ from .datastores import (
     create_datastore,
     delete_datastore,
     get_collections_from_datastore,
-    get_datastore_cards,
     get_datastore_by_id,
+    get_datastore_cards,
     get_datastores,
     update_datastore,
 )

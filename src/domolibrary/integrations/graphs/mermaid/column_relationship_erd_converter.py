@@ -20,11 +20,11 @@ from ....classes.subentity import (
 )
 from .mermaid_erd import (
     CARDINALITY_ONE_TO_ONE,
+    TRANSFORMATION_CARDINALITY,
     MermaidERColumn,
     MermaidERDiagram,
     MermaidEREntity,
     MermaidERRelationship,
-    TRANSFORMATION_CARDINALITY,
 )
 
 __all__ = ["ColumnRelationshipERConverter"]

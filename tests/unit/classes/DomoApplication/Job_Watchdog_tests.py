@@ -5,12 +5,13 @@ Updated to work with current codebase.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoApplication.Job_Watchdog import (
     Watchdog_ConfigFactory,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

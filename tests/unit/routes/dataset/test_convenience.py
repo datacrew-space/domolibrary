@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import domolibrary.auth as dmda
 import pandas as pd
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.dataset import convenience as conv
 from domolibrary.routes.dataset.exceptions import DatasetNotFoundError

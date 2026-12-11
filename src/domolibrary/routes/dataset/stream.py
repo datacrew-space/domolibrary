@@ -1,19 +1,20 @@
 from __future__ import annotations
 
+from ...auth import DomoAuth
+from ...base.exceptions import RouteError
+from ...client import (
+    get_data as gd,
+)
+from ...client import (
+    response as rgd,
+)
+from ...client.context import RouteContext
 from ...utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
     LogDecoratorConfig,
     log_call,
 )
-
-from ...auth import DomoAuth
-from ...base.exceptions import RouteError
-from ...client import (
-    get_data as gd,
-    response as rgd,
-)
-from ...client.context import RouteContext
 
 __all__ = [
     "Stream_CRUD_Error",

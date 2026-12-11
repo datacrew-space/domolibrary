@@ -5,11 +5,12 @@ Tests grant retrieval functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pandas as pd
 import pytest
-from domolibrary.routes import grant as grant_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import grant as grant_routes
 
 load_dotenv()
 

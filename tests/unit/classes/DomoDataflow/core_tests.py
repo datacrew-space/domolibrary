@@ -5,12 +5,13 @@ Tests dataflow retrieval and operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoDataflow import DomoDataflow
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.dataflow import GET_Dataflow_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

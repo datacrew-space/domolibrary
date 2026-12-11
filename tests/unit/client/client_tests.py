@@ -12,9 +12,11 @@ Tests for domolibrary.client functionality including:
 import os
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.base.exceptions import TransportError
 from domolibrary.client import get_data as gd
 from domolibrary.client.context import RouteContext
@@ -26,7 +28,6 @@ from domolibrary.client.get_data import (
 )
 from domolibrary.client.response import RequestMetadata, ResponseGetData
 from domolibrary.routes import user as user_routes
-from dotenv import load_dotenv
 
 load_dotenv()
 

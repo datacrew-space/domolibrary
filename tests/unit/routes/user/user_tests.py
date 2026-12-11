@@ -1,9 +1,10 @@
 import os
 
-import domolibrary.auth as dmda
-import domolibrary.routes.user as user_routes
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.routes.user as user_routes
 
 load_dotenv()
 

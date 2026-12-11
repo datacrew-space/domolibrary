@@ -5,15 +5,16 @@ Tests access token retrieval and manager operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoInstanceConfig.access_token import (
     DomoAccessToken,
     DomoAccessTokens,
 )
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.access_token import AccessToken_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

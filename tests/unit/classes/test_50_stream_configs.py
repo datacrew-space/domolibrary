@@ -1,9 +1,10 @@
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoDataset.stream import DomoStream
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.classes.DomoDataset.stream import DomoStream
 
 load_dotenv()
 

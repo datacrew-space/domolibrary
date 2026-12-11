@@ -7,8 +7,9 @@ tests skip.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.routes.codeengine import (
     get_codeengine_package_by_id,
     get_codeengine_package_by_id_and_version,

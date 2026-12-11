@@ -5,6 +5,8 @@ from __future__ import annotations
 from ...auth import DomoAuth
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
@@ -444,8 +446,8 @@ async def search_datasets(
         Datacenter_Filter_Field_Enum,
         generate_data_center_profile_body,
         generate_search_datacenter_filter,
-        generate_search_datacenter_filters,
         generate_search_datacenter_filter_search_term,
+        generate_search_datacenter_filters,
         search_datacenter,
     )
     from ..datacenter.exceptions import SearchDatacenterNoResultsFoundError

@@ -6,28 +6,28 @@ action dicts that match the Domo API response format.
 
 from domolibrary.classes.DomoDataflow.action import (
     DomoDataflow_Action_Base,
+    DomoDataflow_Action_ConcatFields,
+    DomoDataflow_Action_Constant,
+    DomoDataflow_Action_DateCalculator,
+    DomoDataflow_Action_Denormalizer,
+    DomoDataflow_Action_ExpressionEvaluator,
     DomoDataflow_Action_Filter,
     DomoDataflow_Action_GroupBy,
     DomoDataflow_Action_LoadFromVault,
     DomoDataflow_Action_MergeJoin,
     DomoDataflow_Action_Metadata,
+    DomoDataflow_Action_Normalizer,
+    DomoDataflow_Action_NumericCalculator,
     DomoDataflow_Action_PublishToVault,
+    DomoDataflow_Action_ReplaceString,
     DomoDataflow_Action_SelectValues,
+    DomoDataflow_Action_SplitColumn,
     DomoDataflow_Action_SplitJoin,
+    DomoDataflow_Action_TextFormatting,
     DomoDataflow_Action_UnionAll,
     DomoDataflow_Action_Unique,
-    DomoDataflow_Action_WindowAction,
-    DomoDataflow_Action_Constant,
-    DomoDataflow_Action_ExpressionEvaluator,
-    DomoDataflow_Action_ConcatFields,
-    DomoDataflow_Action_SplitColumn,
-    DomoDataflow_Action_ReplaceString,
-    DomoDataflow_Action_TextFormatting,
-    DomoDataflow_Action_DateCalculator,
-    DomoDataflow_Action_NumericCalculator,
     DomoDataflow_Action_ValueMapper,
-    DomoDataflow_Action_Normalizer,
-    DomoDataflow_Action_Denormalizer,
+    DomoDataflow_Action_WindowAction,
     DomoDataflow_Actions,
 )
 from domolibrary.classes.subentity import (
@@ -35,7 +35,6 @@ from domolibrary.classes.subentity import (
     ColumnRelationship,
     ColumnTransformationType,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

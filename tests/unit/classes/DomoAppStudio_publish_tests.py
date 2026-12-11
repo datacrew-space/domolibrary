@@ -1,6 +1,7 @@
 import os
 
 import pytest
+
 from domolibrary.auth import DomoTokenAuth
 from domolibrary.classes.DomoAppStudio import DomoAppStudio
 

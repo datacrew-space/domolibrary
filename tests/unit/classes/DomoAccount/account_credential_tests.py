@@ -7,9 +7,10 @@ authentication testing, password management, and access token operations.
 
 import os
 
-import domolibrary.classes.DomoAccount.account_credential as dmac
-import domolibrary.auth as dmda
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoAccount.account_credential as dmac
 
 load_dotenv()
 

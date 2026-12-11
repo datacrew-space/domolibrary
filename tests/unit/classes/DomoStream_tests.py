@@ -5,10 +5,11 @@ Tests the Stream class functionality including get_by_id and from_dict methods
 
 import os
 
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 from domolibrary.classes.DomoDataset.stream import DomoStream
 from domolibrary.routes.dataset.stream import Stream_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

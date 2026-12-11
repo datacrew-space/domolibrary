@@ -1,7 +1,7 @@
 """Test federated and published card classes using composition pattern"""
 
-import domolibrary.classes.DomoCard as dmdc
 import domolibrary.auth as dmda
+import domolibrary.classes.DomoCard as dmdc
 from domolibrary.base import FederationContext
 
 

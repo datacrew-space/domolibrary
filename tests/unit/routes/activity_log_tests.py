@@ -6,11 +6,12 @@ Tests activity log search and retrieval functionality.
 import datetime as dt
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.routes import activity_log as activity_log_routes
 from domolibrary.utils import convert
-from dotenv import load_dotenv
 
 load_dotenv()
 

@@ -10,9 +10,10 @@ __all__ = [
     "OsiSemanticModel",
 ]
 
-import yaml
 from dataclasses import dataclass, field
 from typing import Any
+
+import yaml
 
 
 def _domo_extension_block(domo_extensions: dict) -> list[dict]:

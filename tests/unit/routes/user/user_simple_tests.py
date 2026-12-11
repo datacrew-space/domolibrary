@@ -9,6 +9,7 @@ import inspect
 import os
 
 import pytest
+
 from domolibrary.auth import DomoTokenAuth
 
 # Import all user route functions to test they exist and are callable

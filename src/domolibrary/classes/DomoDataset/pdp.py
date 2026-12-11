@@ -10,9 +10,10 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from ...auth import DomoAuth
 from domolibrary.base.base import DomoEnumMixin
 from domolibrary.base.entities import DomoEntity, DomoSubEntity
+
+from ...auth import DomoAuth
 from ...client.context import RouteContext
 from ...routes import pdp as pdp_routes
 from ...routes.pdp.exceptions import PDP_GET_Error

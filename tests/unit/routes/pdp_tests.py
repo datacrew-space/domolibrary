@@ -5,9 +5,10 @@ Tests PDP-related functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 
 load_dotenv()
 

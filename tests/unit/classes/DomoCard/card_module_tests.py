@@ -1,7 +1,7 @@
 """Comprehensive test of DomoCard module structure"""
 
-import domolibrary.classes.DomoCard as dmdc
 import domolibrary.auth as dmda
+import domolibrary.classes.DomoCard as dmdc
 
 
 def test_module_structure():

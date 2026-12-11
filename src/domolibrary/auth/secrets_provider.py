@@ -9,8 +9,8 @@ by an explicit argument, else the ``DOMOLIBRARY_SECRETS_PROVIDER`` setting, else
 import functools
 import importlib
 import os
-from contextvars import ContextVar
 from collections.abc import Callable
+from contextvars import ContextVar
 from pathlib import Path
 
 from dotenv import dotenv_values

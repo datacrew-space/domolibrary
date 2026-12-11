@@ -5,13 +5,14 @@ Tests user retrieval, CRUD operations, and manager operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoUser import DomoUser, DomoUsers
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.user.exceptions import User_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 

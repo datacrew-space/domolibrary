@@ -5,6 +5,8 @@ from __future__ import annotations
 from ...auth import DomoAuth
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
@@ -15,7 +17,6 @@ from ...utils.logging import (
     log_call,
 )
 from .exceptions import MagicETLTileDocumentation_GET_Error
-
 
 __all__ = [
     "get_magic_etl_tile_documentation",

@@ -26,7 +26,6 @@ from .exceptions import (
     GET_PublishSubscriptions_Error,
 )
 
-
 __all__ = [
     "accept_invite_by_id",
     "accept_invite_by_id_v2",

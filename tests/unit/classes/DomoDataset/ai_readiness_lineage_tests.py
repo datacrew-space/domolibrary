@@ -25,7 +25,6 @@ from domolibrary.classes.DomoDataset.ai_readiness_lineage import (
     generate_lineage_report,
 )
 
-
 # ============================================================================
 # LineageEntityInfo Tests
 # ============================================================================

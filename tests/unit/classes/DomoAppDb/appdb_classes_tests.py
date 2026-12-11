@@ -6,9 +6,10 @@ session, so the real routes, response handling and entity builders run.
 
 import asyncio
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoAppDb import (
     AppDbCollection,
     AppDbCollections,

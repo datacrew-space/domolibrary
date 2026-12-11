@@ -8,6 +8,7 @@ transfer_to_user without making real API calls.
 from unittest.mock import MagicMock, patch
 
 import pytest
+
 from domolibrary.classes.DomoAlert import DomoAlert, DomoAlerts
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import alerts as alert_routes

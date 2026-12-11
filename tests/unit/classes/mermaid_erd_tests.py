@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 from domolibrary.classes.subentity import (
     ColumnDirectness,
     ColumnRelationship,
@@ -15,7 +14,6 @@ from domolibrary.integrations.graphs.mermaid import (
     MermaidEREntity,
     MermaidERRelationship,
 )
-
 
 # ---------------------------------------------------------------------------
 # MermaidERColumn tests

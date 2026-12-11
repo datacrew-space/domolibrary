@@ -3,6 +3,7 @@
 import json
 
 import pytest
+
 from domolibrary.classes.subentity import DomoTriggerSettings
 
 # Test data

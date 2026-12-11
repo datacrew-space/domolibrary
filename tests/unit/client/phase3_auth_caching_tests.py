@@ -2,11 +2,12 @@
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.client import get_data as gd
 from domolibrary.client.context import RouteContext
-from dotenv import load_dotenv
 
 load_dotenv()
 

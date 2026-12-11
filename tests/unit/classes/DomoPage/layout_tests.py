@@ -11,7 +11,6 @@ from domolibrary.classes.DomoPage.layout import (
 )
 from domolibrary.utils.DictDot import DictDot
 
-
 # ============================================================================
 # Fixtures: anonymized raw API responses for each content type
 # ============================================================================

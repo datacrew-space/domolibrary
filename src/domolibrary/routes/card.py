@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import warnings
-
 from enum import Enum
 
 from ..auth import DomoAuth
@@ -9,6 +8,8 @@ from ..base import exceptions as de
 from ..base.base import DomoEnumMixin
 from ..client import (
     get_data as gd,
+)
+from ..client import (
     response as rgd,
 )
 from ..client.context import RouteContext

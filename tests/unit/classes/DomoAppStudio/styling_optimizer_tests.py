@@ -8,12 +8,12 @@ import pytest
 
 from domolibrary.classes.DomoAppStudio.definition import AppStudioDefinition
 from domolibrary.classes.DomoAppStudio.styling_optimizer import (
-    AppStudioStylePreset,
     DENSE,
     EXECUTIVE,
     MINIMAL_DARK,
     MINIMAL_LIGHT,
     PRESETS,
+    AppStudioStylePreset,
     apply_preset_to_definition,
     apply_preset_to_layout,
     get_preset_by_name,
@@ -22,7 +22,6 @@ from domolibrary.classes.DomoPage.layout import (
     PageLayout,
 )
 from domolibrary.utils.DictDot import DictDot
-
 
 # ============================================================================
 # Fixtures: sample raw API data

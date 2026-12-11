@@ -10,8 +10,9 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
-import domolibrary.routes.dataset as dataset_routes
 import pytest
+
+import domolibrary.routes.dataset as dataset_routes
 from domolibrary.classes.DomoDataset import (
     DataModelTemplate,
     DomoDataset,

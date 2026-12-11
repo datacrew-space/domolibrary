@@ -5,10 +5,11 @@ Tests card retrieval and metadata functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import card as card_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.routes import card as card_routes
 
 load_dotenv()
 

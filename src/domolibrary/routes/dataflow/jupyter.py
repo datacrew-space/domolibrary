@@ -6,6 +6,8 @@ from ...auth import DomoAuth
 from ...base.exceptions import RouteError
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext

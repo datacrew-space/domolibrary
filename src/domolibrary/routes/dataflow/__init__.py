@@ -15,13 +15,13 @@ from .exceptions import (
     GET_Dataflow_Error,
     MagicETLTileDocumentation_GET_Error,
 )
-from .magic_etl_tile_documentation import (
-    get_magic_etl_tile_documentation,
-    get_magic_etl_tile_documentation_v1,
-)
 from .jupyter import (
     generate_search_dataflows_to_jupyter_workspaces_body,
     search_dataflows_to_jupyter_workspaces,
+)
+from .magic_etl_tile_documentation import (
+    get_magic_etl_tile_documentation,
+    get_magic_etl_tile_documentation_v1,
 )
 from .tags import (
     generate_tag_body,

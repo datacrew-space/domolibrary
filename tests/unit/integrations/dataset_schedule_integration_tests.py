@@ -89,12 +89,12 @@ def test_dataset_has_schedule_field():
 
 def test_dataset_schedule_initialization():
     """Test that Dataset initializes Schedule from raw data"""
+    from domolibrary.auth import DomoTokenAuth
     from domolibrary.classes.DomoDataset.dataset_default import DomoDataset_Default
     from domolibrary.classes.subentity.schedule import (
         DomoSchedule_Base,
         ScheduleFrequencyEnum,
     )
-    from domolibrary.auth import DomoTokenAuth
 
     # Create mock auth
     auth = DomoTokenAuth(domo_instance="test-instance", domo_access_token="test-token")

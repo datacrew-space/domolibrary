@@ -7,8 +7,9 @@ tests/unit/classes/collections_are_managers_tests.py.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoPage import DomoPage, DomoPages
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData

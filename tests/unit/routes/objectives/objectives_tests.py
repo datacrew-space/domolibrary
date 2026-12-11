@@ -7,8 +7,10 @@ Tests require real API credentials via environment variables.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.routes.objectives import (
     create_category,
     create_objective,
@@ -28,7 +30,6 @@ from domolibrary.routes.objectives import (
     get_team_objectives,
     update_objective,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

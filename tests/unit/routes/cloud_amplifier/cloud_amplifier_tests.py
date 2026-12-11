@@ -5,9 +5,11 @@ Tests Cloud Amplifier integration management, warehouses, databases, and metadat
 
 import os
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
-import pytest
 from domolibrary.routes.cloud_amplifier import (
     check_for_colliding_datasources,
     get_databases,
@@ -19,7 +21,6 @@ from domolibrary.routes.cloud_amplifier import (
     get_schemas,
     get_tables,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

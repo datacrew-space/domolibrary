@@ -11,13 +11,14 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from dotenv import load_dotenv
+
 from domolibrary.auth import DomoTokenAuth
 from domolibrary.classes.DomoCard import DomoCard
 from domolibrary.classes.DomoDataset import DomoDataset
 from domolibrary.classes.DomoDataset.view import DomoDatasetView
 from domolibrary.classes.DomoPage import DomoPage
 from domolibrary.integrations.graphs import MermaidDiagram
-from dotenv import load_dotenv
 
 CARD_ID = "5494334942"
 VIEW_DATASET_ID = "491079cb-cea7-40a8-b2d9-67b0c3f1c5f3"

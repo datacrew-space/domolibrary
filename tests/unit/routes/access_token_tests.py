@@ -1,9 +1,10 @@
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.utils.logging import get_colored_logger
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.utils.logging import get_colored_logger
 
 # import domolibrary.routes.access_token as access_token_routes
 

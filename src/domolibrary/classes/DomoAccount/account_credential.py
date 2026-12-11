@@ -19,10 +19,10 @@ from ...auth import DomoAuth, DomoFullAuth, DomoTokenAuth
 from ...base.exceptions import AuthError, ClassError, DomoError
 from ...client.context import RouteContext
 from ...utils import convert as dmcv
+from ...utils.logging import get_colored_logger
 from ..DomoInstanceConfig.access_token import DomoAccessToken
 from ..DomoUser import DomoUser, DomoUsers
 from .account_default import DomoAccount_Default
-from ...utils.logging import get_colored_logger
 
 logger = get_colored_logger()
 

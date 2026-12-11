@@ -5,10 +5,11 @@ Tests core functionality following domolibrary design patterns.
 
 import os
 
-import domolibrary.classes.DomoUser as dmdu
-import domolibrary.auth as dmda
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoUser as dmdu
 
 load_dotenv()
 

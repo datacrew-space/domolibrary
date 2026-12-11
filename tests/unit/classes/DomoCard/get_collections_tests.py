@@ -6,9 +6,10 @@ session, so the real route, AppDbCollections manager and entity builders run.
 
 import asyncio
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoAppDb import AppDbCollection
 from domolibrary.classes.DomoCard.card_default import DomoCard_Default
 from domolibrary.client.context import RouteContext

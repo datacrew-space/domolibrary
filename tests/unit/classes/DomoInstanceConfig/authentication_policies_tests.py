@@ -4,12 +4,13 @@ Tests for PasswordPolicies class (DomoInstanceConfig/authentication_policies.py)
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoInstanceConfig.authentication_policies import (
     PasswordPolicies,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 

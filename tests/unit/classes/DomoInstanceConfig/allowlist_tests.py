@@ -25,10 +25,11 @@ Note:
 
 import os
 
-import domolibrary.classes.DomoInstanceConfig.allowlist as allowlist_module
-import domolibrary.auth as dmda
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoInstanceConfig.allowlist as allowlist_module
 
 assert load_dotenv()
 

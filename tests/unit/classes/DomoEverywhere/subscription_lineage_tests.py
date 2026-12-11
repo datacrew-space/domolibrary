@@ -11,8 +11,9 @@ from __future__ import annotations
 import types
 from unittest.mock import AsyncMock, create_autospec
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
 from domolibrary.classes.DomoEverywhere.core import DomoPublication
 from domolibrary.classes.DomoEverywhere.lineage import DomoLineage_Subscription
 from domolibrary.client.context import RouteContext
