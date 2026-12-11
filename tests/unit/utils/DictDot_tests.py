@@ -5,10 +5,11 @@ Tests dictionary to object conversion functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.utils.DictDot import DictDot, split_str_to_obj
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.utils.DictDot import DictDot, split_str_to_obj
 
 load_dotenv()
 
@@ -47,4 +48,4 @@ async def test_cell_2(token_auth=token_auth):
 
     assert dd.domo_instance == "test_instance"
     assert dd.domo_username == "myemail"
-    assert dd.domo_password == "sample_password"
+    assert dd.domo_password == "sample_password"  # pragma: allowlist secret

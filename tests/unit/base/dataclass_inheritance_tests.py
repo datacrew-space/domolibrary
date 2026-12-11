@@ -7,6 +7,7 @@ which prevents recursion errors and maintains consistent equality behavior.
 """
 
 import pytest
+
 from domolibrary.auth import DomoFullAuth
 
 
@@ -16,7 +17,9 @@ def test_domouser_equality():
     from domolibrary.classes.DomoUser import DomoUser
 
     auth = DomoFullAuth(
-        domo_instance="test", domo_username="test", domo_password="test"
+        domo_instance="test",
+        domo_username="test",
+        domo_password="test",  # pragma: allowlist secret
     )
 
     user1 = DomoUser(auth=auth, id="1", raw={})
@@ -41,7 +44,9 @@ def test_domogroup_equality():
     from domolibrary.classes.DomoGroup.core import DomoGroup
 
     auth = DomoFullAuth(
-        domo_instance="test", domo_username="test", domo_password="test"
+        domo_instance="test",
+        domo_username="test",
+        domo_password="test",  # pragma: allowlist secret
     )
 
     group1 = DomoGroup(auth=auth, id="1", raw={})
