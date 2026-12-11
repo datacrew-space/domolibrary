@@ -23,7 +23,8 @@ from ..DomoGroup import core as dmg
 from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
 from .definition import DomoAppStudio_DefinitionManager, DomoAppStudio_ViewsManager
-from .styling_optimizer import get_preset_by_name, optimize_app
+from .style_presets import get_preset_by_name
+from .styling_optimizer import optimize_app
 
 
 class DomoAppStudio_GetError(ClassError):

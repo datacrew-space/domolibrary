@@ -33,6 +33,7 @@ from ...client.context import RouteContext
 from ...routes import appstudio as appstudio_routes
 from ...utils import DictDot as util_dd
 from ..DomoPage import core as dp_core
+from .style_presets import MINIMAL_LIGHT, AppStudioStylePreset
 
 
 def _to_plain(obj):
@@ -248,6 +249,38 @@ class AppStudioDefinition:
 
         return obj
 
+    def apply_preset(self, preset: AppStudioStylePreset) -> AppStudioDefinition:
+        """Apply a style preset to this definition.
+
+        Mutates the definition in-place and returns it for chaining.
+
+        Sets:
+            - nav_orientation
+            - show_domo_navigation
+            - show_logo
+            - show_title
+            - theme (updated with background_color, text_color and dark_mode)
+
+        Args:
+            preset: The style preset to apply.
+
+        Returns:
+            This definition, mutated in-place.
+        """
+        self.nav_orientation = preset.nav_orientation
+        self.show_domo_navigation = preset.show_domo_navigation
+        self.show_logo = preset.show_logo
+        self.show_title = preset.show_title
+
+        if self.theme is None:
+            self.theme = {}
+
+        self.theme["backgroundColor"] = preset.background_color
+        self.theme["textColor"] = preset.text_color
+        self.theme["darkMode"] = preset.dark_mode
+
+        return self
+
     def get_body(self) -> dict:
         body = {
             "dataAppId": self.data_app_id,
@@ -373,11 +406,6 @@ class DomoAppStudio_DefinitionManager(DomoSubEntity):
         Returns:
             The updated AppStudioDefinition.
         """
-        from .styling_optimizer import (
-            MINIMAL_LIGHT,
-            apply_preset_to_definition,
-        )
-
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         preset = preset or MINIMAL_LIGHT
@@ -385,7 +413,7 @@ class DomoAppStudio_DefinitionManager(DomoSubEntity):
         if not self.definition:
             await self.get(context=context)
 
-        apply_preset_to_definition(self.definition, preset)
+        self.definition.apply_preset(preset)
         await self.update(context=context)
 
         return self.definition
