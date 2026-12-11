@@ -43,101 +43,18 @@ from enum import Enum
 
 from ...base.base import DomoEnumMixin
 from ...base.exceptions import ClassError
-
-# Import base config class and exceptions - must be before registry setup
 from .account_configs._base import (
     AccountConfig_SerializationMismatchError,
     DomoAccount_Config,
 )
+from .account_configs._registry import (
+    _ACCOUNT_CONFIG_REGISTRY,
+    register_account_config,
+)
 
-# ============================================================================
-# Exceptions
-# ============================================================================
-
-
-class AccountConfig_UsesOauthError(ClassError):
-    def __init__(self, cls_instance, data_provider_type):
-        super().__init__(
-            cls_instance=cls_instance,
-            message=f"data provider type {data_provider_type} uses OAuth and therefore wouldn't return a Config object",
-        )
-
-
-class AccountConfig_ProviderTypeNotDefinedError(ClassError):
-    def __init__(self, cls_instance, data_provider_type):
-        super().__init__(
-            cls_instance=cls_instance,
-            message=f"data provider type {data_provider_type} not defined yet. Extend the AccountConfig class",
-        )
-
-
-# ============================================================================
-# Registry and Decorator
-# ============================================================================
-
-# Registry to store account config classes
-_ACCOUNT_CONFIG_REGISTRY: dict[str, type[DomoAccount_Config]] = {}
-
-# OAuth providers that don't have config classes
-_OAUTH_PROVIDERS = {"google-spreadsheets"}
-
-
-def register_account_config(data_provider_type: str):
-    """Decorator to register a DomoAccount_Config subclass.
-
-    Args:
-        data_provider_type: The data provider type identifier (e.g., 'snowflake')
-
-    Example:
-        @register_account_config('snowflake')
-        @dataclass
-        class DomoAccount_Config_Snowflake(DomoAccount_Config):
-            account: str = None
-            username: str = None
-            password: str = field(repr=False, default=None)
-            role: str = None
-    """
-
-    def decorator(cls: type[DomoAccount_Config]) -> type[DomoAccount_Config]:
-        _ACCOUNT_CONFIG_REGISTRY[data_provider_type] = cls
-        return cls
-
-    return decorator
-
-
-# ============================================================================
-# Base Classes
-# ============================================================================
-
-
-@dataclass
-class DomoAccount_NoConfig_OAuthError(DomoAccount_Config):
-    is_oauth: bool = True
-
-    def __super_init__(self):
-        raise AccountConfig_UsesOauthError(
-            cls_instance=self, data_provider_type=self.data_provider_type
-        )
-
-
-@dataclass
-class DomoAccount_NoConfig(DomoAccount_Config):
-    is_oauth: bool = False
-
-    def __super_init__(self):
-        raise AccountConfig_ProviderTypeNotDefinedError(
-            cls_instance=self, data_provider_type=self.data_provider_type
-        )
-
-
-# ============================================================================
-# Import platform-specific configurations to trigger registration
-# ============================================================================
-
-# Import all mappings from the account_configs subfolder
-# This triggers the @register_account_config decorators and populates _ACCOUNT_CONFIG_REGISTRY
-
-# Re-export all config classes for backwards compatibility
+# Importing the platform modules runs their @register_account_config decorators,
+# which fill _ACCOUNT_CONFIG_REGISTRY before AccountConfig is built from it.
+# The classes are also re-exported from this module.
 from .account_configs.aws import (
     DomoAccount_Config_AmazonS3,
     DomoAccount_Config_AmazonS3Advanced,
@@ -173,6 +90,60 @@ from .account_configs.snowflake import (
     DomoAccount_Config_SnowflakeUnloadAdvancedPartition,
     DomoAccount_Config_SnowflakeWriteback,
 )
+
+# ============================================================================
+# Exceptions
+# ============================================================================
+
+
+class AccountConfig_UsesOauthError(ClassError):
+    def __init__(self, cls_instance, data_provider_type):
+        super().__init__(
+            cls_instance=cls_instance,
+            message=f"data provider type {data_provider_type} uses OAuth and therefore wouldn't return a Config object",
+        )
+
+
+class AccountConfig_ProviderTypeNotDefinedError(ClassError):
+    def __init__(self, cls_instance, data_provider_type):
+        super().__init__(
+            cls_instance=cls_instance,
+            message=f"data provider type {data_provider_type} not defined yet. Extend the AccountConfig class",
+        )
+
+
+# ============================================================================
+# Registry
+# ============================================================================
+
+# OAuth providers that don't have config classes
+_OAUTH_PROVIDERS = {"google-spreadsheets"}
+
+
+# ============================================================================
+# Base Classes
+# ============================================================================
+
+
+@dataclass
+class DomoAccount_NoConfig_OAuthError(DomoAccount_Config):
+    is_oauth: bool = True
+
+    def __super_init__(self):
+        raise AccountConfig_UsesOauthError(
+            cls_instance=self, data_provider_type=self.data_provider_type
+        )
+
+
+@dataclass
+class DomoAccount_NoConfig(DomoAccount_Config):
+    is_oauth: bool = False
+
+    def __super_init__(self):
+        raise AccountConfig_ProviderTypeNotDefinedError(
+            cls_instance=self, data_provider_type=self.data_provider_type
+        )
+
 
 # ============================================================================
 # AccountConfig Enum (auto-built from registry)

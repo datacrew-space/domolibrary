@@ -37,7 +37,7 @@ For simple configurations where API keys follow standard camelCase → snake_cas
 ```python
 from dataclasses import dataclass, field
 from ._base import DomoAccount_Config
-from ..config import register_account_config
+from ._registry import register_account_config
 
 @register_account_config("my-connector")
 @dataclass

@@ -1,18 +1,11 @@
 """Quick test runner for allowlist tests"""
 
 import os
-import sys
-from pathlib import Path
-
-# Add project to path
-project_root = Path(__file__).parent
-sys.path.insert(0, str(project_root / "src"))
 
 # Set dummy env vars if not set
 os.environ.setdefault("DOMO_INSTANCE", "test-instance")
 os.environ.setdefault("DOMO_ACCESS_TOKEN", "test-token")
 
-# Import after path is set
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoInstanceConfig.allowlist as allowlist_module
 
