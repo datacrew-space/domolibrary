@@ -75,8 +75,10 @@ async def my_route_function(auth, **kwargs):
 - Use `get_colored_logger()` within modules for local logger instances
 """
 
+import contextlib
 import os
 import sys
+import weakref
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -201,9 +203,6 @@ __all__ = [
 
 # Registry of all ColoredLogger instances for level synchronization
 # Uses weak references so loggers can be garbage collected
-import weakref
-import contextlib
-
 _colored_logger_registry: list[weakref.ref] = []
 
 

@@ -1,12 +1,3 @@
-from __future__ import annotations
-
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
-
 """
 CodeEngine Core Route Functions
 
@@ -25,6 +16,7 @@ Enums:
     CodeEngine_Package_Parts: Enum for package parts parameter values
 """
 
+from __future__ import annotations
 
 from enum import Enum
 
@@ -32,9 +24,17 @@ from ...auth import DomoAuth
 from ...base.base import DomoEnumMixin
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
+from ...utils.logging import (
+    DomoEntityExtractor,
+    DomoEntityResultProcessor,
+    LogDecoratorConfig,
+    log_call,
+)
 from .exceptions import (
     CodeEngine_FunctionCallError,
     CodeEngine_GET_Error,

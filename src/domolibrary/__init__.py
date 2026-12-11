@@ -122,6 +122,8 @@ import tomllib
 from importlib import metadata
 from pathlib import Path
 
+from .base import entities, exceptions
+
 pyproject_path = Path(__file__).parent.parent.parent / "pyproject.toml"
 try:
     if pyproject_path.exists():
@@ -139,8 +141,6 @@ except (
     # Silently fall back to "unknown" if version cannot be determined
     # (async logging not available at module initialization level)
     __version__ = "unknown"
-
-from .base import entities, exceptions
 
 # Define what gets imported with "from domolibrary import *"
 __all__ = [

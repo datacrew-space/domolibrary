@@ -1,7 +1,3 @@
-from __future__ import annotations
-
-from typing import Any
-
 """
 Page CRUD Functions
 
@@ -16,13 +12,19 @@ Functions:
 
 """
 
+from __future__ import annotations
+
+from typing import Any
+
 from ...auth import DomoAuth
+from ...base.exceptions import RouteError
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...base.exceptions import RouteError
 from ...utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,

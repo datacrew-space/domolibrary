@@ -5,6 +5,7 @@ __all__ = [
     "SearchApiClientNotFoundError",
 ]
 
+import contextlib
 import datetime as dt
 from dataclasses import dataclass, field
 from typing import Any
@@ -28,12 +29,11 @@ from ...routes.instance_config.exceptions import (
     ApiClient_GET_Error,
     SearchApiClientNotFoundError,
 )
+from ...utils import chunk_execution as dmce
 from ...utils.logging import get_colored_logger
+from ..DomoUser import DomoUser
 
 logger = get_colored_logger()
-from ...utils import chunk_execution as dmce
-from ..DomoUser import DomoUser
-import contextlib
 
 
 @dataclass(eq=False)
