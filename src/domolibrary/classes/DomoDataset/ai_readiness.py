@@ -262,35 +262,26 @@ class DomoDataset_AI_Readiness(DomoSubEntity):
             "columns": [col.to_dict() for col in self.columns],
         }
 
-    async def populate_from_lineage(
+    async def apply_lineage_report(
         self,
-        max_depth: int = 5,
+        report: Any,
         *,
         context: RouteContext | None = None,
     ) -> DomoDataset_AI_Readiness:
-        """Auto-fill AI Readiness context based on dataset lineage.
+        """Auto-fill AI Readiness context from a lineage report.
 
-        Generates a lineage report for the parent dataset, then updates
-        this AI Readiness assessment's description with lineage context
-        and annotates column descriptions where possible.
+        Appends the report's lineage description to this assessment's
+        description and annotates column descriptions where possible.
+        Build the report with
+        `domolibrary.classes.DomoDataset.ai_readiness_lineage.generate_lineage_report`.
 
         Args:
-            max_depth: Maximum lineage depth for upstream traversal (default: 5)
+            report: An `AIReadinessLineageReport` for the parent dataset
             context: Optional RouteContext for API call configuration
 
         Returns:
             self with updated description and column annotations
         """
-        from .ai_readiness_lineage import generate_lineage_report
-
-        report = await generate_lineage_report(
-            auth=self.parent.auth,
-            dataset_id=self.parent.id,
-            max_depth=max_depth,
-            include_downstream=True,
-            context=context,
-        )
-
         lineage_description = report.to_description()
 
         # Append lineage context to existing description
@@ -321,24 +312,9 @@ class DomoDataset_AI_Readiness(DomoSubEntity):
     def from_dict(
         cls,
         data: dict,
-        parent=None,
-        parent_id: str | None = None,
-        auth=None,
+        parent,
     ) -> DomoDataset_AI_Readiness:
-        """Create a DomoDataset_AI_Readiness from a dictionary."""
-        if not parent and (not parent_id or not auth):
-            raise ValueError("Must provide either parent or (parent_id and auth)")
-
-        # Create a minimal parent if needed (for standalone creation)
-        if not parent:
-            from ...classes.DomoDataset.core import DomoDataset
-
-            parent = DomoDataset(
-                id=parent_id or data.get("datasetId", ""),
-                auth=auth,
-                raw={},
-            )
-
+        """Create a DomoDataset_AI_Readiness from a dictionary and its parent dataset."""
         instance = cls.from_parent(parent=parent)
         instance.dictionary_id = data.get("id")
         instance.dictionary_name = data.get("name")

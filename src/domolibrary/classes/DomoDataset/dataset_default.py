@@ -141,9 +141,13 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         Returns:
             True if the dataset is a view, False otherwise
         """
-        from .view import DomoDatasetView
+        display_type = obj.get("displayType", "").lower()
+        data_type = obj.get("dataType", "").lower()
+        provider_type = obj.get("providerType", "").lower()
 
-        return DomoDatasetView._is_view(obj)
+        return any(
+            "dataset-view" in dt for dt in [display_type, data_type, provider_type]
+        )
 
     @property
     def is_view(self) -> bool:
