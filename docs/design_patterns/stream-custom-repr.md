@@ -42,7 +42,7 @@ def __repr__(self) -> str:
 ### Helper Function
 
 ```python
-from domolibrary.classes.DomoDataset.stream_configs import create_stream_repr
+from domolibrary.classes.DomoDataset.stream_configs._repr import create_stream_repr
 
 # Customize repr behavior
 custom_repr = create_stream_repr(
@@ -108,7 +108,7 @@ DomoStream(id='...', provider='...', sql='...', database='...', warehouse='...')
 ### Custom Configuration
 
 ```python
-from domolibrary.classes.DomoDataset.stream_configs import create_stream_repr
+from domolibrary.classes.DomoDataset.stream_configs._repr import create_stream_repr
 
 # Show only specific properties
 custom = create_stream_repr(
@@ -132,7 +132,7 @@ custom = create_stream_repr(
 ### Extract Properties Dict
 
 ```python
-from domolibrary.classes.DomoDataset.stream_configs import get_conformed_properties_for_repr
+from domolibrary.classes.DomoDataset.stream_configs._repr import get_conformed_properties_for_repr
 
 # Get all conformed properties as dict
 props = get_conformed_properties_for_repr(stream)
@@ -207,7 +207,7 @@ DomoStream(id='abc123', provider='snowflake', sql='SELECT...', database='SA_PRD'
 ### Check What Properties Are Included
 
 ```python
-from domolibrary.classes.DomoDataset.stream_configs import get_conformed_properties_for_repr
+from domolibrary.classes.DomoDataset.stream_configs._repr import get_conformed_properties_for_repr
 
 props = get_conformed_properties_for_repr(stream)
 print(f"Conformed properties in repr: {list(props.keys())}")

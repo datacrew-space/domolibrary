@@ -22,8 +22,8 @@ import os
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.routes import dataset as dataset_routes
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.routes.dataset import core as dataset_routes_core
 
 load_dotenv()
 
@@ -33,7 +33,7 @@ async def main():
         domo_instance=os.environ["DOMO_INSTANCE"],
         domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
     ) as auth:
-        res = await dataset_routes.get_dataset_by_id(
+        res = await dataset_routes_core.get_dataset_by_id(
             dataset_id=os.environ["DOMO_DATASET_ID"], auth=auth
         )
         print(res.response["name"])
@@ -53,8 +53,8 @@ import os
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoDataset.core import DomoDataset
 
 load_dotenv()
 

@@ -6,7 +6,7 @@ directly (ruff `TID251`) and `print` (ruff `T201`; use the logger, or `warnings.
 ## Get a logger
 
 ```python
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 await logger.info("Dataset uploaded", dataset_id=ds.id)

@@ -26,8 +26,8 @@ import os
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.routes import dataset as dataset_routes
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.routes.dataset import core as dataset_routes_core
 
 load_dotenv()  # copies the lines in .env into environment variables
 
@@ -38,7 +38,7 @@ async def main():
         domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
     ) as auth:
         # 1. List a few DataSets.
-        res = await dataset_routes.search_datasets(auth=auth, maximum=3)
+        res = await dataset_routes_core.search_datasets(auth=auth, maximum=3)
         print("search ok:", res.is_success, "- status", res.status)
         if not res.response:
             print("No DataSets found for this user.")
@@ -48,7 +48,7 @@ async def main():
 
         # 2. Fetch the first one by its id.
         dataset_id = res.response[0]["databaseId"]
-        res = await dataset_routes.get_dataset_by_id(dataset_id=dataset_id, auth=auth)
+        res = await dataset_routes_core.get_dataset_by_id(dataset_id=dataset_id, auth=auth)
         print("fetch ok:", res.is_success)
         print(res.response["name"], "-", res.response["rowCount"], "rows")
 

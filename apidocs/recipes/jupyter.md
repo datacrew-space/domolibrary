@@ -29,8 +29,8 @@ import os
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.routes import jupyter as jupyter_routes
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.routes.jupyter import core as jupyter_routes_core
 
 load_dotenv()  # copies the lines in .env into environment variables
 
@@ -41,7 +41,7 @@ async def main():
         domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
     ) as auth:
         # 1. List the workspaces. Each one is a dictionary.
-        res = await jupyter_routes.get_jupyter_workspaces(auth=auth)
+        res = await jupyter_routes_core.get_jupyter_workspaces(auth=auth)
         workspaces = res.response
         print(len(workspaces), "workspaces")
 
@@ -60,7 +60,7 @@ async def main():
 
         # 3. Fetch one workspace in full by its id.
         if workspaces:
-            res = await jupyter_routes.get_jupyter_workspace_by_id(
+            res = await jupyter_routes_core.get_jupyter_workspace_by_id(
                 workspace_id=workspaces[0]["id"], auth=auth
             )
             print("First workspace in full:", res.response.get("name"))

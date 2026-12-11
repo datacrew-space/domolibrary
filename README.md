@@ -48,8 +48,8 @@ pip install "domolibrary @ git+https://github.com/datacrew-space/domolibrary"
 import asyncio
 import os
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoDataset.core import DomoDataset
 
 
 async def main():

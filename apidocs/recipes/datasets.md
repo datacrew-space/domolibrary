@@ -27,8 +27,8 @@ import os
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.routes import dataset as dataset_routes
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.routes.dataset import schema as dataset_routes_schema
 
 load_dotenv()  # copies the lines in .env into environment variables
 
@@ -40,7 +40,7 @@ async def main():
     ) as auth:
         dataset_id = os.environ["DOMO_DATASET_ID"]
 
-        res = await dataset_routes.get_schema(dataset_id=dataset_id, auth=auth)
+        res = await dataset_routes_schema.get_schema(dataset_id=dataset_id, auth=auth)
 
         # The columns are in the first table of the answer.
         columns = res.response["tables"][0]["columns"]
@@ -78,7 +78,7 @@ The route does not list columns that are hidden in Domo.
 The class version is shorter if you want column objects instead of dictionaries:
 
 ```python
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.classes.DomoDataset.core import DomoDataset
 
 dataset = await DomoDataset.get_by_id(auth=auth, dataset_id=dataset_id)
 columns = await dataset.Schema.get()

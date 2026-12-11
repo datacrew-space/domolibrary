@@ -32,8 +32,8 @@ import time
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.routes import dataflow as dataflow_routes
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.routes.dataflow import core as dataflow_routes_core
 
 load_dotenv()  # copies the lines in .env into environment variables
 
@@ -45,7 +45,7 @@ POLL_SECONDS = 10
 
 async def recent_runs(auth):
     """The first five runs Domo returns for this dataflow, as a list of dictionaries."""
-    res = await dataflow_routes.get_dataflow_execution_history(
+    res = await dataflow_routes_core.get_dataflow_execution_history(
         dataflow_id=DATAFLOW_ID, maximum=5, auth=auth
     )
     return res.response
@@ -69,7 +69,7 @@ async def main():
         known_ids = {run["id"] for run in runs}
 
         # 3. Ask Domo to start a run.
-        res = await dataflow_routes.execute_dataflow(dataflow_id=DATAFLOW_ID, auth=auth)
+        res = await dataflow_routes_core.execute_dataflow(dataflow_id=DATAFLOW_ID, auth=auth)
         print("start ok:", res.is_success, "- status", res.status)
 
         # The answer may carry the new run's id. This has not been verified, so
@@ -87,7 +87,7 @@ async def main():
                 new_runs = [r for r in await recent_runs(auth) if r["id"] not in known_ids]
                 new_id = new_runs[0]["id"] if new_runs else None
             if new_id is not None:
-                res = await dataflow_routes.get_dataflow_execution_by_id(
+                res = await dataflow_routes_core.get_dataflow_execution_by_id(
                     dataflow_id=DATAFLOW_ID, execution_id=new_id, auth=auth
                 )
                 run = res.response

@@ -26,8 +26,8 @@ tokens), start with the [Authenticating to Domo guide](authenticating-to-domo.md
 
 ```python
 import os
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoJupyter import DomoJupyterWorkspace, DomoJupyterWorkspaces
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoJupyter.Jupyter import DomoJupyterWorkspace, DomoJupyterWorkspaces
 
 auth = DomoTokenAuth(
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
@@ -53,7 +53,7 @@ via a `RouteContext`; it wraps calls with the SDK's HTTP cache so repeated
 `get_by_id` calls don't round-trip:
 
 ```python
-from domolibrary.classes.DomoJupyter import DomoJupyterWorkspace
+from domolibrary.classes.DomoJupyter.Jupyter import DomoJupyterWorkspace
 from domolibrary.client.context import RouteContext
 
 ws = await DomoJupyterWorkspace.get_by_id(

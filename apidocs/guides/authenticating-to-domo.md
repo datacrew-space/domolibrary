@@ -75,7 +75,7 @@ import os
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 
 load_dotenv()  # copies the lines in .env into environment variables
 
@@ -187,7 +187,7 @@ permissions you are using.
 ### Client credentials: `DomoDeveloperAuth`
 
 ```python
-from domolibrary.auth import DomoDeveloperAuth
+from domolibrary.auth.developer import DomoDeveloperAuth
 
 auth = DomoDeveloperAuth(
     domo_client_id=os.environ["DOMO_CLIENT_ID"],
@@ -219,7 +219,7 @@ you're doing:
   needs a workspace token plus the service location/prefix:
 
 ```python
-from domolibrary.auth import DomoJupyterFullAuth
+from domolibrary.auth.jupyter import DomoJupyterFullAuth
 
 auth = DomoJupyterFullAuth(
     jupyter_token=os.environ["JUPYTER_TOKEN"],
