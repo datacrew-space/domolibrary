@@ -204,7 +204,7 @@ async def get_all_designs(
         offset_params_in_body=False,
         auth=auth,
         debug_loop=debug_loop,
-        timeout=10,
+        timeout_seconds=10,
         limit=30,
         return_raw=return_raw,
         arr_fn=lambda x: x.response,

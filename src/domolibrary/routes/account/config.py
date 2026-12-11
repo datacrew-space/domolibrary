@@ -142,7 +142,7 @@ async def get_oauth_account_config(
         auth=auth,
         url=url,
         method="GET",
-        timeout=20,  # occasionally this API has a long response time
+        timeout_seconds=20,  # occasionally this API has a long response time
         context=context,
     )
 

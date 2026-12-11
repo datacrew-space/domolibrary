@@ -87,7 +87,7 @@ async def test_cell_2(token_auth=token_auth):
         maximum=10,
         loop_until_end=False,
         debug_api=False,
-        timeout=30,
+        timeout_seconds=30,
     )
 
     assert res.is_success

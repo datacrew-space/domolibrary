@@ -142,7 +142,7 @@ async def get_account_by_id(
         auth=auth,
         url=url,
         method="GET",
-        timeout=20,  # occasionally this API has a long response time
+        timeout_seconds=20,  # occasionally this API has a long response time
         params={"unmask": is_unmask},
         context=context,
     )

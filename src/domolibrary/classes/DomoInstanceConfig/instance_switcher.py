@@ -147,7 +147,7 @@ class InstanceSwitcher:
         self,
         debug_api: bool = False,
         session: httpx.AsyncClient | None = None,
-        timeout: int = 20,
+        timeout_seconds: int = 20,
         *,
         context: RouteContext | None = None,
         **context_kwargs,
@@ -160,7 +160,7 @@ class InstanceSwitcher:
         Args:
             debug_api: Enable API debugging
             session: HTTP client session
-            timeout: Request timeout in seconds
+            timeout_seconds: Request timeout in seconds
             context: Optional RouteContext for API call configuration
 
         Returns:
@@ -179,7 +179,7 @@ class InstanceSwitcher:
 
         res = await instance_switcher_routes.get_instance_switcher_mapping(
             auth=self.auth,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -195,7 +195,7 @@ class InstanceSwitcher:
         return_raw: bool = False,
         session: httpx.AsyncClient | None = None,
         debug_num_stacks_to_drop: int = 2,
-        timeout: int = 20,
+        timeout_seconds: int = 20,
         *,
         context: RouteContext | None = None,
         **context_kwargs,
@@ -207,7 +207,7 @@ class InstanceSwitcher:
             return_raw: Return raw response without processing
             session: HTTP client session
             debug_num_stacks_to_drop: Stack frames to drop for debugging
-            timeout: Request timeout in seconds
+            timeout_seconds: Request timeout in seconds
             context: Optional RouteContext for API call configuration
 
         Returns:
@@ -224,7 +224,7 @@ class InstanceSwitcher:
 
         res = await instance_switcher_routes.get_instance_switcher_mapping(
             auth=self.auth,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -245,7 +245,7 @@ class InstanceSwitcher:
         debug_api: bool = False,
         return_raw: bool = False,
         debug_num_stacks_to_drop: int = 2,
-        timeout: int = 60,
+        timeout_seconds: int = 60,
         wait: int = 5,
         *,
         context: RouteContext | None = None,
@@ -259,7 +259,7 @@ class InstanceSwitcher:
             debug_api: Enable API debugging
             return_raw: Return raw response without processing
             debug_num_stacks_to_drop: Stack frames to drop for debugging
-            timeout: Request timeout in seconds
+            timeout_seconds: Request timeout in seconds
             wait: Seconds to wait before retrieving updated mappings
             context: Optional RouteContext for API call configuration
 
@@ -284,7 +284,7 @@ class InstanceSwitcher:
         res = await instance_switcher_routes.set_instance_switcher_mapping(
             auth=self.auth,
             mapping_payloads=mapping_payloads,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -303,7 +303,7 @@ class InstanceSwitcher:
         session: httpx.AsyncClient | None = None,
         debug_api: bool = False,
         debug_num_stacks_to_drop: int = 2,
-        timeout: int = 20,
+        timeout_seconds: int = 20,
         wait: int = 5,
         *,
         context: RouteContext | None = None,
@@ -316,7 +316,7 @@ class InstanceSwitcher:
             session: HTTP client session
             debug_api: Enable API debugging
             debug_num_stacks_to_drop: Stack frames to drop for debugging
-            timeout: Request timeout in seconds
+            timeout_seconds: Request timeout in seconds
             wait: Seconds to wait before retrieving updated mappings
             context: Optional RouteContext for API call configuration
 
@@ -334,7 +334,7 @@ class InstanceSwitcher:
 
         # get existing mapping
         await self.get_mapping(
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -343,7 +343,7 @@ class InstanceSwitcher:
 
         # update routing mappings
         return await self.set_mapping(
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             wait=wait,
             context=context,
         )

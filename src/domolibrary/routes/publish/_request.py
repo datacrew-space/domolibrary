@@ -8,6 +8,8 @@ from ...auth import DomoAuth
 from ...base.exceptions import RouteError
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
@@ -21,14 +23,14 @@ async def publish_request(
     method: str = "GET",
     body: Any = None,
     params: dict | None = None,
-    timeout: int | None = None,
+    timeout_seconds: int | None = None,
     return_raw: bool = False,
     context: RouteContext | None = None,
     error: type[RouteError] = GET_Publish_Error,
 ) -> rgd.ResponseGetData:
     """Send one request to ``/api/publish/v2/{path}`` and raise on a failed response.
 
-    ``body``, ``params`` and ``timeout`` reach ``get_data`` only when given, so
+    ``body``, ``params`` and ``timeout_seconds`` reach ``get_data`` only when given, so
     each route sends the same request it sent before the helper existed.
 
     Args:
@@ -37,7 +39,7 @@ async def publish_request(
         method: HTTP verb.
         body: JSON body for writes.
         params: Query parameters.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Route context passed through to ``get_data``.
         error: Error class raised on a failed response; called with the response.
@@ -59,8 +61,8 @@ async def publish_request(
         request_kwargs["body"] = body
     if params is not None:
         request_kwargs["params"] = params
-    if timeout is not None:
-        request_kwargs["timeout"] = timeout
+    if timeout_seconds is not None:
+        request_kwargs["timeout_seconds"] = timeout_seconds
 
     res = await gd.get_data(**request_kwargs)
 

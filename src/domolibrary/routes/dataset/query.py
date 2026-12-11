@@ -8,6 +8,8 @@ from ... import auth as dmda
 from ...auth import DomoAuth
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
@@ -75,7 +77,7 @@ async def query_dataset_private(
     skip: int = 0,
     maximum: int = 100,  # equivalent to the LIMIT or TOP clause in SQL, the number of rows to return total
     filter_pdp_policy_id_ls: list[int] | None = None,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     debug_loop: bool = False,
     *,
     context: RouteContext | None = None,
@@ -109,7 +111,7 @@ async def query_dataset_private(
         skip: Row offset to start from.
         maximum: Total rows to return.
         filter_pdp_policy_id_ls: PDP policy ids to apply to the query.
-        timeout: Seconds per request.
+        timeout_seconds: Seconds per request.
         debug_loop: Log each page at DEBUG.
         context: Prebuilt ``RouteContext``.
         return_raw: Return the ``ResponseGetData`` without parsing.
@@ -187,7 +189,7 @@ async def query_dataset_private(
         body_fn=body_fn,
         return_raw=return_raw,
         loop_until_end=loop_until_end,
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         debug_loop=debug_loop,
         context=context,
     )

@@ -32,7 +32,6 @@ from .exceptions import (
     GET_PublishContent_Error,
 )
 
-
 __all__ = [
     "get_email_configs",
     "get_embed_content",
@@ -75,7 +74,7 @@ __all__ = [
 async def get_publication_card_union(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -86,7 +85,7 @@ async def get_publication_card_union(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -101,7 +100,7 @@ async def get_publication_card_union(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/card",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -119,7 +118,7 @@ async def get_publication_card_union(
 async def get_publication_app_collections(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -130,7 +129,7 @@ async def get_publication_app_collections(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -145,7 +144,7 @@ async def get_publication_app_collections(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/card/app/collections",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -163,7 +162,7 @@ async def get_publication_app_collections(
 async def get_publication_app_templates(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -174,7 +173,7 @@ async def get_publication_app_templates(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -189,7 +188,7 @@ async def get_publication_app_templates(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/card/app/templates",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -207,7 +206,7 @@ async def get_publication_app_templates(
 async def get_publication_card_calc_dspub_map(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -218,7 +217,7 @@ async def get_publication_card_calc_dspub_map(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -233,7 +232,7 @@ async def get_publication_card_calc_dspub_map(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/card/calc-dspub-map",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -253,7 +252,7 @@ async def get_publication_doc_preview_metadata(
     publication_id: str,
     data_file_id: str,
     revision_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -266,7 +265,7 @@ async def get_publication_doc_preview_metadata(
         publication_id: ID of the publication.
         data_file_id: Data file ID of the document.
         revision_id: Revision ID of the document.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -281,7 +280,7 @@ async def get_publication_doc_preview_metadata(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/card/doc-previews/{data_file_id}/{revision_id}/metadata",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -302,7 +301,7 @@ async def get_publication_doc_preview_file(
     data_file_id: str,
     revision_id: str,
     image_type: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -316,7 +315,7 @@ async def get_publication_doc_preview_file(
         data_file_id: Data file ID of the document.
         revision_id: Revision ID of the document.
         image_type: Preview image type.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -331,7 +330,7 @@ async def get_publication_doc_preview_file(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/card/doc-previews/{data_file_id}/{revision_id}/{image_type}",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -349,7 +348,7 @@ async def get_publication_doc_preview_file(
 async def get_publication_card_union_v2(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -360,7 +359,7 @@ async def get_publication_card_union_v2(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -375,7 +374,7 @@ async def get_publication_card_union_v2(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/card/v2",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -393,7 +392,7 @@ async def get_publication_card_union_v2(
 async def get_publication_chart_color_palettes(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -404,7 +403,7 @@ async def get_publication_chart_color_palettes(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -419,7 +418,7 @@ async def get_publication_chart_color_palettes(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/chart-color-palettes",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -438,7 +437,7 @@ async def get_publication_orchestration_entity(
     auth: DomoAuth,
     publication_id: str,
     entity_type: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -450,7 +449,7 @@ async def get_publication_orchestration_entity(
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
         entity_type: Orchestration entity type.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -465,7 +464,7 @@ async def get_publication_orchestration_entity(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/content-orchestration/entity/{entity_type}",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -484,7 +483,7 @@ async def get_publication_custom_map(
     auth: DomoAuth,
     publication_id: str,
     custom_map_name: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -496,7 +495,7 @@ async def get_publication_custom_map(
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
         custom_map_name: Name of the custom map.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -511,7 +510,7 @@ async def get_publication_custom_map(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/custom-maps/{custom_map_name}",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -529,7 +528,7 @@ async def get_publication_custom_map(
 async def get_publication_custom_roles(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -540,7 +539,7 @@ async def get_publication_custom_roles(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -555,7 +554,7 @@ async def get_publication_custom_roles(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/custom-roles",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -573,7 +572,7 @@ async def get_publication_custom_roles(
 async def get_publication_datasource(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -584,7 +583,7 @@ async def get_publication_datasource(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -599,7 +598,7 @@ async def get_publication_datasource(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/datasource",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -617,7 +616,7 @@ async def get_publication_datasource(
 async def get_publication_shared_beastmode_map(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -628,7 +627,7 @@ async def get_publication_shared_beastmode_map(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -643,7 +642,7 @@ async def get_publication_shared_beastmode_map(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/datasource/shared-beastmode-map",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -662,7 +661,7 @@ async def get_publication_beastmode_templates(
     auth: DomoAuth,
     publication_id: str,
     data_source_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -674,7 +673,7 @@ async def get_publication_beastmode_templates(
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
         data_source_id: ID of the data source.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: Return the response even when it is not a success.
         context: Optional route context.
         **context_kwargs: Extra context settings (for example ``debug_api``).
@@ -689,7 +688,7 @@ async def get_publication_beastmode_templates(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/datasources/{data_source_id}/beastmodes/templates",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
         error=GET_PublishContent_Error,
@@ -706,7 +705,7 @@ async def get_publication_beastmode_templates(
 )
 async def get_page_associations(
     auth: DomoAuth,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -718,7 +717,7 @@ async def get_page_associations(
 
     Args:
         auth: Authenticated Domo session.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -733,7 +732,7 @@ async def get_page_associations(
     return await publish_request(
         auth,
         "associations/pages",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -750,7 +749,7 @@ async def get_page_associations(
 async def get_email_configs(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -763,7 +762,7 @@ async def get_email_configs(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -778,7 +777,7 @@ async def get_email_configs(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/email-configs",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -795,7 +794,7 @@ async def get_email_configs(
 async def get_embed_content(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -808,7 +807,7 @@ async def get_embed_content(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -823,7 +822,7 @@ async def get_embed_content(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/embed-content",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -840,7 +839,7 @@ async def get_embed_content(
 async def get_file_details(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -853,7 +852,7 @@ async def get_file_details(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -868,7 +867,7 @@ async def get_file_details(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/file/details",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -886,7 +885,7 @@ async def get_file(
     auth: DomoAuth,
     publication_id: str,
     data_file_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -900,7 +899,7 @@ async def get_file(
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
         data_file_id: ID of the data file.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -915,7 +914,7 @@ async def get_file(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/file/{data_file_id}",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -932,7 +931,7 @@ async def get_file(
 async def get_filter_view(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -945,7 +944,7 @@ async def get_filter_view(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -960,7 +959,7 @@ async def get_filter_view(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/filter-view",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -977,7 +976,7 @@ async def get_filter_view(
 async def get_form_definition(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -990,7 +989,7 @@ async def get_form_definition(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -1005,7 +1004,7 @@ async def get_form_definition(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/form",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -1022,7 +1021,7 @@ async def get_form_definition(
 async def get_org_templates(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -1035,7 +1034,7 @@ async def get_org_templates(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -1050,7 +1049,7 @@ async def get_org_templates(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/org-templates",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -1067,7 +1066,7 @@ async def get_org_templates(
 async def get_publication_page(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -1080,7 +1079,7 @@ async def get_publication_page(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -1095,7 +1094,7 @@ async def get_publication_page(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/page",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -1112,7 +1111,7 @@ async def get_publication_page(
 async def get_page_embed(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -1125,7 +1124,7 @@ async def get_page_embed(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -1140,7 +1139,7 @@ async def get_page_embed(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/page-embed",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -1157,7 +1156,7 @@ async def get_page_embed(
 async def get_page_navigations(
     auth: DomoAuth,
     publication_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -1170,7 +1169,7 @@ async def get_page_navigations(
     Args:
         auth: Authenticated Domo session.
         publication_id: ID of the publication.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -1185,7 +1184,7 @@ async def get_page_navigations(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/pages/navigations",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )
@@ -1204,7 +1203,7 @@ async def get_variable_definition(
     publication_id: str,
     content_type: str,
     content_id: str,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -1219,7 +1218,7 @@ async def get_variable_definition(
         publication_id: ID of the publication.
         content_type: Type of the content (path segment).
         content_id: ID of the content.
-        timeout: Request timeout in seconds.
+        timeout_seconds: Request timeout in seconds.
         return_raw: When True, return the response even if it failed.
         context: Optional route context.
         **context_kwargs: Extra context overrides.
@@ -1234,7 +1233,7 @@ async def get_variable_definition(
     return await publish_request(
         auth,
         f"publications/contents/{publication_id}/variables/{content_type}/{content_id}",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         return_raw=return_raw,
         context=context,
     )

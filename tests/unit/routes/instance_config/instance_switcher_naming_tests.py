@@ -85,9 +85,9 @@ class TestFunctionSignatures:
         # auth should be first
         assert params[0] == "auth"
 
-        # return_raw should be before timeout (control params at end)
+        # return_raw should be before timeout_seconds (control params at end)
         return_raw_idx = params.index("return_raw")
-        timeout_idx = params.index("timeout")
+        timeout_idx = params.index("timeout_seconds")
         assert return_raw_idx < timeout_idx
 
     def test_set_function_parameter_order(self):
@@ -101,9 +101,9 @@ class TestFunctionSignatures:
         # mapping_payloads should be second (entity parameter)
         assert params[1] == "mapping_payloads"
 
-        # return_raw should be before timeout (control params at end)
+        # return_raw should be before timeout_seconds (control params at end)
         return_raw_idx = params.index("return_raw")
-        timeout_idx = params.index("timeout")
+        timeout_idx = params.index("timeout_seconds")
         assert return_raw_idx < timeout_idx
 
 

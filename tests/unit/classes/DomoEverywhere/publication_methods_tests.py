@@ -140,14 +140,14 @@ async def test_publication_content_method_calls_route(
     """Each DomoPublication content method forwards to its route and returns the response."""
     res = _res()
     with patch(f"{prefix}.{route_fn}", new=AsyncMock(return_value=res)) as route:
-        out = await getattr(publication, method)(timeout=7, **kwargs)
+        out = await getattr(publication, method)(timeout_seconds=7, **kwargs)
 
     assert out is res
     route.assert_awaited_once()
     call = route.await_args.kwargs
     assert call["auth"] is mock_auth
     assert call["publication_id"] == PUB_ID
-    assert call["timeout"] == 7
+    assert call["timeout_seconds"] == 7
     assert isinstance(call["context"], RouteContext)
     for key, value in route_kwargs.items():
         assert call[key] == value
@@ -221,7 +221,7 @@ async def test_everywhere_instance_level_method_calls_route(
     """Instance-wide DomoEverywhere methods forward to their route."""
     res = _res()
     with patch(f"{prefix}.{route_fn}", new=AsyncMock(return_value=res)) as route:
-        kwargs = {"timeout": 7} if takes_timeout else {}
+        kwargs = {"timeout_seconds": 7} if takes_timeout else {}
         out = await getattr(everywhere, method)(**kwargs)
 
     assert out is res
@@ -230,4 +230,4 @@ async def test_everywhere_instance_level_method_calls_route(
     assert isinstance(call["context"], RouteContext)
     assert "publication_id" not in call
     if takes_timeout:
-        assert call["timeout"] == 7
+        assert call["timeout_seconds"] == 7

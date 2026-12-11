@@ -19,6 +19,8 @@ from ...client.response import ResponseGetData
 from ...routes import dataset as dataset_routes
 from ...routes.dataset import (
     DatasetNotFoundError as RouteDatasetNotFoundError,
+)
+from ...routes.dataset import (
     QueryRequestError as RouteQueryRequestError,
 )
 from ...utils import chunk_execution as dmce
@@ -44,7 +46,7 @@ class DomoDataset_Data(DomoSubEntity):
         debug_api: bool = False,
         debug_loop: bool = False,
         debug_num_stacks_to_drop: int = 2,
-        timeout=10,  # larger API requests may require a longer response time
+        timeout_seconds=10,  # larger API requests may require a longer response time
         maximum_retry: int = 5,
         is_return_dataframe: bool = True,
         *,
@@ -81,7 +83,7 @@ class DomoDataset_Data(DomoSubEntity):
                     loop_until_end=loop_until_end,
                     return_raw=return_raw,
                     debug_loop=debug_loop,
-                    timeout=timeout,
+                    timeout_seconds=timeout_seconds,
                     context=context,
                 )
 
@@ -541,8 +543,8 @@ class DomoDataset_Data(DomoSubEntity):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        execute_reset = input(
-            "This function will delete all rows.  Type BLOW_ME_AWAY to execute:"
+        execute_reset = await asyncio.to_thread(
+            input, "This function will delete all rows.  Type BLOW_ME_AWAY to execute:"
         )
 
         if execute_reset != "BLOW_ME_AWAY":

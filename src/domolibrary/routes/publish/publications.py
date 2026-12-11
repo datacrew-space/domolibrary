@@ -27,7 +27,6 @@ from .exceptions import (
     GET_PublishStatus_Error,
 )
 
-
 __all__ = [
     "create_publish_job",
     "generate_publish_body",
@@ -110,7 +109,7 @@ async def search_publications(
 async def get_publication_by_id(
     auth: DomoAuth,
     publication_id: str,
-    timeout=10,
+    timeout_seconds=10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -122,7 +121,7 @@ async def get_publication_by_id(
         auth=auth,
         method="GET",
         url=url,
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         context=context,
     )
 

@@ -11,6 +11,18 @@ description: What changed in domolibrary releases, and how to see which version 
 uv run python -c "import importlib.metadata as m; print(m.version('domolibrary'))"
 ```
 
+## 6.0.0 (unreleased)
+
+Breaking changes.
+
+- The `timeout` parameter is now `timeout_seconds` everywhere it appeared:
+  `get_data`, `get_data_stream`, `looper`, the dataset query, instance switcher
+  and publish routes, and the matching class methods. The value, its unit
+  (seconds) and the defaults are unchanged.
+- Search your scripts for `timeout=` before you upgrade. `get_data` and most
+  route functions accept extra keyword arguments, so an old `timeout=` can be
+  ignored without an error, and the default timeout then applies.
+
 ## 5.0.0
 
 A rewrite with breaking changes from 4.x.

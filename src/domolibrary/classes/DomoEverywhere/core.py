@@ -339,7 +339,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         publication_id: str,
         auth: DomoAuth,
         return_raw: bool = False,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         debug_api: bool = False,
         debug_num_stacks_to_drop: int = 2,
         session: httpx.AsyncClient | None = None,
@@ -353,7 +353,7 @@ class DomoPublication(DomoEntity_w_Lineage):
             publication_id: Publication ID.
             auth: Authenticated Domo session.
             return_raw: If True, return the raw response instead of an entity.
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             debug_api: Enable API debug logging.
             debug_num_stacks_to_drop: Stack frames to drop in debug output.
             session: Optional shared HTTP client.
@@ -374,7 +374,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         res = await publish_routes.get_publication_by_id(
             auth=auth,
             publication_id=publication_id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -836,7 +836,7 @@ class DomoPublication(DomoEntity_w_Lineage):
 
     async def get_card_union(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -847,7 +847,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -862,13 +862,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_card_union(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_app_collections(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -879,7 +879,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -894,13 +894,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_app_collections(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_app_templates(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -911,7 +911,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -926,13 +926,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_app_templates(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_card_calc_dspub_map(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -943,7 +943,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -958,7 +958,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_card_calc_dspub_map(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -966,7 +966,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         self,
         data_file_id: str,
         revision_id: str,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -979,7 +979,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         Args:
             data_file_id: ID of the doc card's data file.
             revision_id: Revision of the data file.
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -996,7 +996,7 @@ class DomoPublication(DomoEntity_w_Lineage):
             publication_id=self.id,
             data_file_id=data_file_id,
             revision_id=revision_id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -1005,7 +1005,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         data_file_id: str,
         revision_id: str,
         image_type: str,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1019,7 +1019,7 @@ class DomoPublication(DomoEntity_w_Lineage):
             data_file_id: ID of the doc card's data file.
             revision_id: Revision of the data file.
             image_type: Preview image type.
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1037,13 +1037,13 @@ class DomoPublication(DomoEntity_w_Lineage):
             data_file_id=data_file_id,
             revision_id=revision_id,
             image_type=image_type,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_card_union_v2(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1054,7 +1054,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1069,13 +1069,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_card_union_v2(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_chart_color_palettes(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1086,7 +1086,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1101,14 +1101,14 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_chart_color_palettes(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_orchestration_entity(
         self,
         entity_type: str,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1120,7 +1120,7 @@ class DomoPublication(DomoEntity_w_Lineage):
 
         Args:
             entity_type: Content entity type to orchestrate.
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1136,14 +1136,14 @@ class DomoPublication(DomoEntity_w_Lineage):
             auth=self.auth,
             publication_id=self.id,
             entity_type=entity_type,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_custom_map(
         self,
         custom_map_name: str,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1155,7 +1155,7 @@ class DomoPublication(DomoEntity_w_Lineage):
 
         Args:
             custom_map_name: Name of the custom map.
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1171,13 +1171,13 @@ class DomoPublication(DomoEntity_w_Lineage):
             auth=self.auth,
             publication_id=self.id,
             custom_map_name=custom_map_name,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_custom_roles(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1188,7 +1188,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1203,13 +1203,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_custom_roles(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_datasource(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1220,7 +1220,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1235,13 +1235,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_datasource(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_shared_beastmode_map(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1252,7 +1252,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1267,14 +1267,14 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_shared_beastmode_map(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_beastmode_templates(
         self,
         data_source_id: str,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1286,7 +1286,7 @@ class DomoPublication(DomoEntity_w_Lineage):
 
         Args:
             data_source_id: ID of the data source.
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1302,13 +1302,13 @@ class DomoPublication(DomoEntity_w_Lineage):
             auth=self.auth,
             publication_id=self.id,
             data_source_id=data_source_id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_email_configs(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1319,7 +1319,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1334,13 +1334,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_email_configs(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_embed_content(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1351,7 +1351,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1366,13 +1366,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_embed_content(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_file_details(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1383,7 +1383,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1398,14 +1398,14 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_file_details(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_file(
         self,
         data_file_id: str,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1417,7 +1417,7 @@ class DomoPublication(DomoEntity_w_Lineage):
 
         Args:
             data_file_id: ID of the data file.
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1433,13 +1433,13 @@ class DomoPublication(DomoEntity_w_Lineage):
             auth=self.auth,
             publication_id=self.id,
             data_file_id=data_file_id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_filter_view(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1450,7 +1450,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1465,13 +1465,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_filter_view(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_form_definition(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1482,7 +1482,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1497,13 +1497,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_form_definition(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_org_templates(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1514,7 +1514,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1529,13 +1529,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_org_templates(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_page(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1546,7 +1546,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1561,13 +1561,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_publication_page(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_page_embed(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1578,7 +1578,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1593,13 +1593,13 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_page_embed(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
     async def get_page_navigations(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1610,7 +1610,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1625,7 +1625,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         return await publish_routes.get_page_navigations(
             auth=self.auth,
             publication_id=self.id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -1633,7 +1633,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         self,
         content_type: str,
         content_id: str,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -1646,7 +1646,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         Args:
             content_type: Type of the publication content.
             content_id: ID of the publication content.
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -1663,7 +1663,7 @@ class DomoPublication(DomoEntity_w_Lineage):
             publication_id=self.id,
             content_type=content_type,
             content_id=content_id,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 
@@ -2533,7 +2533,7 @@ class DomoEverywhere(DomoManager):
 
     async def get_page_associations(
         self,
-        timeout: int = 10,
+        timeout_seconds: int = 10,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -2544,7 +2544,7 @@ class DomoEverywhere(DomoManager):
         verified against a live instance).
 
         Args:
-            timeout: Request timeout in seconds.
+            timeout_seconds: Request timeout in seconds.
             context: Optional route context.
             **context_kwargs: Extra context settings (for example ``debug_api``).
 
@@ -2558,7 +2558,7 @@ class DomoEverywhere(DomoManager):
 
         return await publish_routes.get_page_associations(
             auth=self.auth,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             context=context,
         )
 

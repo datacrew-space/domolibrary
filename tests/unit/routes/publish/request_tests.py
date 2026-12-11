@@ -36,7 +36,7 @@ async def test_builds_publish_v2_url_and_defaults_to_get(monkeypatch):
     )
     assert "body" not in captured
     assert "params" not in captured
-    assert "timeout" not in captured
+    assert "timeout_seconds" not in captured
 
 
 @pytest.mark.unit
@@ -51,13 +51,13 @@ async def test_forwards_params_body_timeout_and_method(monkeypatch):
         method="POST",
         body={"a": 1},
         params={"limit": 5},
-        timeout=30,
+        timeout_seconds=30,
     )
 
     assert captured["method"] == "POST"
     assert captured["body"] == {"a": 1}
     assert captured["params"] == {"limit": 5}
-    assert captured["timeout"] == 30
+    assert captured["timeout_seconds"] == 30
 
 
 @pytest.mark.unit

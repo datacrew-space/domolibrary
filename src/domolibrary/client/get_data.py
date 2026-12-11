@@ -564,7 +564,7 @@ async def get_data(  # noqa: C901
     session: httpx.AsyncClient | None = None,
     return_raw: bool | None = None,
     is_follow_redirects: bool | None = None,
-    timeout: int | None = None,
+    timeout_seconds: int | None = None,
     parent_class: str | None = None,
     debug_num_stacks_to_drop: int | None = None,
     is_verify: bool | None = None,
@@ -587,7 +587,7 @@ async def get_data(  # noqa: C901
         session: Optional httpx client session (overridden by context if provided)
         return_raw: Attach the ``httpx.Response`` on ``ResponseGetData.raw_response`` (does not suppress errors).
         is_follow_redirects: Follow HTTP redirects
-        timeout: Request timeout in seconds
+        timeout_seconds: Request timeout in seconds
         parent_class: Optional parent class name for debugging (overridden by context if provided)
         debug_num_stacks_to_drop: Number of stack frames to drop in debug output (overridden by context if provided)
         is_verify: SSL verification flag
@@ -613,7 +613,7 @@ async def get_data(  # noqa: C901
     )
 
     # Set defaults for params not in RouteContext
-    timeout = timeout or DEFAULT_TIMEOUT
+    timeout_seconds = timeout_seconds or DEFAULT_TIMEOUT
     return_raw = return_raw if return_raw is not None else False
     return_on_domo_block = (
         return_on_domo_block if return_on_domo_block is not None else False
@@ -716,7 +716,7 @@ async def get_data(  # noqa: C901
             "headers": headers,
             "params": params,
             "follow_redirects": context.is_follow_redirects,
-            "timeout": timeout,
+            "timeout": timeout_seconds,
         }
 
         if isinstance(body, dict | list):
@@ -807,7 +807,7 @@ async def get_data_stream(  # noqa: C901
     params: dict | None = None,
     context: RouteContext | None = None,
     debug_api: bool | None = None,
-    timeout: int = DEFAULT_STREAM_TIMEOUT,
+    timeout_seconds: int = DEFAULT_STREAM_TIMEOUT,
     parent_class: str | None = None,
     session: httpx.AsyncClient | None = None,
     is_verify: bool | None = None,
@@ -825,7 +825,7 @@ async def get_data_stream(  # noqa: C901
         params: Query parameters for the request.
         context: Optional RouteContext with debug/session settings (takes precedence over individual params)
         debug_api: Enable debugging information (overridden by context if provided).
-        timeout: Maximum time to wait for a response (in seconds).
+        timeout_seconds: Maximum time to wait for a response (in seconds).
         parent_class: (Optional) Name of the calling class (overridden by context if provided).
         session: Optional HTTPX session to be used (overridden by context if provided).
         is_verify: SSL verification flag.
@@ -889,7 +889,7 @@ async def get_data_stream(  # noqa: C901
                 url=url,
                 headers=headers,
                 follow_redirects=context.is_follow_redirects,
-                timeout=timeout,
+                timeout=timeout_seconds,
             ) as res:
                 resp_headers = dict(res.headers) if res.headers else {}
                 elapsed = None
@@ -1064,7 +1064,7 @@ async def looper(  # noqa: C901
     debug_loop: bool = False,
     debug_num_stacks_to_drop: int = 1,
     parent_class: str | None = None,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     wait_sleep: int = 0,
     is_verify: bool = False,
     return_raw: bool = False,
@@ -1096,7 +1096,7 @@ async def looper(  # noqa: C901
         debug_loop: Enable debugging output for the looping process.
         debug_num_stacks_to_drop: Number of stack frames to drop in traceback for debugging (overridden by context if provided).
         parent_class: (Optional) Name of the calling class (overridden by context if provided).
-        timeout: Request timeout value.
+        timeout_seconds: Request timeout value.
         wait_sleep: Time to wait between consecutive requests (in seconds).
         is_verify: SSL verification flag.
         return_raw: Flag to return the raw response instead of processed data.
@@ -1214,7 +1214,7 @@ async def looper(  # noqa: C901
             method=method,
             params=params,
             body=body,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             debug_api=debug_api,
             debug_num_stacks_to_drop=debug_num_stacks_to_drop,
             session=session,
