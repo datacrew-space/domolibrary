@@ -23,6 +23,7 @@ from ...base.exceptions import ClassError, DomoError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...routes.datacenter import core as datacenter_routes_core
+from ...routes.publish import subscriptions as publish_routes_subscriptions
 from ...utils import files as dmfi
 from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
 from ...utils.logging.processors import DomoEntityObjectProcessor
@@ -355,16 +356,16 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         Returns:
             True if card is likely published (instance has subscriptions), False otherwise
         """
-        from ..DomoEverywhere.core import DomoEverywhere
-
         try:
             # Get all subscriptions for this instance
-            domo_everywhere = DomoEverywhere(auth=auth)
-            await domo_everywhere.get_subscriptions()
+            res = await publish_routes_subscriptions.get_subscription_summaries(
+                auth=auth,
+                context=RouteContext(session=session, debug_api=debug_api),
+            )
 
             # If this instance has any subscriptions, federated cards are likely published
             # More detailed checking requires publication entity matching which is expensive
-            return len(domo_everywhere.subscriptions) > 0
+            return len(res.response) > 0
 
         except (DomoError, httpx.HTTPError, RuntimeError, ValueError):
             # If check fails completely, default to not published
