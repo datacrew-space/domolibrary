@@ -14,6 +14,10 @@ from ...routes import (
 from ...routes.instance_config import (
     authorized_domains as domains_routes,
 )
+from ..DomoAccount.core import DomoAccounts
+from ..DomoApplication.Application import DomoApplication
+from ..DomoDataset.connector import DomoConnectors
+from ..DomoEverywhere.core import DomoEverywhere
 from .access_token import DomoAccessTokens
 from .allowlist import DomoAllowlist
 from .api_client import ApiClients
@@ -61,10 +65,6 @@ class DomoInstanceConfig(DomoBase):
     Toggle: DomoToggle = field(default=None)
 
     def __post_init__(self):
-        from ..DomoAccount.core import DomoAccounts
-        from ..DomoDataset.connector import DomoConnectors
-        from ..DomoEverywhere.core import DomoEverywhere
-
         self.Accounts = DomoAccounts(auth=self.auth)
         self.AccessTokens = DomoAccessTokens(auth=self.auth)
         self.ApiClients = ApiClients(auth=self.auth)
@@ -100,8 +100,6 @@ class DomoInstanceConfig(DomoBase):
             debug_num_stacks_to_drop=debug_num_stacks_to_drop,
             **context_kwargs,
         )
-
-        from ..DomoApplication.Application import DomoApplication
 
         res = await application_routes.get_applications(
             auth=self.auth,

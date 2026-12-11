@@ -25,6 +25,7 @@ from ...routes.dataset.stream import Stream_CRUD_Error, create_stream, execute_s
 from ...utils import convert as dmcv
 from ...utils.federation_utils import is_federated_dataset
 from ...utils.logging.colored_logger import get_colored_logger
+from ..DomoGroup.core import DomoGroup
 from ..subentity import certification as dmdc
 from ..subentity import tags as dmtg
 from ..subentity.schedule import DomoSchedule_Base
@@ -829,9 +830,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        # Import DomoGroup here to avoid circular imports
-        from ..DomoGroup.core import DomoGroup
-
         context = RouteContext.build_context(
             context=context,
             session=session,

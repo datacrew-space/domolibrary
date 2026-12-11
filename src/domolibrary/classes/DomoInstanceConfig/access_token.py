@@ -17,6 +17,7 @@ from ...utils import (
 from ...utils import (
     convert as dmcv,
 )
+from ..DomoUser import DomoUser
 
 
 @dataclass(eq=False)
@@ -66,8 +67,6 @@ class DomoAccessToken(DomoEntity):
 
     @staticmethod
     async def _get_owner(owner_id, auth: DomoAuth):
-        from ..DomoUser import DomoUser
-
         return await DomoUser.get_by_id(auth=auth, id=owner_id)
 
     @classmethod

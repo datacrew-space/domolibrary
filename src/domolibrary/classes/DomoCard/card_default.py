@@ -29,6 +29,7 @@ from ...utils.logging.processors import DomoEntityObjectProcessor
 from ..DomoAppDb import AppDbCollections
 from ..DomoDataset.lineage import DomoLineageLink_Dataset
 from ..DomoGroup.core import DomoGroup
+from ..DomoPage.lineage import DomoLineageLink_Page
 from ..DomoUser import DomoUser
 from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
@@ -505,8 +506,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             )
 
         if domo_card.Lineage and (resolve_pages or resolve_datasources):
-            from ..DomoPage.lineage import DomoLineageLink_Page
-
             card_link = DomoLineageLink_Card(
                 auth=domo_card.auth,
                 id=str(domo_card.id),

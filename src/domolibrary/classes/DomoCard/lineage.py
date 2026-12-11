@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 from ...client.context import RouteContext
 from ...utils.logging.colored_logger import get_colored_logger
+from ..DomoPage.core import DomoPage
 from ..subentity.lineage.base import DomoLineage, PublisherResolution, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
@@ -105,8 +106,6 @@ class DomoLineage_Card(DomoLineage):
         Raises:
             NotImplementedError: If indirect resolution hits App Studio content.
         """
-        from ..DomoPage.core import DomoPage
-
         # --- 1. Try direct content-detail match ---
         direct = await super()._resolve_publisher_entity(
             publication=publication,

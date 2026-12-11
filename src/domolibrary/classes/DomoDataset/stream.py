@@ -16,6 +16,7 @@ from ...routes.dataset import core as dataset_routes_core
 from ...routes.dataset import stream as stream_routes
 from ...utils import chunk_execution as dmce
 from ...utils.logging.colored_logger import get_colored_logger
+from ..DomoAccount.core import DomoAccount
 from ..subentity.schedule import DomoSchedule
 from .stream_configs._base import _CONFIG_REGISTRY, StreamConfig_Base
 from .stream_configs._conformed import CONFORMED_PROPERTIES
@@ -1039,8 +1040,6 @@ class DomoStream(DomoEntity):
 
         if self.Account is not None and not force_refresh:
             return self.Account
-
-        from ..DomoAccount.core import DomoAccount
 
         try:
             self.Account = await DomoAccount.get_by_id(

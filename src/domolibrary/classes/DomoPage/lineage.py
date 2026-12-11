@@ -15,11 +15,13 @@ from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoCard.lineage import DomoLineageLink_Card
+from ..DomoEverywhere.lineage import DomoLineageLink_Publication
 from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
     register_lineage_link,
 )
+from .core import DomoPage
 
 logger = get_colored_logger()
 
@@ -172,8 +174,6 @@ class DomoLineage_Page(DomoLineage):
         A page's downstream dependents are publications that include this page.
         Also includes any datacenter API results.
         """
-        from ..DomoEverywhere.lineage import DomoLineageLink_Publication
-
         context = RouteContext.build_context(
             context=context,
             session=session,
@@ -308,8 +308,6 @@ class DomoLineageLink_Page(DomoLineage_Link):
         context=None,
     ):
         """Get the entity associated with this lineage link."""
-        from .core import DomoPage
-
         if context is None:
             context = RouteContext(
                 session=session,
