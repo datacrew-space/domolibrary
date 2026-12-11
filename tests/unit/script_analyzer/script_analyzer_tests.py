@@ -65,6 +65,21 @@ def test_graph_node_failure_bubbles_as_named_error_with_cause(monkeypatch):
     assert isinstance(err.value.__cause__, ValueError)
 
 
+def test_invalid_python_raises_the_named_error():
+    with pytest.raises(ScriptAnalysisError) as err:
+        script_analyzer_graph.run_workflow("def broken(:")
+    assert isinstance(err.value.__cause__, SyntaxError)
+
+
+def test_unexpected_graph_error_propagates(monkeypatch):
+    def boom(state):
+        raise RuntimeError("a bug")
+
+    monkeypatch.setattr(script_analyzer_graph, "run_code_analysis", boom)
+    with pytest.raises(RuntimeError, match="a bug"):
+        script_analyzer_graph.run_workflow(SAMPLE_SCRIPT)
+
+
 def test_missing_analysis_extra_raises_a_descriptive_error(monkeypatch):
     """Without langgraph, importing the subpackage names the extra to install."""
     monkeypatch.setattr(importlib.util, "find_spec", lambda name: None)

@@ -29,6 +29,11 @@ Breaking changes.
 - A publisher auth function with the documented signature
   `fn(publisher_domain)` is now called correctly. `context` is passed only to a
   function that accepts it.
+- The library no longer catches `Exception` anywhere. `run_with_retry` without
+  `errors_to_retry_tp` retries only `DomoError` and `httpx.HTTPError`.
+  `ScriptAnalysisError` now means the script is empty or not valid Python.
+- `domolibrary.utils.logging.get_stdlib_logger` is removed. A failed log flush
+  is reported on stderr.
 
 ## 5.0.0
 

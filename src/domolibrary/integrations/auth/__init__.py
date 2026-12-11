@@ -51,6 +51,10 @@ Custom provider implementation:
 ```python
 from domolibrary.integrations.auth import AuthProvider, AuthMethod
 import domolibrary.auth as dmda
+from domolibrary.base.exceptions import DomoError
+from domolibrary.utils.logging import get_colored_logger
+
+logger = get_colored_logger()
 
 class VaultAuthProvider:
     def __init__(self):
@@ -64,7 +68,8 @@ class VaultAuthProvider:
                 domo_instance=kwargs['target_instance'],
                 domo_access_token=token
             )
-        except Exception:
+        except DomoError as e:
+            await logger.warning(f"vault auth not available: {e}")
             return None
 ```
 

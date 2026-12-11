@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from domolibrary.base.exceptions import DomoError
 from domolibrary.integrations.DescribeDataflowArtifacts import (
     DescribeDataflowArtifactNotFoundError,
     DescribeDataflowArtifactPermissionError,
@@ -14,10 +15,9 @@ class _FakeResponse:
         self.response = response
 
 
-class _FakeRouteError(Exception):
+class _FakeRouteError(DomoError):
     def __init__(self, status: int):
-        super().__init__(f"status={status}")
-        self.status = status
+        super().__init__(message=f"status={status}", status=status)
 
 
 @pytest.mark.asyncio
@@ -170,3 +170,16 @@ async def test_not_found_error_for_missing_artifact(monkeypatch):
 
     with pytest.raises(DescribeDataflowArtifactNotFoundError):
         await service.get_by_dataflow_id("df-missing")
+
+
+@pytest.mark.asyncio
+async def test_unknown_route_error_propagates(monkeypatch):
+    service = DescribeDataflowArtifactService(auth=object())
+
+    async def _broken_datastores(**kwargs):
+        raise RuntimeError("a bug")
+
+    monkeypatch.setattr("domolibrary.routes.appdb.get_datastores", _broken_datastores)
+
+    with pytest.raises(RuntimeError, match="a bug"):
+        await service.list_artifacts()

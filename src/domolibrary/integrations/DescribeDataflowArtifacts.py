@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from ..auth import DomoAuth
+from ..base.exceptions import DomoError
 from ..routes import appdb as appdb_routes
 
 
@@ -27,8 +28,8 @@ class DescribeDataflowArtifactService:
     collection_name: str = "dataflow_artifacts"
 
     @staticmethod
-    def _status_code_from_exception(err: Exception) -> int | None:
-        status = getattr(err, "status", None)
+    def _status_code_from_exception(err: DomoError) -> int | None:
+        status = err.status
         if isinstance(status, int):
             return status
 
@@ -70,7 +71,7 @@ class DescribeDataflowArtifactService:
     async def _resolve_collection_id(self) -> str:
         try:
             datastores_res = await appdb_routes.get_datastores(auth=self.auth)
-        except Exception as err:
+        except DomoError as err:
             status = self._status_code_from_exception(err)
             if status in {401, 403}:
                 raise DescribeDataflowArtifactPermissionError(
@@ -101,7 +102,7 @@ class DescribeDataflowArtifactService:
                 auth=self.auth,
                 datastore_id=datastore_id,
             )
-        except Exception as err:
+        except DomoError as err:
             status = self._status_code_from_exception(err)
             if status in {401, 403}:
                 raise DescribeDataflowArtifactPermissionError(
@@ -143,7 +144,7 @@ class DescribeDataflowArtifactService:
                 collection_id=collection_id,
                 query={"content.dataflow_id": dataflow_id},
             )
-        except Exception as err:
+        except DomoError as err:
             status = self._status_code_from_exception(err)
             if status in {401, 403}:
                 raise DescribeDataflowArtifactPermissionError(
@@ -183,7 +184,7 @@ class DescribeDataflowArtifactService:
                 collection_id=collection_id,
                 query=query,
             )
-        except Exception as err:
+        except DomoError as err:
             status = self._status_code_from_exception(err)
             if status in {401, 403}:
                 raise DescribeDataflowArtifactPermissionError(

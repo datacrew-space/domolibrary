@@ -103,14 +103,14 @@ def failing_flush(monkeypatch):
 
 
 @pytest.mark.unit
-async def test_flush_failure_does_not_mask_body_exception(failing_flush, caplog):
+async def test_flush_failure_does_not_mask_body_exception(failing_flush, capsys):
     with pytest.raises(ValueError, match="user-error-1810"):
         async with _auth():
             raise ValueError("user-error-1810")
 
-    record = next(r for r in caplog.records if "flush_logs failed" in r.message)
-    assert record.exc_info is not None
-    assert "flush-1810-broken-sink" in str(record.exc_info[1])
+    err = capsys.readouterr().err
+    assert "flush_logs failed" in err
+    assert "OSError: flush-1810-broken-sink" in err
 
 
 @pytest.mark.unit

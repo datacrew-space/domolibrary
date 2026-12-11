@@ -1,5 +1,7 @@
 """Base authentication classes for Domo authentication."""
 
+import sys
+import traceback
 from abc import ABC, abstractmethod
 
 import httpx
@@ -10,14 +12,13 @@ from ..utils.logging import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
     LogDecoratorConfig,
+    LogStreamConfigError,
     flush_logs,
     get_colored_logger,
-    get_stdlib_logger,
     log_call,
 )
 
 logger = get_colored_logger()
-_stdlib_logger = get_stdlib_logger(__name__)
 
 
 class DomoAuth(ABC):
@@ -85,21 +86,23 @@ class DomoAuth(ABC):
         """Flush buffered log records so a script ending here keeps them (#1810).
 
         On a clean exit a flush failure propagates. When the ``async with`` body
-        already raised, it is logged with its traceback instead, so the user's
-        own exception is the one that surfaces.
+        already raised, a log destination that cannot be written is reported on
+        stderr with its traceback instead, so the user's own exception is the
+        one that surfaces.
         """
         if not body_raised:
             await flush_logs()
             return
-        # cl's own flush swallows per-handler failures, so what can still escape
-        # is open-ended (a custom handler, a bad DOMOLIBRARY_LOG_STREAM). This is a
-        # logging side effect, not a domain operation: it must never mask the
-        # caller's exception.
+        # cl reports per-handler failures itself. What can still escape is an
+        # unwritable destination, including a bad DOMOLIBRARY_LOG_STREAM.
         try:
             await flush_logs()
-        except Exception:
-            # stdlib logging: the project logger is the thing that just failed.
-            _stdlib_logger.exception("flush_logs failed while handling an exception")
+        except (OSError, LogStreamConfigError):
+            # stderr: the project logger is the thing that just failed.
+            sys.stderr.write(
+                "flush_logs failed while handling an exception\n"
+                f"{traceback.format_exc()}"
+            )
 
     def _require_token(self) -> None:
         """Raise AuthError if self.token is not set."""
