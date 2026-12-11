@@ -23,6 +23,8 @@ from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import publish as publish_routes
 from ...utils import chunk_execution as dmce
+from ..DomoPage import DomoPage
+from .lineage import DomoLineage_Publication
 
 __all__ = [
     "DomoEverywhere",
@@ -253,8 +255,6 @@ class DomoPublication(DomoEntity_w_Lineage):
 
     def __post_init__(self) -> None:
         """Attach the publication lineage helper."""
-        from .lineage import DomoLineage_Publication
-
         self.Lineage = DomoLineage_Publication.from_parent(parent=self, auth=self.auth)
 
     def _generate_subscriptions(
@@ -567,8 +567,6 @@ class DomoPublication(DomoEntity_w_Lineage):
             return None
 
         # Prefer mapping by subscriber page IDs when resolving cards
-        from ..DomoPage import DomoPage
-
         subscriber_page_ids: list[str] = []
         if subscriber_entity.Lineage:
             try:

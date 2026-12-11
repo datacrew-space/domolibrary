@@ -12,6 +12,10 @@ import httpx
 
 from ....base.exceptions import DomoError
 from ....client.context import RouteContext
+from ....integrations.graphs.mermaid import ColumnRelationshipERConverter
+from ....integrations.graphs.mermaid.column_relationship_erd_converter import (
+    _trace_upstream,
+)
 from ....utils.logging import get_colored_logger
 from ..column_relationship import ColumnRelationship
 
@@ -119,10 +123,6 @@ class DomoLineage_ColumnMixin:
         if column_name:
             if trace_upstream:
                 # Use the converter's trace function
-                from ....integrations.graphs.mermaid.column_relationship_erd_converter import (
-                    _trace_upstream,
-                )
-
                 start_entity_id = str(self.parent.id) if self.parent else None
                 if start_entity_id:
                     all_rels = _trace_upstream(
@@ -183,8 +183,6 @@ class DomoLineage_ColumnMixin:
             ... )
             >>> print(diagram.to_string())
         """
-        from ....integrations.graphs.mermaid import ColumnRelationshipERConverter
-
         rels = await self.get_column_lineage(
             column_name=column_name,
             trace_upstream=trace_upstream,

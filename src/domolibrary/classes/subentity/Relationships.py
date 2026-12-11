@@ -30,6 +30,7 @@ from ...auth import DomoAuth
 from ...base.base import DomoBase, DomoEnumMixin
 from ...base.entities import DomoEntity
 from ...client.context import RouteContext
+from ...routes import group as group_routes
 
 
 class EntityType(DomoEnumMixin, Enum):
@@ -393,8 +394,6 @@ class DomoMembershipRelationshipController(DomoRelationshipController):
         **context_kwargs,
     ) -> list[Relationship]:
         """Get direct membership relationships for the group."""
-        from ...routes import group as group_routes
-
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         # Get owners and members

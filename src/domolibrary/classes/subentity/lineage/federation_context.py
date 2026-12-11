@@ -16,12 +16,13 @@ from ....auth.base import DomoAuth
 from ....base.base import DomoBase
 from ....client.context import RouteContext
 from ....utils.logging import get_colored_logger
+from .lineage_link import _get_lineage_link_class
 from .protocols import (
     DomoEntityLineageProtocol,
     DomoPublicationProtocol,
     DomoSubscriptionProtocol,
 )
-from .publish_resolver import call_auth_retrieval_fn
+from .publish_resolver import PublishResolver, call_auth_retrieval_fn
 
 logger = get_colored_logger()
 
@@ -141,8 +142,6 @@ class FederationContext(DomoBase):
         **context_kwargs,
     ) -> bool:
         """Discover whether the entity participates in a subscription."""
-        from .publish_resolver import PublishResolver
-
         if not retrieve_parent_auth_fn:
             raise ValueError(
                 "retrieve_parent_auth_fn is required to resolve published entities."
@@ -180,18 +179,19 @@ class FederationContext(DomoBase):
             max_subscriptions_to_check=max_subscriptions_to_check,
         )
 
+        # The SUBSCRIPTION link class lives with DomoSubscription in the classes
+        # layer, above this one, so it is looked up in the link registry.
+        subscription_link = _get_lineage_link_class("SUBSCRIPTION")
+
         try:
             # PublishResolver returns raw dict - hydrate into DomoSubscription
-            from ...DomoEverywhere.core import DomoSubscription
-
             subscription_data = await resolver.get_subscription_for_entity(
                 entity_type=entity_type,
                 subscriber_entity_id=target_id,
             )
 
-            self.subscription = DomoSubscription.from_dict(
+            self.subscription = subscription_link.entity_from_dict(
                 auth=self.auth,
-                parent_publication=None,
                 obj=subscription_data,
             )
             await logger.info(
@@ -388,8 +388,6 @@ class FederationContext(DomoBase):
             **context_kwargs,
         )
 
-        from ...DomoEverywhere.core import DomoPublication
-
         if not self.subscription:
             raise ValueError(
                 "Subscription must be loaded before fetching parent publication."
@@ -398,8 +396,10 @@ class FederationContext(DomoBase):
         publisher_auth = await self._resolve_parent_auth(parent_auth, context=context)
 
         if not self.parent_publication:
-            self.parent_publication = await DomoPublication.get_by_id(
-                publication_id=self.subscription.publication_id,
+            self.parent_publication = await _get_lineage_link_class(
+                "PUBLICATION"
+            ).entity_by_id(
+                entity_id=self.subscription.publication_id,
                 auth=publisher_auth,
                 context=context,
             )

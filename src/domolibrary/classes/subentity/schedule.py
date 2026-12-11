@@ -21,6 +21,7 @@ from typing import Any
 # from ...auth import DomoAuth
 from ...base.base import DomoBase, DomoEnumMixin
 from ...utils import quartz_cron
+from ...utils.convert import convert_str_to_snake_case
 
 
 class ScheduleFrequencyEnum(DomoEnumMixin, Enum):
@@ -621,8 +622,6 @@ class DomoSchedule_Base(DomoBase, ABC):
 
         # Convert to snake_case if requested
         if return_snake_case:
-            from ...utils.convert import convert_str_to_snake_case
-
             result = {
                 convert_str_to_snake_case(k, is_pascal=True): v
                 for k, v in result.items()

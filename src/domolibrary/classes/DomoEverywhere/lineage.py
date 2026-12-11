@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 
 from ...auth import DomoAuth
+from ...base.entities import DomoEntity
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...utils import chunk_execution as dmce
@@ -33,6 +34,11 @@ from ..subentity.lineage.lineage_link import (
 
 logger = get_colored_logger()
 
+# Importing any module of this package imports `.core` first (see `__init__`), so
+# DomoPublication and DomoSubscription are registered by the time a link needs them.
+# `.core` imports this module for its lineage helper, so it is looked up in the
+# entity registry rather than imported.
+
 
 @register_lineage_link("PUBLICATION")
 @dataclass
@@ -45,17 +51,24 @@ class DomoLineageLink_Publication(DomoLineage_Link):
         context=None,
     ):
         """Get the entity associated with this lineage link."""
-        from .core import DomoPublication
-
         if context is None:
             context = RouteContext(
                 session=session,
                 debug_api=debug_api,
             )
 
-        return await DomoPublication.get_by_id(
-            publication_id=self.id,
-            auth=self.auth,
+        return await self.entity_by_id(
+            entity_id=self.id, auth=self.auth, context=context
+        )
+
+    @staticmethod
+    async def entity_by_id(
+        entity_id: str, auth: DomoAuth, context: RouteContext | None = None
+    ) -> Any:
+        """Fetch the DomoPublication, for callers below the classes layer."""
+        return await DomoEntity._entity_dispatch_registry["PUBLICATION"].get_by_id(
+            publication_id=entity_id,
+            auth=auth,
             context=context,
         )
 
@@ -71,18 +84,23 @@ class DomoLineageLink_Subscription(DomoLineage_Link):
         context=None,
     ):
         """Get the entity associated with this lineage link."""
-        from .core import DomoSubscription
-
         if context is None:
             context = RouteContext(
                 session=session,
                 debug_api=debug_api,
             )
 
-        return await DomoSubscription.get_by_id(
+        return await DomoEntity._entity_dispatch_registry["SUBSCRIPTION"].get_by_id(
             subscription_id=self.id,
             auth=self.auth,
             context=context,
+        )
+
+    @staticmethod
+    def entity_from_dict(auth: DomoAuth, obj: dict) -> Any:
+        """Build a DomoSubscription, for callers below the classes layer."""
+        return DomoEntity._entity_dispatch_registry["SUBSCRIPTION"].from_dict(
+            auth=auth, parent_publication=None, obj=obj
         )
 
 
@@ -272,9 +290,7 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
 
         # Ensure content is loaded - if not already populated, refetch the publication
         if not self.parent.content:
-            from .core import DomoPublication
-
-            refreshed_pub = await DomoPublication.get_by_id(
+            refreshed_pub = await type(self.parent).get_by_id(
                 publication_id=self.parent.id,
                 auth=self.parent.auth,
                 context=context,

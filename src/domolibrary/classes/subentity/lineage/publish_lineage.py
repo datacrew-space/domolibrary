@@ -178,11 +178,6 @@ class DomoLineage_PublishMixin:
         Returns:
             Flat list of lineage links representing the full chain.
         """
-        from ...DomoEverywhere.lineage import (
-            DomoLineageLink_Publication,
-            DomoLineageLink_Subscription,
-        )
-
         # --- 1. Ensure subscription ---
         helper = publish_helper or self.Federation
         if not helper:
@@ -295,7 +290,7 @@ class DomoLineage_PublishMixin:
         )
 
         # --- 6. Assemble the chain ---
-        publication_link = DomoLineageLink_Publication(
+        publication_link = _get_lineage_link_class("PUBLICATION")(
             auth=publisher_auth,
             id=str(publication.id),
             entity=publication,
@@ -304,7 +299,7 @@ class DomoLineage_PublishMixin:
             dependencies=([publication_first_dep] if publication_first_dep else []),
         )
 
-        subscription_link = DomoLineageLink_Subscription(
+        subscription_link = _get_lineage_link_class("SUBSCRIPTION")(
             auth=self.parent.auth,
             id=str(subscription.id),
             entity=subscription,

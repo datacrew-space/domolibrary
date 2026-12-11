@@ -22,8 +22,6 @@ Note:
 
 from __future__ import annotations
 
-from importlib import import_module
-
 # Import lineage_link module for direct access
 from . import lineage_link
 
@@ -37,6 +35,7 @@ from .base import (
     register_lineage_type,
 )
 from .federation_context import FederationContext
+from .graph import LineageEdge, LineageGraph, LineageNode
 from .lineage_link import (
     DomoLineage_Link,
     _get_lineage_link_class,
@@ -47,6 +46,7 @@ from .publish_resolver import PublishResolver
 from .registry import _LINEAGE_IMPORT_MAP
 
 __all__ = [
+    "_LINEAGE_IMPORT_MAP",
     # Base class and registry
     "DomoLineage",
     # Lineage link utilities
@@ -55,7 +55,7 @@ __all__ = [
     # Federation/publish support
     "FederationContext",
     "LineageEdge",
-    # Graph classes (lazy load to avoid circular imports)
+    # Graph classes
     "LineageGraph",
     "LineageNode",
     "PublishResolver",
@@ -68,31 +68,3 @@ __all__ = [
     "register_lineage_link",
     "register_lineage_type",
 ]
-
-
-def __getattr__(name: str):
-    """Lazy load graph classes and trigger registration side effects."""
-    # Graph classes
-    if name in ("LineageGraph", "LineageNode", "LineageEdge"):
-        from ....integrations.graphs.graph import (
-            LineageEdge,
-            LineageGraph,
-            LineageNode,
-        )
-
-        # Cache the imports
-        globals()["LineageGraph"] = LineageGraph
-        globals()["LineageNode"] = LineageNode
-        globals()["LineageEdge"] = LineageEdge
-
-        # Import lineage modules for registration side effects
-        # Do this only once when graph classes are first accessed
-        if not globals().get("_lineage_registered", False):
-            for module_path in sorted(set(_LINEAGE_IMPORT_MAP.values())):
-                import_module(module_path)
-
-            globals()["_lineage_registered"] = True
-
-        return globals()[name]
-
-    raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
