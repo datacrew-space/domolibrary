@@ -10,7 +10,6 @@ from __future__ import annotations
 __all__ = ["DomoCard_DefinitionManager"]
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 from ...base.entities import DomoSubEntity
 from ...base.exceptions import DomoError
@@ -18,9 +17,7 @@ from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...utils.logging.colored_logger import get_colored_logger
 from .kpi_definition import KpiDefinition
-
-if TYPE_CHECKING:
-    from .card_default import DomoCard_Default
+from .protocols import DomoCardDefinitionParent
 
 logger = get_colored_logger()
 
@@ -47,7 +44,7 @@ class DomoCard_DefinitionManager(DomoSubEntity):
         # and filter/group_by columns resolve calculation_xxx IDs
     """
 
-    parent: DomoCard_Default = field(repr=False, default=None)
+    parent: DomoCardDefinitionParent = field(repr=False, default=None)
 
     kpi: KpiDefinition | None = field(default=None, repr=False)
 

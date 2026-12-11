@@ -5,7 +5,7 @@ from __future__ import annotations
 __all__ = ["DomoCard_PageManager"]
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx
 
@@ -20,9 +20,7 @@ from ..subentity.Relationships import (
     Relationship,
     RelationshipType,
 )
-
-if TYPE_CHECKING:
-    from .card_default import DomoCard_Default
+from .protocols import DomoCardPageParent
 
 
 @dataclass
@@ -30,11 +28,11 @@ class DomoCard_PageManager(DomoRelationshipController):
     """Manager for pages associated with a DomoCard."""
 
     auth: DomoAuth | None = field(repr=False, default=None)
-    parent: DomoCard_Default | None = field(repr=False, default=None)
+    parent: DomoCardPageParent | None = field(repr=False, default=None)
     pages: list[Any] = field(default_factory=list)
 
     @classmethod
-    def from_parent(cls, auth: DomoAuth, parent: DomoCard_Default):
+    def from_parent(cls, auth: DomoAuth, parent: DomoCardPageParent):
         return cls(auth=auth, parent=parent)
 
     async def get_direct_relationships(self) -> list[Relationship]:

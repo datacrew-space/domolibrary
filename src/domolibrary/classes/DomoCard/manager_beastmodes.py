@@ -8,22 +8,11 @@ from __future__ import annotations
 __all__ = ["DomoCard_BeastModesManager"]
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
+from ..DomoBeastMode.core import DomoBeastMode
 from ..DomoBeastMode.manager import DomoBeastModes
-
-if TYPE_CHECKING:
-    from ..DomoBeastMode.core import DomoBeastMode
-
-# Lazy import to break the circular dependency:
-#   DomoBeastMode.core → DomoCard.kpi_definition → DomoCard.__init__
-#   → card_default → manager_beastmodes → DomoBeastMode.core
-# DomoBeastMode and DomoBeastModes are imported inside get() at call time.
-# from __future__ import annotations (PEP 563) makes all annotations lazy
-# strings, so list[DomoBeastMode] in the class body is never evaluated at
-# import time — no circular import is triggered.
 
 
 @dataclass

@@ -10,17 +10,14 @@ from __future__ import annotations
 __all__ = ["DomoDatasetView_DefinitionManager"]
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
 from ...routes.dataset import core as dataset_routes_core
 from ...routes.dataset import dataset_views as dataset_routes_dataset_views
 from ..subentity.column_relationship import ColumnRelationship
+from .protocols import DomoDatasetViewParent
 from .view_definition import ViewDefinition, build_view_put_schema
-
-if TYPE_CHECKING:
-    from .view import DomoDatasetView
 
 
 @dataclass
@@ -39,7 +36,7 @@ class DomoDatasetView_DefinitionManager(DomoSubEntity):
         view.Definition.source_dataset_ids         # set[str]
     """
 
-    parent: DomoDatasetView = field(repr=False, default=None)
+    parent: DomoDatasetViewParent = field(repr=False, default=None)
 
     view_def: ViewDefinition | None = field(default=None, repr=False)
     raw: dict | None = field(default=None, repr=False)

@@ -6,7 +6,7 @@ __all__ = ["DomoCard_DatasetsManager"]
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx
 
@@ -16,9 +16,7 @@ from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...utils import chunk_execution as dmce
 from ..DomoDataset.core import DomoDataset
-
-if TYPE_CHECKING:
-    from .card_default import DomoCard_Default
+from .protocols import DomoCardDatasetsParent
 
 
 @dataclass
@@ -30,7 +28,7 @@ class DomoCard_DatasetsManager(DomoManager):
     """
 
     auth: DomoAuth = field(repr=False)
-    parent: DomoCard_Default = field(repr=False, default=None)
+    parent: DomoCardDatasetsParent = field(repr=False, default=None)
     datasets: list[Any] = field(default_factory=list, repr=False)
 
     async def get(
