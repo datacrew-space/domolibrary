@@ -10,8 +10,7 @@ from domolibrary.base.entities import DomoManager
 from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
 from domolibrary.classes.DomoBeastMode.manager import DomoBeastModes
 from domolibrary.classes.DomoEverywhere.core import DomoEverywhere, DomoPublication
-from domolibrary.classes.DomoPage.core import DomoPage
-from domolibrary.classes.DomoPage.pages import DomoPages
+from domolibrary.classes.DomoPage.core import DomoPage, DomoPages
 from domolibrary.classes.DomoVariable.core import DomoVariable, DomoVariables
 from domolibrary.classes.DomoWorkflow.core import DomoWorkflow, DomoWorkflows
 from domolibrary.client.response import ResponseGetData

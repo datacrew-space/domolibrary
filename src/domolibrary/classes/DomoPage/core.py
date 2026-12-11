@@ -1,6 +1,6 @@
 """Core DomoPage entity class and basic operations."""
 
-__all__ = ["DomoPage", "DomoPage_Default"]
+__all__ = ["DomoPage", "DomoPage_Default", "DomoPages"]
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -10,7 +10,7 @@ import httpx
 
 from ...auth.base import DomoAuth
 from ...base import exceptions as dmex
-from ...base.entities import DomoEntity_w_Lineage
+from ...base.entities import DomoEntity_w_Lineage, DomoManager
 from ...client.context import RouteContext
 from ...routes.page import core as page_routes_core
 from ...routes.page import crud as page_routes_crud
@@ -26,7 +26,6 @@ from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
 from .access_controller import DomoPageAccessController
 from .layout import DomoPageLayout, PageLayout
-from .pages import DomoPages
 
 
 @dataclass
@@ -702,3 +701,63 @@ class DomoPage(DomoPage_Default, force_register=True):
         return await page_routes_crud.delete_page(
             auth=self.auth, page_id=str(self.id), context=context
         )
+
+
+@dataclass
+class DomoPages(DomoManager):
+    """Manager for listing every page in an instance.
+
+    Attributes:
+        auth: Authenticated Domo session.
+        pages: Cached list from the last ``get`` call, if any.
+    """
+
+    pages: list[Any] = None  # DomoPage
+
+    async def get(self, **kwargs):
+        """calls get_admin_summary to retrieve all pages in an instance"""
+        return await self.get_admin_summary(**kwargs)
+
+    async def get_admin_summary(
+        self,
+        search_title: str | None = None,
+        parent_page_id: int | None = None,
+        return_raw: bool = False,
+        debug_api: bool = False,
+        session: httpx.AsyncClient = None,
+        *,
+        context: RouteContext | None = None,
+        **context_kwargs,
+    ):
+        """use admin_summary to retrieve all pages in an instance -- regardless of user access
+        NOTE: some Page APIs will not return results if page access isn't explicitly shared
+        """
+        context = RouteContext.build_context(
+            context=context,
+            session=session,
+            debug_api=debug_api,
+            parent_class=self.__class__.__name__,
+            **context_kwargs,
+        )
+
+        res = await page_routes_core.get_pages_adminsummary(
+            auth=self.auth,
+            context=context,
+            search_title=search_title,
+            page_parent_id=parent_page_id,
+        )
+
+        if return_raw:
+            return res
+
+        self.pages = await dmce.gather_with_concurrency(
+            n=60,
+            *[  # noqa: B026
+                DomoPage._from_adminsummary(
+                    page_obj, auth=self.auth, debug_api=debug_api, session=session
+                )
+                for page_obj in res.response
+            ],
+        )
+
+        return self.pages

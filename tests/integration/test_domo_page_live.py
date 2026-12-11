@@ -11,8 +11,7 @@ import pytest
 
 import domolibrary.auth as dmda
 from domolibrary.auth import token as dmda_token
-from domolibrary.classes.DomoPage.core import DomoPage
-from domolibrary.classes.DomoPage.pages import DomoPages
+from domolibrary.classes.DomoPage.core import DomoPage, DomoPages
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.page.exceptions import Page_GET_Error
