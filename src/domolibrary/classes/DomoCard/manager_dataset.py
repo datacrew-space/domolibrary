@@ -15,6 +15,7 @@ from ...base.entities import DomoManager
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...utils import chunk_execution as dmce
+from ..DomoDataset import DomoDataset
 
 if TYPE_CHECKING:
     from .card_default import DomoCard_Default
@@ -53,8 +54,6 @@ class DomoCard_DatasetsManager(DomoManager):
         Returns:
             list[DomoDataset]: List of dataset objects associated with the card
         """
-        from ..DomoDataset import DomoDataset
-
         context = RouteContext.build_context(
             session=session,
             debug_api=debug_api,

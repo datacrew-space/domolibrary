@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
+from ..DomoBeastMode.manager import DomoBeastModes
 
 if TYPE_CHECKING:
     from ..DomoBeastMode.core import DomoBeastMode
@@ -55,8 +56,6 @@ class DomoCard_BeastModesManager(DomoSubEntity):
         Returns:
             List of DomoBeastMode instances linked to this card
         """
-        from ..DomoBeastMode.manager import DomoBeastModes
-
         self.beast_modes = await DomoBeastModes(auth=self.parent.auth).get_by_card(
             card_id=self.parent.id,
             context=context,

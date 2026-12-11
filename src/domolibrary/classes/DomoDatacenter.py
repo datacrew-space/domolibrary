@@ -9,10 +9,15 @@ from ..auth import DomoAuth
 from ..base.base import DomoBase
 from ..base.exceptions import DomoError
 from ..client.context import RouteContext
+from ..routes import card as card_routes
 from ..routes import datacenter as datacenter_routes
 from ..routes.datacenter import generate_search_datacenter_filter
 from ..utils import chunk_execution as dmce
 from ..utils.logging import get_colored_logger
+from . import DomoAccount as dmac
+from . import DomoCard as dmc
+from . import DomoDataset as dmds
+from .DomoCodeEngine import CodeEngine as dmceg
 
 logger = get_colored_logger()
 
@@ -73,8 +78,6 @@ class DomoDatacenter(DomoBase):
         context: RouteContext | None = None,
         **context_kwargs,
     ) -> list[Any]:
-        from . import DomoDataset as dmds
-
         context = RouteContext.build_context(
             context=context,
             **context_kwargs,
@@ -132,8 +135,6 @@ class DomoDatacenter(DomoBase):
         Note: at the time of this writing 7/18/2023, the datacenter api does not support searching accounts by name
         """
 
-        from . import DomoAccount as dmac
-
         context = RouteContext.build_context(
             context=context,
             **context_kwargs,
@@ -187,8 +188,6 @@ class DomoDatacenter(DomoBase):
         context: RouteContext | None = None,
         **context_kwargs,
     ) -> list[Any]:
-        from . import DomoCard as dmc
-
         context = RouteContext.build_context(
             context=context,
             **context_kwargs,
@@ -242,9 +241,6 @@ class DomoDatacenter(DomoBase):
             `card_routes.search_cards_admin_summary` for why.
         """
 
-        from ..routes import card as card_routes
-        from . import DomoCard as dmc
-
         context = RouteContext.build_context(
             session=session,
             debug_api=debug_api,
@@ -287,8 +283,6 @@ class DomoDatacenter(DomoBase):
         context: RouteContext | None = None,
         **context_kwargs,
     ) -> list[Any]:
-        from .DomoCodeEngine import CodeEngine as dmceg
-
         context = RouteContext.build_context(
             context=context,
             **context_kwargs,

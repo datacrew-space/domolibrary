@@ -18,6 +18,7 @@ from ..subentity.Relationships import (
     Relationship,
     RelationshipType,
 )
+from .access_controller import DomoCardAccessController
 
 if TYPE_CHECKING:
     from .card_default import DomoCard_Default
@@ -38,8 +39,6 @@ class DomoCard_OwnerManager(DomoRelationshipController):
     async def get_direct_relationships(self) -> list[Relationship]:
         """Get owner relationships for this card."""
         if not self.parent.Access:
-            from .access_controller import DomoCardAccessController
-
             self.parent.Access = DomoCardAccessController.from_parent(
                 parent=self.parent
             )
@@ -133,8 +132,6 @@ class DomoCard_OwnerManager(DomoRelationshipController):
         )
 
         if not self.parent.Access:
-            from .access_controller import DomoCardAccessController
-
             self.parent.Access = DomoCardAccessController.from_parent(
                 parent=self.parent
             )
