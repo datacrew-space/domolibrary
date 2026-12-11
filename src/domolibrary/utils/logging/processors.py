@@ -289,7 +289,7 @@ class DomoEntityResultProcessor(ResultProcessor):
         if hasattr(entity, "entity_name"):
             return entity.entity_name
 
-        # Fallback to old logic for backwards compatibility
+        # Fall back to common name attributes
         name_attrs = ["title", "name", "display_name", "label"]
         for attr in name_attrs:
             if hasattr(entity, attr):

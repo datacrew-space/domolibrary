@@ -299,7 +299,6 @@ class LogDecoratorConfig:
     result_processor: Any = None
 
 
-# Wrapper to handle old API compatibility
 def log_call(  # noqa: C901
     action_name: str | None = None,
     level_name: str | None = None,
@@ -310,22 +309,15 @@ def log_call(  # noqa: C901
     **kwargs: Any,
 ) -> Callable:
     """
-    Compatibility wrapper for log_call decorator.
+    log_call decorator wrapping cl's log_function_call.
 
-    Maps old API parameters to new log_function_call API.
+    Maps the parameters to the log_function_call API.
     Also filters out 'logger' parameter that log_function_call injects.
 
     Note: Route functions (level_name='route') default to DEBUG level for API operations.
     Business logic decisions should use INFO level explicitly in method implementations.
     """
-    # Extract parameters from config if provided
-    if config and hasattr(config, "entity_extractor"):
-        pass
-    if config and hasattr(config, "result_processor"):
-        pass
-
-    # Map old parameters to new API
-    # Note: Some old parameters may not be supported in new API
+    # Map parameters to the log_function_call API
     decorator_kwargs = {
         "action_name": action_name,
         "logger": logger,

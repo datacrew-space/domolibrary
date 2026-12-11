@@ -44,11 +44,10 @@ def normalize_optional_parts(
     Converts a list of enum values to a comma-separated string for API consumption.
 
     **Note:** Enum values are preferred over strings for type safety and better IDE support.
-    String values are accepted for backward compatibility only.
+    String values are passed through unchanged.
 
     Args:
         value: Either a list of Enum instances (preferred) or a comma-separated string
-            (for backward compatibility)
 
     Returns:
         Comma-separated string of enum values
@@ -61,7 +60,7 @@ def normalize_optional_parts(
         >>> # Preferred: use enum list
         >>> normalize_optional_parts([Parts.METADATA, Parts.CERTIFICATION])
         'metadata,certification'
-        >>> # Backward compatibility: string still works
+        >>> # A string passes through unchanged
         >>> normalize_optional_parts("metadata,certification")
         'metadata,certification'
     """

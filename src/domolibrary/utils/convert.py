@@ -86,7 +86,6 @@ from IPython.display import display_markdown
 from .exceptions import ConcatDataframeError, InvalidEmailError
 
 
-## Legacy exception aliases removed for N818 compliance
 def print_md(md_str: str) -> None:
     """
     Display markdown string in Jupyter notebook environment.

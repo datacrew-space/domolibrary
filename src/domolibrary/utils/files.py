@@ -65,7 +65,7 @@ def upsert_folder(folder_path: str, replace_folder: bool = False) -> None:
     Note:
         Pass a **trailing** path separator (e.g. ``.../content/``) when the path is a
         directory; otherwise a leaf like ``.../content`` is treated as a **file** path
-        and only its parent is created/replaced (legacy behavior for ``upsert_file``).
+        and only its parent is created/replaced.
 
         If the path exists, a directory is used as-is and a file path yields its parent.
         Creates all necessary parent directories.
