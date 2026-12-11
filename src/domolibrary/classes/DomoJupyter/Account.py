@@ -152,31 +152,6 @@ class DomoJupyter_Account(DomoBase):
 
         return da
 
-    @classmethod
-    async def _from_account(
-        cls,
-        dj_workspace,
-        domo_account,
-        debug_api: bool = False,
-        is_use_default_account_class: bool = False,
-        is_suppress_errors: bool = False,
-        session: httpx.AsyncClient = None,
-    ):
-        da = cls(
-            dj_workspace=dj_workspace,
-            account_id=domo_account.id,
-            alias=domo_account.name,
-        )
-
-        await da.get_account(
-            session=session,
-            debug_api=debug_api,
-            is_use_default_account_class=is_use_default_account_class,
-            is_suppress_errors=is_suppress_errors,
-        )
-
-        return da
-
     def to_dict(self):
         return {
             "account_id": str(self.account_id),

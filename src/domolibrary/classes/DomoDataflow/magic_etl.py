@@ -25,16 +25,6 @@ class MagicETL_Dataflow(DomoDataflow, database_type="MAGIC"):
     fetches the full tile/function reference from the Domo expression-docs API.
     """
 
-    @staticmethod
-    def _is_magic_etl(obj: dict) -> bool:
-        """Return True when the raw dataflow API response represents a Magic ETL dataflow.
-
-        The discriminator is the ``databaseType`` field returned by
-        ``GET /api/dataprocessing/v1/dataflows/{id}``.  Magic ETL dataflows
-        carry a value of ``"MAGIC"`` (case-insensitive).
-        """
-        return obj.get("databaseType", "").upper() == "MAGIC"
-
     async def instructions(
         self,
         return_raw: bool = False,

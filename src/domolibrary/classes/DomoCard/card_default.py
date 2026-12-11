@@ -24,7 +24,7 @@ import httpx
 
 from ...auth import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
-from ...base.exceptions import ClassError, DomoError
+from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...routes import datacenter as datacenter_routes
@@ -332,43 +332,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             # Also update raw if present
             if card.raw:
                 card.raw.setdefault("metadata", {}).update(metadata)
-
-    @classmethod
-    async def _check_if_published(
-        cls,
-        auth: DomoAuth,
-        card_id: str,
-        session: httpx.AsyncClient | None = None,
-        debug_api: bool = False,
-    ) -> bool:
-        """Check if a card is part of a publish/subscribe relationship.
-
-        Simplified approach: If the instance has subscriptions and the card is federated,
-        it's likely published. Detailed content checking is expensive and error-prone.
-
-        Args:
-            auth: Authentication object
-            card_id: Card ID to check
-            session: Optional HTTP session
-            debug_api: Enable debug logging
-
-        Returns:
-            True if card is likely published (instance has subscriptions), False otherwise
-        """
-        from ...classes.DomoEverywhere import DomoEverywhere
-
-        try:
-            # Get all subscriptions for this instance
-            domo_everywhere = DomoEverywhere(auth=auth)
-            await domo_everywhere.get_subscriptions()
-
-            # If this instance has any subscriptions, federated cards are likely published
-            # More detailed checking requires publication entity matching which is expensive
-            return len(domo_everywhere.subscriptions) > 0
-
-        except (DomoError, httpx.HTTPError, RuntimeError, ValueError):
-            # If check fails completely, default to not published
-            return False
 
     @classmethod
     @log_call(

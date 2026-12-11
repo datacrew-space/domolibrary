@@ -82,21 +82,6 @@ class DomoGroup(DomoEntity):
             raw=obj,
         )
 
-    @classmethod
-    def _from_grouplist_json(cls, auth: DomoAuth, obj: dict[str, Any]):
-        return cls(
-            auth=auth,
-            id=obj.get("groupId"),
-            name=obj.get("name"),
-            description=obj.get("description"),
-            type=obj.get("groupType"),
-            owner_ls=obj.get("owners"),
-            owner_id_ls=[owner.id for owner in obj.get("owners", [])],
-            members_ls=obj.get("groupMembers", []),
-            members_id_ls=[member.id for member in obj.get("groupMembers", [])],
-            raw=obj,
-        )
-
     @staticmethod
     def _groups_to_domo_group(json_list, auth: DomoAuth) -> list[dict]:
         domo_groups = [DomoGroup.from_dict(auth=auth, obj=obj) for obj in json_list]

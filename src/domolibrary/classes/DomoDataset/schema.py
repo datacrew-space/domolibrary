@@ -129,26 +129,6 @@ class DomoDataset_Schema(DomoSubEntity):
 
         return self.columns
 
-    async def _test_missing_columns(
-        self,
-        df: pd.DataFrame,  # test dataframe to compare against
-        *,
-        context: RouteContext | None = None,
-    ):
-        await self.get(context=context)
-
-        missing_columns = [
-            col for col in df.columns if col not in [scol.name for scol in self.columns]
-        ]
-
-        if len(missing_columns) > 0:
-            raise DatasetSchema_InvalidSchemaError(
-                cls_instance=self.parent,
-                missing_columns=missing_columns,
-            )
-
-        return True
-
     async def change_col_order(
         self,
         df: pd.DataFrame,
