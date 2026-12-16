@@ -151,7 +151,7 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
             **context_kwargs: Additional context parameters
 
         Returns:
-            Lineage list for the content item
+            The item's own link followed by its upstream links
 
         Note:
             All publication content types (Card, Dataset, Page, AppStudio) extend
@@ -187,7 +187,21 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
             **context_kwargs,
         )
         await self._add_gaps(list(pc.entity.Lineage.gaps))
-        return links
+
+        item_type = _map_entity_type(pc.entity.entity_type)
+        item_id = str(pc.entity.id)
+        if any(x.type == item_type and str(x.id) == item_id for x in links):
+            return list(links)
+
+        item_link = _get_lineage_link_class(item_type)(
+            auth=pc.auth,
+            id=item_id,
+            entity=pc.entity,
+            _type=None,
+            dependencies=list(links),
+            dependents=[],
+        )
+        return [item_link, *links]
 
     async def get(
         self,
@@ -201,9 +215,10 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        """Get lineage for all content items in the publication.
+        """Get each published item with its upstream beneath it.
 
-        Orchestrates fetching lineage for each content item and categorizing the results.
+        A published item of a type the library does not model has no link; it is
+        listed in ``gaps``.
         """
         context = RouteContext.build_context(
             context=context,
@@ -231,6 +246,15 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
             return self.parent.content
 
         self.gaps = []
+        for pc in self.parent.content:
+            if pc.entity is None:
+                await self._record_gap(
+                    GapReason.UNMODELED_TYPE,
+                    f"publication {self.parent.id} publishes a type with no model",
+                    entity_type=pc.entity_type,
+                    entity_id=pc.entity_id,
+                )
+
         # Gather lineage for all content items concurrently
         lineage = await dmce.gather_with_concurrency(
             *[
@@ -239,14 +263,12 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
                     context=context,
                 )
                 for pc in self.parent.content
-                # A type with no entity class has no lineage to follow.
-                if pc and pc.entity is not None
+                if pc.entity is not None
             ],
             n=10,
         )
 
-        # Flatten the list of lists and filter out None values
-        result = [ele for sublist in lineage if sublist for ele in sublist]
+        result = self._merge_lineage_links(*lineage)
 
         # Cache the result for future use
         # Properties (datasets, cards, pages) will filter self.lineage by type
@@ -368,7 +390,7 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
             dependencies=[],
         )
 
-        # Get publication content as dependencies (just the published items, not their lineage)
+        # The published items and their upstream are the publication's dependencies.
         # These are INPUTS to the publication (what was published)
         # Note: Federated entities in subscriber are DOWNSTREAM/CHILDREN (not in this lineage)
         publication_content_links = await publication.Lineage.get(
@@ -377,7 +399,6 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
             return_raw=False,
             parent_auth=publisher_auth,
             parent_auth_retrieval_fn=parent_auth_retrieval_fn,
-            max_depth=1,  # Just content items, not their dependencies
             context=context,
             **context_kwargs,
         )

@@ -438,6 +438,7 @@ async def publication_trace(modules) -> dict:
     )
     links = await pub.Lineage.get()
     return {
+        "gaps": describe_gaps(pub.Lineage),
         "content": [[c.entity_type, class_name(c.entity)] for c in pub.content],
         "links": graph(links),
     }

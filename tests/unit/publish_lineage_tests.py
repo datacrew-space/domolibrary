@@ -252,11 +252,17 @@ def test_publication_lineage_over_a_page_and_a_dataset():
 
     # The publication API's content type is DATASET, not DATA_SOURCE.
     assert result["content"] == [["PAGE", PAGE], ["DATASET", DATASET]]
-    # The page contributes its whole graph; the dataset only its upstream.
+    # The page contributes its whole graph, the dataset itself and its upstream.
     assert result["links"] == [
         link("PAGE:901", PAGE, "pubco", ["CARD:911"]),
         link("CARD:911", CARD, "pubco", ["DATA_SOURCE:pub-ds"]),
-        link("DATA_SOURCE:pub-ds", DATASET, "pubco", dependents=["CARD:911"]),
+        link(
+            "DATA_SOURCE:pub-ds",
+            DATASET,
+            "pubco",
+            ["DATA_SOURCE:pub-src"],
+            dependents=["CARD:911"],
+        ),
         link(
             "DATA_SOURCE:pub-src",
             DATASET,
@@ -279,6 +285,25 @@ def test_publication_lineage_over_a_page_a_card_and_a_dataset():
     result = run_scenario("publication_mixed", EVERYWHERE_CORE)
 
     assert "DATA_SOURCE:pub-ds" in [x["key"] for x in result["links"]]
+
+
+def test_publication_lineage_holds_each_published_item_above_its_upstream():
+    result = run_scenario("publication_dataset", EVERYWHERE_CORE)
+
+    assert result["links"][0] == link(
+        "DATA_SOURCE:pub-ds", DATASET, "pubco", ["DATA_SOURCE:pub-src"]
+    )
+    assert [x["key"] for x in result["links"]] == [
+        "DATA_SOURCE:pub-ds",
+        "DATA_SOURCE:pub-src",
+    ]
+    assert result["gaps"] == []
+
+
+def test_publication_lineage_reports_an_item_it_cannot_model():
+    result = run_scenario("publication_mixed", EVERYWHERE_CORE)
+
+    assert result["gaps"] == [["unmodeled_type", "ORG_TEMPLATE", "tmpl-1"]]
 
 
 def test_subscription_lineage_for_a_subscriber_dataset():
