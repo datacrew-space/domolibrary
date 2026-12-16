@@ -207,8 +207,6 @@ class FakeDomo:
                 return data["pages"].get(page_id)
             case "subco", ["api", "publish", "v2", "subscription", "summaries"]:
                 return [SUBSCRIPTION]
-            case "subco", ["api", "publish", "v2", "subscription", "sub-1"]:
-                return SUBSCRIPTION
             case "pubco", ["api", "publish", "v2", "publication", "pub-1"]:
                 return self.world["publication"]
             case "pubco", [

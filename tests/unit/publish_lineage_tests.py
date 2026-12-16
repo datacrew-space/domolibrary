@@ -39,7 +39,6 @@ LINK_CLASSES = {
 }
 
 SUMMARIES = "/api/publish/v2/subscription/summaries"
-ONE_SUBSCRIPTION = "/api/publish/v2/subscription/sub-1"
 ONE_PUBLICATION = "/api/publish/v2/publication/pub-1"
 ASSOCIATIONS = "/api/publish/v2/associations/pub-1/subscribers/subco.domo.com"
 CARDS = "/api/content/v1/cards"
@@ -299,7 +298,7 @@ def test_subscription_lineage_for_a_subscriber_dataset():
     ]
     assert_calls(
         result,
-        subco={dataset_path("sub-ds"), ONE_SUBSCRIPTION},
+        subco={dataset_path("sub-ds"), SUMMARIES},
         pubco={
             ASSOCIATIONS,
             ONE_PUBLICATION,
@@ -329,7 +328,7 @@ def test_subscription_lineage_for_a_card_on_a_published_page():
     ]
     assert_calls(
         result,
-        subco=SUBSCRIBER_CARD_CALLS | {ONE_SUBSCRIPTION},
+        subco=SUBSCRIBER_CARD_CALLS | {SUMMARIES},
         pubco=PUBLISHER_CARD_CALLS | {ASSOCIATIONS, ONE_PUBLICATION},
     )
     assert_retrieved_publisher_domain(result)
