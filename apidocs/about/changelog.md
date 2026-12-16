@@ -39,6 +39,9 @@ Breaking changes.
   `_LAZY_LINEAGE_LINK_IMPORTS` (in `subentity.lineage.lineage_link`).
 - Building a page from an admin summary with cards no longer raises
   `TypeError`.
+- `DomoSubscription.get_by_id` reads the subscription list instead of the
+  single-subscription URL, which Domo answers with 405. An unknown ID raises
+  `GET_Publish_Error`.
 - Publish lineage fixes:
   - `DomoPublication.Lineage.get` no longer raises `AttributeError` when the
     publication contains a card directly.

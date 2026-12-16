@@ -21,6 +21,7 @@ from ...client.context import RouteContext
 from ...routes.publish import content as publish_routes_content
 from ...routes.publish import publications as publish_routes_publications
 from ...routes.publish import subscriptions as publish_routes_subscriptions
+from ...routes.publish.exceptions import GET_Publish_Error
 from ...utils import chunk_execution as dmce
 from ..DomoAppStudio import core as dmas_core
 from ..DomoCard import core as dmac_core
@@ -1822,11 +1823,21 @@ class DomoSubscription(DomoEntity_w_Lineage):
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await publish_routes_subscriptions.get_subscription_by_id(
+        # Domo answers 405 to a GET of a single subscription, so read it from
+        # the list.
+        res = await publish_routes_subscriptions.get_subscription_summaries(
             auth=auth,
-            subscription_id=subscription_id,
             context=context,
         )
+        summary = next(
+            (row for row in res.response if row["subscriptionId"] == subscription_id),
+            None,
+        )
+        if summary is None:
+            raise GET_Publish_Error(
+                res=res, message=f"subscription {subscription_id} not found"
+            )
+        res.response = summary
 
         if return_raw:
             return res
