@@ -27,6 +27,7 @@ from ..subentity.lineage.lineage_link import (
     _map_entity_type,
 )
 from ..subentity.lineage.links import DomoLineageLink_Publication
+from ..subentity.lineage.publish_models import GapReason
 
 logger = get_colored_logger()
 
@@ -179,12 +180,14 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
                 )
 
         # Get the immediate lineage (list of DomoLineage_Link objects)
-        return await pc.entity.Lineage._get_immediate_lineage(
+        links = await pc.entity.Lineage._get_immediate_lineage(
             session=session,
             debug_api=debug_api,
             context=context,
             **context_kwargs,
         )
+        await self._add_gaps(list(pc.entity.Lineage.gaps))
+        return links
 
     async def get(
         self,
@@ -227,6 +230,7 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
         if return_raw:
             return self.parent.content
 
+        self.gaps = []
         # Gather lineage for all content items concurrently
         lineage = await dmce.gather_with_concurrency(
             *[
@@ -354,6 +358,7 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
         if return_raw:
             return publication.raw
 
+        self.gaps = []
         publication_link = DomoLineageLink_Publication(
             auth=publisher_auth,
             id=str(publication.id),
@@ -377,6 +382,8 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
             **context_kwargs,
         )
 
+        await self._add_gaps(list(publication.Lineage.gaps))
+
         # Store content as publication dependencies (will be augmented with publisher entity if resolved)
         publication_link.dependencies = list(publication_content_links)
 
@@ -399,6 +406,14 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
                 context=context,
             )
 
+            if not publisher_entity:
+                await self._record_gap(
+                    GapReason.NO_MATCH,
+                    f"no item of publication {publication.id} matches it",
+                    entity_type=subscriber_entity.entity_type,
+                    entity_id=subscriber_entity.id,
+                )
+
             if publisher_entity:
                 # Get ONLY this entity's lineage (not all publication content)
                 target_card_lineage = await publisher_entity.Lineage.get(
@@ -409,6 +424,7 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
                     context=context,
                     **context_kwargs,
                 )
+                await self._add_gaps(list(publisher_entity.Lineage.gaps))
 
                 link_type = _map_entity_type(publisher_entity.entity_type)
 

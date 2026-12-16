@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
@@ -24,6 +24,7 @@ from ....client.context import RouteContext
 from ....routes.publish import content as publish_routes_content
 from ....routes.publish import subscriptions as publish_routes_subscriptions
 from ....utils.logging.colored_logger import get_colored_logger
+from .publish_models import GapReason, LineageGap
 
 ContentType = str  # e.g. "CARD", "DATA_SOURCE", "PAGE", "DATA_APP"
 
@@ -56,6 +57,8 @@ class PublishResolver:
     session: httpx.AsyncClient | None = None
     debug_api: bool = False
     max_subscriptions_to_check: int | None = None
+    gaps: list[LineageGap] = field(default_factory=list, init=False)
+    """What the last search could not read."""
 
     async def _get_publisher_auth(
         self, publisher_domain: str, context: RouteContext, **context_kwargs: Any
@@ -98,6 +101,13 @@ class PublishResolver:
                 "parent_auth_retrieval_fn is required to resolve subscriptions. "
                 "This function should accept a publisher_domain and return DomoAuth "
                 "for that instance (sync or async)."
+            )
+
+        self.gaps = []
+
+        def skipped(reason: GapReason, detail: str) -> None:
+            self.gaps.append(
+                LineageGap(reason, entity_type, str(subscriber_entity_id), detail)
             )
 
         context = RouteContext.build_context(
@@ -148,6 +158,11 @@ class PublishResolver:
                     f"Reached max subscriptions limit ({self.max_subscriptions_to_check}), stopping search",
                     extra={"max_subscriptions": self.max_subscriptions_to_check},
                 )
+                skipped(
+                    GapReason.SEARCH_LIMIT,
+                    f"stopped after {subscriptions_checked} of "
+                    f"{total_subscriptions} subscriptions",
+                )
                 break
 
             subscription_id = summary.get("subscriptionId")
@@ -161,6 +176,11 @@ class PublishResolver:
                 or not subscriber_domain
                 or not publisher_domain
             ):
+                skipped(
+                    GapReason.INCOMPLETE_RESPONSE,
+                    f"subscription summary {subscription_id or publication_id} "
+                    "lacks an ID or a domain",
+                )
                 continue
 
             subscriptions_checked += 1
@@ -195,6 +215,10 @@ class PublishResolver:
                         "error_type": type(exc).__name__,
                     },
                 )
+                skipped(
+                    GapReason.NO_PUBLISHER_AUTH,
+                    f"subscription {subscription_id}: {exc}",
+                )
                 continue
             except (
                 ValueError,
@@ -209,9 +233,17 @@ class PublishResolver:
                         "error_type": type(exc).__name__,
                     },
                 )
+                skipped(
+                    GapReason.NO_PUBLISHER_AUTH,
+                    f"subscription {subscription_id}: {exc}",
+                )
                 continue
 
             if not publisher_auth:
+                skipped(
+                    GapReason.NO_PUBLISHER_AUTH,
+                    f"no auth for {publisher_domain} (subscription {subscription_id})",
+                )
                 continue
 
             try:
@@ -233,7 +265,17 @@ class PublishResolver:
                         "error_type": type(exc).__name__,
                     },
                 )
+                skipped(
+                    GapReason.REQUEST_REFUSED,
+                    f"association rows of subscription {subscription_id}: {exc}",
+                )
                 continue
+
+            if not content_res.is_success:
+                skipped(
+                    GapReason.REQUEST_REFUSED,
+                    f"association rows of subscription {subscription_id}",
+                )
 
             if not (content_res.is_success and content_res.response):
                 await logger.debug(

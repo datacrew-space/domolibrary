@@ -29,7 +29,9 @@ subscriber_auth = dmda_token.DomoTokenAuth(
 
 def _entity(entity_id: str, entity_type: str, upstream: list | None = None):
     entity = types.SimpleNamespace(id=entity_id, entity_type=entity_type)
-    entity.Lineage = types.SimpleNamespace(get=AsyncMock(return_value=upstream or []))
+    entity.Lineage = types.SimpleNamespace(
+        get=AsyncMock(return_value=upstream or []), gaps=[]
+    )
     return entity
 
 
@@ -37,7 +39,7 @@ def _publication(publisher_entity):
     publication = create_autospec(DomoPublication, instance=True)
     publication.id = "pub-1"
     publication.raw = {}
-    publication.Lineage = types.SimpleNamespace(get=AsyncMock(return_value=[]))
+    publication.Lineage = types.SimpleNamespace(get=AsyncMock(return_value=[]), gaps=[])
     # create_autospec keeps the real signature on the method, so wrong kwargs raise.
     publication.get_publisher_entity_for_subscriber.return_value = publisher_entity
     return publication

@@ -22,6 +22,7 @@ from .protocols import (
     DomoPublicationProtocol,
     DomoSubscriptionProtocol,
 )
+from .publish_models import LineageGap
 from .publish_resolver import PublishResolver, call_auth_retrieval_fn
 
 logger = get_colored_logger()
@@ -50,6 +51,8 @@ class FederationContext(DomoBase):
     _content_type: str | None = field(repr=False, default=None)
     _entity_id: str | None = field(repr=False, default=None)
     _auth: DomoAuth | None = field(repr=False, default=None)
+    gaps: list[LineageGap] = field(repr=False, default_factory=list)
+    """What the last subscription search could not read."""
 
     @property
     def auth(self) -> DomoAuth:
@@ -215,6 +218,7 @@ class FederationContext(DomoBase):
             )
             self.subscription = None
 
+        self.gaps = list(resolver.gaps)
         return self.is_published
 
     async def ensure_subscription(

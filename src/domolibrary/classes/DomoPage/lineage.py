@@ -22,6 +22,7 @@ from ..subentity.lineage.links import (
     DomoLineageLink_Card,
     DomoLineageLink_Publication,
 )
+from ..subentity.lineage.publish_models import GapReason, LineageGap
 
 logger = get_colored_logger()
 
@@ -36,6 +37,7 @@ class DomoLineage_Page(DomoLineage):
     """
 
     cards: list[Any] = field(repr=False, default=None)
+    _cached_gaps: list[LineageGap] = field(default_factory=list, repr=False, init=False)
 
     async def get(
         self,
@@ -79,8 +81,10 @@ class DomoLineage_Page(DomoLineage):
             await logger.debug(
                 f"DomoLineage_Page.get: returning cached lineage (len={len(self.lineage)})"
             )
+            self.gaps = list(self._cached_gaps)
             return list(self.lineage)
 
+        self.gaps = []
         cards = await self.parent.Layout.get_cards(
             context=context,
             parent_auth_retrieval_fn=parent_auth_retrieval_fn,
@@ -103,6 +107,7 @@ class DomoLineage_Page(DomoLineage):
                 lineage_cache=lineage_cache,
                 context=context,
             )
+            await self._add_gaps(list(card.Lineage.gaps))
 
             card_root = next(
                 (
@@ -156,6 +161,7 @@ class DomoLineage_Page(DomoLineage):
                 break
 
         self._cached_lineage_params = cache_key
+        self._cached_gaps = list(self.gaps)
 
         return list(self.lineage)
 
@@ -181,6 +187,7 @@ class DomoLineage_Page(DomoLineage):
             **context_kwargs,
         )
 
+        refused: list[str] = []
         # Try to find publications that include this page
         publication_links: list[DomoLineage_Link] = []
         try:
@@ -203,9 +210,7 @@ class DomoLineage_Page(DomoLineage):
                             )
                             publication_links.append(pub_link)
         except (AttributeError, ValueError, TypeError) as exc:
-            await logger.warning(
-                f"DomoLineage_Page.get_downstream: publication discovery failed for page {self.parent.id}: {exc}"
-            )
+            refused.append(f"publication discovery failed: {exc}")
 
         # Also try the base class datacenter API
         try:
@@ -218,10 +223,12 @@ class DomoLineage_Page(DomoLineage):
                 **context_kwargs,
             )
         except (httpx.HTTPStatusError, ValueError) as exc:
-            await logger.warning(
-                f"DomoLineage_Page.get_downstream: base downstream lookup failed for page {self.parent.id}: {exc}"
-            )
+            refused.append(f"downstream lookup failed: {exc}")
             base_downstream = []
+
+        # After the base lookup, which starts a new list of gaps.
+        for detail in refused:
+            await self._record_gap(GapReason.REQUEST_REFUSED, detail)
 
         # Merge publication links with base downstream results
         all_links = publication_links + [

@@ -257,6 +257,7 @@ async def test_federated_dataset_trace(error):
     mixin.parent = None
     mixin._extract_publisher_dataset_id.return_value = None
     mixin._trace_subscription_chain.return_value = None
+    mixin._record_gap = AsyncMock()
 
     await _expect(
         lambda: DomoLineage._connect_federated_entities(

@@ -262,6 +262,7 @@ def world(scenario: str) -> dict:
 class FakeDomo:
     def __init__(self, scenario: str):
         self.world = world(scenario)
+        self.unsubscribed = scenario == "dataset_unsubscribed"
         self.instances = {PUB: PUBLISHER, SUB: SUBSCRIBER}
         if scenario.startswith("dataset_not_federated"):
             local = {**SUBSCRIBER, "datasets": {"sub-ds": dataset("sub-ds", "Sales")}}
@@ -283,7 +284,7 @@ class FakeDomo:
             case _, ["api", "content", "v3", "stacks", page_id, "cards"]:
                 return data["pages"].get(page_id)
             case "subco", ["api", "publish", "v2", "subscription", "summaries"]:
-                return [SUBSCRIPTION]
+                return [] if self.unsubscribed else [SUBSCRIPTION]
             case "pubco", ["api", "publish", "v2", "publication", "pub-1"]:
                 return self.world["publication"]
             case "pubco", [
@@ -349,6 +350,10 @@ def graph(links) -> list[dict]:
     ]
 
 
+def describe_gaps(lineage) -> list[list[str]]:
+    return [[g.reason.value, g.entity_type, g.entity_id] for g in lineage.gaps]
+
+
 async def dataset_trace(modules) -> dict:
     ds = await modules["core"].DomoDataset.get_by_id(auth=SUB_AUTH, dataset_id="sub-ds")
     ds_lineage = await type(ds.Lineage).get_lineage_from_entity(
@@ -357,7 +362,11 @@ async def dataset_trace(modules) -> dict:
         parent_auth_retrieval_fn=retrieve_publisher_auth,
     )
     links = await ds_lineage.get(parent_auth_retrieval_fn=retrieve_publisher_auth)
+    gaps = describe_gaps(ds_lineage)
+    await ds_lineage.get(parent_auth_retrieval_fn=retrieve_publisher_auth)
     return {
+        "gaps": gaps,
+        "cached_gaps": describe_gaps(ds_lineage),
         "published": ds_lineage.is_published,
         "is_federated": [ds.is_federated, ds_lineage.is_federated],
         "links": graph(links),
