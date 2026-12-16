@@ -1364,6 +1364,7 @@ class DomoLineage(DomoBase):
             acceptable_content_types.update({"DATA_SOURCE", "DATASET"})
 
         subscriber_entity_links: list[DomoLineage_Link] = []
+        parent_is_subscriber = False
 
         if hasattr(content_res, "response") and content_res.response:
             for item in content_res.response:
@@ -1371,6 +1372,12 @@ class DomoLineage(DomoBase):
                 subscriber_obj_id = item.get("subscriberObjectId")
 
                 if content_type in acceptable_content_types and subscriber_obj_id:
+                    # The parent's own row: it is the subscriber's copy, so it
+                    # is not a dependent of itself.
+                    if str(subscriber_obj_id) == str(self.parent.id):
+                        parent_is_subscriber = True
+                        continue
+
                     # Build a link for the subscriber entity
                     link_type = _map_entity_type(content_type)
                     link_cls = _get_lineage_link_class(link_type)
@@ -1385,9 +1392,12 @@ class DomoLineage(DomoBase):
                     subscriber_entity_links.append(sub_entity_link)
 
         # Wire subscriber entities as dependents of the subscription link
-        subscription_link.dependents = subscriber_entity_links
+        subscription_link.dependents = list(subscriber_entity_links)
         for sub_link in subscriber_entity_links:
             sub_link.dependencies = [subscription_link]
+
+        if parent_is_subscriber:
+            self._add_direct_link(root_link, subscription_link)
 
         # Add the federation chain to the lineage result
         federation_links = [publication_link, subscription_link]

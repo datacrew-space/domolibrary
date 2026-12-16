@@ -365,15 +365,15 @@ def test_subscription_lineage_for_a_card_on_a_published_page():
 def test_downstream_of_a_published_dataset_with_parent_auth():
     result = run_scenario("downstream", DATASET_CORE)
 
-    # Pins today's DEFECTIVE output: the association row found for this dataset is
-    # added as a subscriber-side dependent of itself, so sub-ds depends on sub-ds.
+    # The association row for this dataset is the dataset itself: it depends on
+    # the subscription and is not one of its own dependents.
     assert result["links"] == [
         link(
             "DATA_SOURCE:sub-ds",
             DATASET,
             "subco",
-            ["SUBSCRIPTION:sub-1", "DATA_SOURCE:sub-ds"],
-            ["CARD:111", "DATA_SOURCE:sub-ds"],
+            ["SUBSCRIPTION:sub-1"],
+            ["CARD:111"],
         ),
         link("CARD:111", CARD, "subco", ["DATA_SOURCE:sub-ds"]),
         link(
@@ -390,7 +390,7 @@ def test_downstream_of_a_published_dataset_with_parent_auth():
             ["DATA_SOURCE:sub-ds"],
         ),
     ]
-    assert result["immediate_dependents"] == ["CARD:111", "DATA_SOURCE:sub-ds"]
+    assert result["immediate_dependents"] == ["CARD:111"]
     assert_calls(
         result,
         subco=SUBSCRIBER_CARD_CALLS
@@ -412,16 +412,7 @@ def test_downstream_of_a_published_dataset_with_parent_auth():
             (EVERYWHERE_CORE, CARD_CORE),
             id="subscription_card",
         ),
-        pytest.param(
-            "downstream",
-            (DATASET_CORE,),
-            id="downstream",
-            marks=pytest.mark.xfail(
-                strict=True,
-                raises=AssertionError,
-                reason="sub-ds is its own dependency and dependent.",
-            ),
-        ),
+        pytest.param("downstream", (DATASET_CORE,), id="downstream"),
     ],
 )
 def test_graph_has_unique_nodes_and_no_self_edges(scenario, entry_modules):
