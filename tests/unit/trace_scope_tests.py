@@ -69,3 +69,21 @@ async def test_a_failure_that_may_pass_is_asked_again():
         503,
     ]
     assert len(sent) == 2
+
+
+def search(*user_ids: str, path: str = "/api/identity/v1/users/search") -> dict:
+    return {
+        "method": "POST",
+        "url": f"https://pubco.domo.com{path}",
+        "params": None,
+        "headers": {"x-domo-developer-token": "a"},
+        "json": {"filters": list(user_ids)},
+    }
+
+
+async def test_a_user_search_is_sent_once_per_question():
+    session, sent = session_answering(200)
+
+    await together(session, search("1"), search("1"), search("2"))
+
+    assert len(sent) == 2

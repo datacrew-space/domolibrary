@@ -1,8 +1,9 @@
 """Share and pace the requests of one lineage trace.
 
 A trace reaches the same objects many times: every card on a page asks for the
-same subscription, manifest and publisher entities. Inside a trace each ``GET``
-is sent once, and each instance gets a few requests at a time.
+same subscription, manifest and publisher entities. Inside a trace each read (a
+``GET``, or a search that is a ``POST``) is sent once, and each instance gets a
+few requests at a time.
 
 Observed, unverified elsewhere: a publisher instance drops connections when a
 page trace sends it hundreds of requests at once.
@@ -23,6 +24,9 @@ import httpx
 
 MAX_REQUESTS_PER_INSTANCE = 6
 
+# A trace looks up the same page owners once for every card on a page.
+_SEARCHES_BY_POST = frozenset({"/api/identity/v1/users/search"})
+
 
 class _Trace:
     def __init__(self) -> None:
@@ -37,16 +41,18 @@ class _Trace:
     async def send(
         self, session: httpx.AsyncClient, request: dict[str, Any]
     ) -> httpx.Response:
-        slot = self.slots[httpx.URL(request["url"]).host]
+        url = httpx.URL(request["url"])
+        slot = self.slots[url.host]
+        method = request["method"].upper()
 
-        if request["method"].upper() != "GET":
+        if method != "GET" and url.path not in _SEARCHES_BY_POST:
             async with slot:
                 return await session.request(**request)
 
         # The headers carry the credential, so two users never share a response.
         key = (
             request["url"],
-            repr(request.get("params")),
+            repr((request.get("params"), request.get("json"))),
             repr(sorted((request.get("headers") or {}).items())),
         )
         # Callers that ask while the request is in flight wait for its answer.
