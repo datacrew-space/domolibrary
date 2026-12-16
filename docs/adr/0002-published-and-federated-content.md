@@ -33,16 +33,25 @@ Domo returned links a subscriber object to its publisher object.
 3. **Matching says how it matched.** Domo's object ID when the rows carry it,
    otherwise the name, searched only within that publication's manifest and only
    among items of the same type. Several candidates means no match, never a
-   guess.
+   guess. A title is not tried where the object's own data says it cannot be a
+   copy: a card whose datasources are all local, or a page whose cards are
+   loaded, is not locked and reads no delivered data. Apps have no such
+   evidence and match by title alone.
 4. **Lineage says when it is incomplete.** Anything skipped (no subscription, no
    match, ambiguous match, unmodeled type, refused request) is listed on the
    lineage and logged. It does not raise.
 5. **Publication lineage lists the published items**, each with its upstream
-   beneath it.
+   beneath it. An App Studio view appears as a page, which is what it is.
+6. **One trace reads each thing once.** Reads are shared for the length of a
+   trace, and each instance gets a few requests at a time: a publisher was
+   observed to drop connections under hundreds at once.
 
 ## Consequences
 
 - Breaking: `is_federated` is gone.
 - A name match can be wrong if a publisher renamed an item after it was
   delivered. Callers can see that the match was by name.
+- On the one local page tried, which holds 32 delivered cards and 16 others,
+  23 delivered cards were matched and none of the others. A card built by hand
+  on published data under a published title would still match.
 - Not modelled: warehouse federation as distinct from Domo-to-Domo federation.
