@@ -146,6 +146,7 @@ class DomoPublication_Content:
 
     subscriber_content_id: str = None
     subscriber_insance: str = None
+    customer_id: str | None = None
 
     entity: Any = field(repr=False, default=None)
     parent: Any = field(repr=False, default=None)
@@ -170,6 +171,7 @@ class DomoPublication_Content:
             content_id=obj["id"],
             entity_id=obj.get("content").get("domoObjectId"),
             entity_domain=obj.get("content").get("domain"),
+            customer_id=obj.get("content").get("customerId"),
             is_v2=obj.get("isV2"),
             created_dt=(
                 dt.datetime.fromtimestamp(obj["created"] / 1000)
@@ -231,15 +233,20 @@ class DomoPublication_Content:
     def to_api_json(self) -> dict[str, Any]:
         """Serialize this content for a publish create/update request body.
 
+        Observed, unverified elsewhere: a publication's content carries its own
+        ``customerId``, distinct from ``domain``. It is left out when unknown.
+
         Returns:
             The content descriptor expected by the publish API.
         """
-        return {
+        body = {
             "domain": self.entity_domain,
             "domoObjectId": self.entity_id,
-            "customerId": self.entity_domain,
             "type": self.entity_type,
         }
+        if self.customer_id:
+            body["customerId"] = self.customer_id
+        return body
 
 
 class DomoPublication_UnexpectedContentType(dmde.ClassError):

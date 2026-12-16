@@ -9,6 +9,7 @@ from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoEverywhere.core import (
     DomoPublication,
+    DomoPublication_Content,
     DomoSubscription,
 )
 from domolibrary.classes.subentity.lineage import publish_matching
@@ -158,3 +159,29 @@ def test_a_subscription_exposes_its_status_and_counts():
 
     assert subscription.status == "COMPLETE"
     assert subscription.content_counts == {"cards": 2, "datasets": 1}
+
+
+def publication_content(**content):
+    return DomoPublication_Content.from_dict(
+        auth=AUTH,
+        obj={
+            "id": "c1",
+            "created": None,
+            "content": {
+                "type": "DATASET",
+                "domoObjectId": "a",
+                "domain": "pubco.domo.com",
+                **content,
+            },
+        },
+    )
+
+
+def test_content_is_sent_back_with_its_own_customer_id():
+    body = publication_content(customerId="cust-1").to_api_json()
+
+    assert (body["customerId"], body["domain"]) == ("cust-1", "pubco.domo.com")
+
+
+def test_content_without_a_customer_id_sends_none():
+    assert "customerId" not in publication_content().to_api_json()
