@@ -13,6 +13,8 @@ import asyncio
 import importlib
 import json
 import sys
+import traceback
+from pathlib import Path
 
 import httpx
 
@@ -274,13 +276,15 @@ def graph(links) -> list[dict]:
 
 async def dataset_trace(modules) -> dict:
     ds = await modules["core"].DomoDataset.get_by_id(auth=SUB_AUTH, dataset_id="sub-ds")
-    published = await ds.Lineage.check_is_published(
-        parent_auth_retrieval_fn=retrieve_publisher_auth
+    ds_lineage = await type(ds.Lineage).get_lineage_from_entity(
+        ds,
+        check_is_published=True,
+        parent_auth_retrieval_fn=retrieve_publisher_auth,
     )
-    links = await ds.Lineage.get(parent_auth_retrieval_fn=retrieve_publisher_auth)
+    links = await ds_lineage.get(parent_auth_retrieval_fn=retrieve_publisher_auth)
     return {
-        "published": published,
-        "is_federated": [ds.is_federated, ds.Lineage.is_federated],
+        "published": ds_lineage.is_published,
+        "is_federated": [ds.is_federated, ds_lineage.is_federated],
         "links": graph(links),
     }
 
@@ -362,9 +366,15 @@ async def run(scenario: str, entry_modules: list[str]) -> dict:
     raise ValueError(f"unknown scenario {scenario!r}")
 
 
-def report_error(exc_type, exc, traceback) -> None:
-    sys.__excepthook__(exc_type, exc, traceback)
-    error = {"type": exc_type.__name__, "message": str(exc), "unfaked": UNFAKED}
+def report_error(exc_type, exc, tb) -> None:
+    sys.__excepthook__(exc_type, exc, tb)
+    frame = traceback.extract_tb(tb)[-1]
+    error = {
+        "type": exc_type.__name__,
+        "message": str(exc),
+        "raised_in": f"{Path(frame.filename).parent.name}/{Path(frame.filename).name}:{frame.name}",
+        "unfaked": UNFAKED,
+    }
     print(ERROR_MARKER + json.dumps(error), file=sys.stderr, flush=True)
 
 
