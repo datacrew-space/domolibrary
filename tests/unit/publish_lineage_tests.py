@@ -66,17 +66,9 @@ PUBLISHER_CARD_CALLS = {
 }
 SUBSCRIBER_CARD_CALLS = {CARDS, page_path("201")}
 
-# The known defects, matched exactly so a different error fails instead of xfailing:
-# (exception, message, file and function that raised it).
-UNREGISTERED_SUBSCRIPTION = (
-    KeyError,
-    "'SUBSCRIPTION'",
-    "DomoEverywhere/lineage.py:entity_from_dict",
-)
 
-
-def run_scenario(scenario: str, *entry_modules: str, known_error=None) -> dict:
-    """Run one scenario in a child, re-raising only the ``known_error`` it names."""
+def run_scenario(scenario: str, *entry_modules: str) -> dict:
+    """Run one scenario in a fresh interpreter."""
     env = {**os.environ, "PYTHONPATH": str(SRC), "PYTHONUTF8": "1"}
     process = subprocess.run(
         [sys.executable, str(CHILD), scenario, *entry_modules],
@@ -89,14 +81,6 @@ def run_scenario(scenario: str, *entry_modules: str, known_error=None) -> dict:
     )
 
     if process.returncode != 0:
-        for line in process.stderr.splitlines():
-            if known_error and line.startswith("ERROR:"):
-                error = json.loads(line.removeprefix("ERROR:"))
-                exception, message, raised_in = known_error
-                seen = (error["type"], error["message"], error["raised_in"])
-                expected = (exception.__name__, message, raised_in)
-                if seen == expected and not error["unfaked"]:
-                    raise exception(message)
         pytest.fail(process.stderr)
 
     line = next(x for x in process.stdout.splitlines() if x.startswith("RESULT:"))
@@ -228,19 +212,8 @@ CARD_THROUGH_PAGE = [
 ]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=KeyError,
-    reason=(
-        "Loading the card's page imports DomoPage.lineage, which registers the "
-        "SUBSCRIPTION link class without DomoEverywhere.core, so the entity "
-        "registry has no 'SUBSCRIPTION'."
-    ),
-)
 def test_card_published_through_a_page_importing_only_the_card():
-    result = run_scenario(
-        "card_listed", CARD_CORE, known_error=UNREGISTERED_SUBSCRIPTION
-    )
+    result = run_scenario("card_listed", CARD_CORE)
 
     assert result["links"] == CARD_THROUGH_PAGE
 

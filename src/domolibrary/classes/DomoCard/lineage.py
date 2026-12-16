@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["DomoLineageLink_Card", "DomoLineage_Card"]
+__all__ = ["DomoLineage_Card"]
 
 from dataclasses import dataclass
 from typing import Any
@@ -19,8 +19,8 @@ from ..subentity.lineage.base import DomoLineage, PublisherResolution, register_
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
     _get_lineage_link_class,
-    register_lineage_link,
 )
+from ..subentity.lineage.links import DomoLineageLink_Page
 
 logger = get_colored_logger()
 
@@ -96,10 +96,6 @@ class DomoLineage_Card(DomoLineage):
         Delegates to DomoCard_PageManager.get() which uses the card metadata API
         for more reliable page discovery than the datacenter lineage API.
         """
-        # Local import: DomoPage.lineage imports this module for DomoLineageLink_Card,
-        # so a module-level import here closes a card <-> page lineage cycle.
-        from ..DomoPage.lineage import DomoLineageLink_Page
-
         if self.parent.Pages is None:
             return []
 
@@ -335,30 +331,3 @@ class DomoLineage_Card(DomoLineage):
             }
 
         return result
-
-
-@register_lineage_link("CARD")
-@dataclass
-class DomoLineageLink_Card(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """Get the entity associated with this lineage link."""
-        # Local import: DomoCard.core -> card_default imports this module.
-        from .core import DomoCard
-
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await DomoCard.get_by_id(
-            card_id=self.id,
-            auth=self.auth,
-            context=context,
-        )

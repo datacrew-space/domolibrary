@@ -19,7 +19,6 @@ __all__ = [
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from importlib import import_module
 from typing import Any, ClassVar
 
 import httpx
@@ -147,39 +146,6 @@ def get_lineage_type(class_name: str) -> str:
 
 # Registry to store lineage classes mapped by parent class names
 _LINEAGE_REGISTRY: dict[str, type[DomoLineage]] = {}
-
-_LINEAGE_IMPORT_MAP: dict[str, str] = {
-    "DomoDataset": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDataset_Default": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDatasetView": "domolibrary.classes.DomoDataset.lineage",
-    "DomoSemanticModel": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDataflow": "domolibrary.classes.DomoDataflow.lineage",
-    "MagicETL_Dataflow": "domolibrary.classes.DomoDataflow.lineage",
-    "DomoCard": "domolibrary.classes.DomoCard.lineage",
-    "DomoCard_Default": "domolibrary.classes.DomoCard.lineage",
-    "DomoPage": "domolibrary.classes.DomoPage.lineage",
-    "DomoPage_Default": "domolibrary.classes.DomoPage.lineage",
-    "DomoPublication": "domolibrary.classes.DomoEverywhere.lineage",
-    "DomoSubscription": "domolibrary.classes.DomoEverywhere.lineage",
-    "DomoAppStudio": "domolibrary.classes.DomoAppStudio.lineage",
-    "DomoSandbox": "domolibrary.classes.DomoSandbox.lineage",
-}
-
-
-def _try_register_lineage(parent_class_name: str) -> None:
-    # The one remaining dynamic import for lineage classes. Each lineage module
-    # imports its entity core (for get_entity), so the entity core cannot import
-    # its lineage module without a cycle, and this base sits below every entity.
-    # Lookups by class name therefore load the registering module on a miss.
-    # tests/unit/lineage_registration_tests.py checks every name in a fresh
-    # interpreter.
-    module_path = _LINEAGE_IMPORT_MAP.get(parent_class_name)
-    if not module_path:
-        return
-    try:
-        import_module(module_path)
-    except ModuleNotFoundError:
-        return
 
 
 def register_lineage(*parent_class_names: str):
@@ -575,10 +541,6 @@ class DomoLineage(DomoBase):
         lineage_class = _LINEAGE_REGISTRY.get(parent_class_name)
 
         if lineage_class is None:
-            _try_register_lineage(parent_class_name)
-            lineage_class = _LINEAGE_REGISTRY.get(parent_class_name)
-
-        if lineage_class is None:
             raise ValueError(
                 f"No lineage class registered for parent type: {parent_class_name}. "
                 f"Known types: {sorted(_LINEAGE_REGISTRY.keys())}"
@@ -608,10 +570,6 @@ class DomoLineage(DomoBase):
         """
         parent_class_name = parent.__class__.__name__
         lineage_class = _LINEAGE_REGISTRY.get(parent_class_name)
-
-        if lineage_class is None:
-            _try_register_lineage(parent_class_name)
-            lineage_class = _LINEAGE_REGISTRY.get(parent_class_name)
 
         if lineage_class is None:
             raise ValueError(

@@ -27,19 +27,25 @@ from ...utils import files as dmfi
 from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
 from ...utils.logging.processors import DomoEntityObjectProcessor
 from ..DomoAppDb import AppDbCollections
-from ..DomoDataset.lineage import DomoLineageLink_Dataset
 from ..DomoGroup.core import DomoGroup
-from ..DomoPage.lineage import DomoLineageLink_Page
 from ..DomoUser import DomoUser
 from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
+from ..subentity.lineage.links import (
+    DomoLineageLink_Card,
+    DomoLineageLink_Dataset,
+    DomoLineageLink_Page,
+)
+from . import lineage
 from .access_controller import DomoCardAccessController
-from .lineage import DomoLineageLink_Card
 from .manager_beastmodes import DomoCard_BeastModesManager
 from .manager_dataset import DomoCard_DatasetsManager
 from .manager_definition import DomoCard_DefinitionManager
 from .manager_owner import DomoCard_OwnerManager
 from .manager_page import DomoCard_PageManager
+
+# Imported only to register its classes, so no name is kept here.
+del lineage
 
 
 @dataclass

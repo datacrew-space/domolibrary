@@ -22,9 +22,13 @@ from .. import DomoUser as dmdu
 from ..DomoGroup import core as dmg
 from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
+from . import lineage
 from .definition import DomoAppStudio_DefinitionManager, DomoAppStudio_ViewsManager
 from .style_presets import get_preset_by_name
 from .styling_optimizer import optimize_app
+
+# Imported only to register its classes, so no name is kept here.
+del lineage
 
 
 class DomoAppStudio_GetError(ClassError):

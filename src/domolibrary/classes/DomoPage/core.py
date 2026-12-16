@@ -24,8 +24,12 @@ from .. import DomoUser as dmu
 from ..DomoGroup import core as dmg
 from ..subentity.lineage.base import DomoLineage
 from ..subentity.lineage.federation_context import FederationContext
+from . import lineage
 from .access_controller import DomoPageAccessController
 from .layout import DomoPageLayout, PageLayout
+
+# Imported only to register its classes, so no name is kept here.
+del lineage
 
 
 @dataclass

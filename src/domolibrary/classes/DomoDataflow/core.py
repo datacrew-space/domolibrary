@@ -18,9 +18,13 @@ from ...utils import chunk_execution as dmce
 from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoJupyter import Jupyter as dmdj
 from ..subentity.lineage import base as dmdl_base
+from . import lineage
 from .definition import DomoDataflow_Definition
 from .history import DomoDataflow_History
 from .layout_optimizer import optimize_canvas as _optimize
+
+# Imported only to register its classes, so no name is kept here.
+del lineage
 
 logger = get_colored_logger()
 

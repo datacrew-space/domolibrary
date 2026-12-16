@@ -30,12 +30,16 @@ from ..subentity import certification as dmdc
 from ..subentity import tags as dmtg
 from ..subentity.schedule import DomoSchedule_Base
 from . import ai_readiness as dmdai
+from . import lineage
 from . import pdp as dmpdp
 from . import schema as dmdsc
 from . import stream as dmdst
 from .access_controller import DomoDatasetAccessController
 from .dataset_data import DomoDataset_Data
 from .manager_formulas import DomoDataset_FormulasManager
+
+# Imported only to register its classes, so no name is kept here.
+del lineage
 
 logger = get_colored_logger()
 

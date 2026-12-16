@@ -15,6 +15,36 @@ uv run python -c "import importlib.metadata as m; print(m.version('domolibrary')
 
 Breaking changes.
 
+- Lineage link classes moved to
+  `domolibrary.classes.subentity.lineage.links`. The old names are gone:
+
+  | Removed import | Use |
+  |---|---|
+  | `from domolibrary.classes.DomoDataset.lineage import DomoLineageLink_Dataset` | `from domolibrary.classes.subentity.lineage.links import DomoLineageLink_Dataset` |
+  | `from domolibrary.classes.DomoDataflow.lineage import DomoLineageLink_Dataflow` | `from domolibrary.classes.subentity.lineage.links import DomoLineageLink_Dataflow` |
+  | `from domolibrary.classes.DomoCard.lineage import DomoLineageLink_Card` | `from domolibrary.classes.subentity.lineage.links import DomoLineageLink_Card` |
+  | `from domolibrary.classes.DomoPage.lineage import DomoLineageLink_Page` | `from domolibrary.classes.subentity.lineage.links import DomoLineageLink_Page` |
+  | `from domolibrary.classes.DomoEverywhere.lineage import DomoLineageLink_Publication` | `from domolibrary.classes.subentity.lineage.links import DomoLineageLink_Publication` |
+  | `from domolibrary.classes.DomoEverywhere.lineage import DomoLineageLink_Subscription` | `from domolibrary.classes.subentity.lineage.links import DomoLineageLink_Subscription` |
+
+  Code that reached these names through the old modules, for example to patch
+  them in a test, has to use the new module too.
+- Importing any part of `domolibrary` now loads the dataset, dataflow, card,
+  page and publish entity classes (through
+  `domolibrary.classes.lineage_entities`), so lineage works whichever one you
+  import. An import of only `domolibrary.auth` loads more modules than before.
+  The lazy imports behind the lineage and link registries are removed, with
+  their private names `_try_register_lineage`, `_LINEAGE_IMPORT_MAP` (in
+  `subentity.lineage.base`), `_attempt_lazy_link_import` and
+  `_LAZY_LINEAGE_LINK_IMPORTS` (in `subentity.lineage.lineage_link`).
+- Publish lineage fixes:
+  - `DomoPublication.Lineage.get` no longer raises `AttributeError` when the
+    publication contains a card directly.
+  - `DomoSubscription.Lineage.get` lists the publisher entity once; it no
+    longer depends on itself or appears twice in the publication's
+    dependencies.
+  - `Lineage.get_downstream` with `parent_auth` no longer makes a subscriber
+    dataset its own dependency and dependent.
 - Bug fixes in code that could never have run:
   - `CodeEngineManifest.from_python_file` called two functions that do not
     exist and raised `AttributeError`; it now builds the manifest.

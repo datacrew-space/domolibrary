@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["DomoLineageLink_Dataset", "DomoLineage_Dataset"]
+__all__ = ["DomoLineage_Dataset"]
 
 from dataclasses import dataclass
 from typing import Any
@@ -16,9 +16,7 @@ from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
     _get_lineage_link_class,
-    register_lineage_link,
 )
-from .core import DomoDataset
 
 
 @register_lineage(
@@ -118,32 +116,3 @@ class DomoLineage_Dataset(DomoLineage):
                 return item.entity
 
         return None
-
-
-@register_lineage_link("DATA_SOURCE")
-@register_lineage_link("DATASET")
-@dataclass
-class DomoLineageLink_Dataset(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """
-        Get the entity associated with this lineage link.
-        This method should be implemented by subclasses to return the appropriate entity.
-        Uses DomoDataset factory to automatically detect views, federated datasets, etc.
-        """
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await DomoDataset.get_by_id(
-            dataset_id=self.id,
-            auth=self.auth,
-            context=context,
-        )

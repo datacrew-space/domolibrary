@@ -86,6 +86,8 @@ predates a route wrapper for its endpoints).
 - **Import from subpackages, not the package root** — e.g.
   `from domolibrary.auth.token import DomoTokenAuth`. The root re-exports only
   `__version__`, `entities`, and `exceptions`.
+  Importing it also loads the entity classes that lineage traverses (see
+  `domolibrary.classes.lineage_entities`).
 - **Session reuse is on by default** — one pooled `httpx.AsyncClient` per
   auth object amortizes TCP/TLS handshakes across calls (opt out with
   `RouteContext(reuse_session=False)`; response *caching* is separate and
@@ -123,6 +125,10 @@ from importlib import metadata
 from pathlib import Path
 
 from .base import entities, exceptions
+from .classes import lineage_entities
+
+# Imported only to register its classes, so no name is kept here.
+del lineage_entities
 
 pyproject_path = Path(__file__).parent.parent.parent / "pyproject.toml"
 try:

@@ -170,3 +170,22 @@ def test_dataflow_from_dict_returns_magic_etl_for_a_magic_definition():
         "assert type(flow).__name__ == 'MagicETL_Dataflow', type(flow)\n"
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "domolibrary.classes.DomoDataset.dataset_default",
+        "domolibrary.classes.DomoDataset.view",
+        "domolibrary.classes.DomoCard.core",
+        "domolibrary.classes.subentity.lineage.links",
+    ],
+)
+def test_data_source_dispatches_to_the_factory_dataset(module):
+    result = _run(
+        f"import {module}\n"
+        "from domolibrary.base.entities import DomoEntity\n"
+        "cls = DomoEntity._entity_dispatch_registry['DATA_SOURCE']\n"
+        "assert cls.__name__ == 'DomoDataset', cls\n"
+    )
+    assert result.returncode == 0, result.stderr

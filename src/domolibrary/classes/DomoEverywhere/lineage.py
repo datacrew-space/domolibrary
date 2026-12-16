@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 __all__ = [
-    "DomoLineageLink_Publication",
-    "DomoLineageLink_Subscription",
     "DomoLineage_Everywhere",
     "DomoLineage_Publication",
     "DomoLineage_Subscription",
@@ -19,89 +17,18 @@ from typing import Any
 import httpx
 
 from ...auth.base import DomoAuth
-from ...base.entities import DomoEntity
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...utils import chunk_execution as dmce
 from ...utils.logging.colored_logger import get_colored_logger
 from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
-    DomoLineage_Link,
     _get_lineage_link_class,
     _map_entity_type,
-    register_lineage_link,
 )
+from ..subentity.lineage.links import DomoLineageLink_Publication
 
 logger = get_colored_logger()
-
-# Importing any module of this package imports `.core` first (see `__init__`), so
-# DomoPublication and DomoSubscription are registered by the time a link needs them.
-# `.core` imports this module for its lineage helper, so it is looked up in the
-# entity registry rather than imported.
-
-
-@register_lineage_link("PUBLICATION")
-@dataclass
-class DomoLineageLink_Publication(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """Get the entity associated with this lineage link."""
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await self.entity_by_id(
-            entity_id=self.id, auth=self.auth, context=context
-        )
-
-    @staticmethod
-    async def entity_by_id(
-        entity_id: str, auth: DomoAuth, context: RouteContext | None = None
-    ) -> Any:
-        """Fetch the DomoPublication, for callers below the classes layer."""
-        return await DomoEntity._entity_dispatch_registry["PUBLICATION"].get_by_id(
-            publication_id=entity_id,
-            auth=auth,
-            context=context,
-        )
-
-
-@register_lineage_link("SUBSCRIPTION")
-@dataclass
-class DomoLineageLink_Subscription(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """Get the entity associated with this lineage link."""
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await DomoEntity._entity_dispatch_registry["SUBSCRIPTION"].get_by_id(
-            subscription_id=self.id,
-            auth=self.auth,
-            context=context,
-        )
-
-    @staticmethod
-    def entity_from_dict(auth: DomoAuth, obj: dict) -> Any:
-        """Build a DomoSubscription, for callers below the classes layer."""
-        return DomoEntity._entity_dispatch_registry["SUBSCRIPTION"].from_dict(
-            auth=auth, parent_publication=None, obj=obj
-        )
 
 
 @dataclass
