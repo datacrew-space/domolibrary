@@ -23,6 +23,7 @@ import httpx
 from ..auth.base import DomoAuth
 from ..classes.subentity.lineage.base import _LINEAGE_TYPE_REGISTRY, DomoLineage
 from ..classes.subentity.lineage.federation_context import FederationContext
+from ..classes.subentity.lineage.publish_models import Origin
 from ..client.context import RouteContext
 from ..utils.logging.colored_logger import get_colored_logger, log_call
 from .base import DomoBase, DomoEnumMixin
@@ -439,6 +440,25 @@ class DomoEntity_w_Lineage(DomoEntity):
     Federation: Any | None = field(
         repr=False, init=False, default=None
     )  # DomoFederationContext
+    _publish_proven: bool = field(repr=False, init=False, default=False)
+
+    @property
+    def origin(self) -> Origin:
+        """Where this content comes from.
+
+        Domo puts no marker on most content, so it is ``UNKNOWN`` until a match
+        with a publication proves it ``PUBLISHED``.
+        """
+        return Origin.PUBLISHED if self._publish_proven else Origin.UNKNOWN
+
+    def mark_published(self) -> None:
+        """Record that a subscription was found to deliver this entity."""
+        self._publish_proven = True
+
+    @property
+    def has_publish_evidence(self) -> bool:
+        """Whether something suggests publish delivered this, short of proof."""
+        return False
 
     @property
     def name(self) -> str:

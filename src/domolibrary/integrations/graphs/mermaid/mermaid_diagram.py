@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ....classes.subentity.lineage.lineage_link import resolve_relationship
+from ....classes.subentity.lineage.publish_models import Origin
 from .mermaid_node import MermaidNode, _resolve_entity_name
 from .mermaid_relationship import MermaidRelationship
 
@@ -203,8 +204,8 @@ class MermaidDiagram:
 
         if custom_type:
             node_type = custom_type
-        elif hasattr(entity, "is_federated") and entity.is_federated:
-            node_type = f"Federated{entity.entity_type.title()}"
+        elif getattr(entity, "origin", None) in (Origin.PUBLISHED, Origin.FEDERATED):
+            node_type = f"{entity.origin.value.title()}{entity.entity_type.title()}"
         else:
             if entity.entity_type == "DATA_SOURCE" and hasattr(
                 entity, "data_provider_type"

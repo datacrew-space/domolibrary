@@ -130,14 +130,23 @@ class DomoLineage_Page(DomoLineage):
             lineage_groups.append(card_lineage)
 
         page_link = self._build_root_link(
-            dependencies=card_links,
+            dependencies=list(card_links),
             dependents=[],
+        )
+
+        publisher_links = await self._trace_publisher(
+            parent_auth=parent_auth,
+            parent_auth_retrieval_fn=parent_auth_retrieval_fn,
+            session=session,
+            debug_api=debug_api,
+            context=context,
         )
 
         merged_lineage = self._merge_lineage_links(
             [page_link],
             card_links,
             *lineage_groups,
+            publisher_links,
         )
 
         self.immediate_dependencies = card_links
@@ -145,20 +154,6 @@ class DomoLineage_Page(DomoLineage):
         self.lineage = [page_link] + [
             link for link in merged_lineage if link is not page_link
         ]
-
-        # Connect subscriber page → publisher page if a publisher PAGE
-        # exists in the merged lineage (it comes from card federation chains).
-        for link in self.lineage:
-            if link.type == "PAGE" and str(link.id) != str(page_link.id):
-                self._add_direct_link(page_link, link)
-                break
-
-        # Connect subscriber page → subscription so the diagram shows the
-        # page directly linked to the subscription entity.
-        for link in self.lineage:
-            if link.type == "SUBSCRIPTION":
-                self._add_direct_link(page_link, link)
-                break
 
         self._cached_lineage_params = cache_key
         self._cached_gaps = list(self.gaps)

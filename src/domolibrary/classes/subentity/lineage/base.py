@@ -32,15 +32,17 @@ from ....client.context import RouteContext
 from ....routes.datacenter import core as datacenter_routes_core
 from ....utils import chunk_execution as dmce
 from ....utils.logging.colored_logger import get_colored_logger
-from .federation_context import FederationContext
 from .lineage_link import (
     DomoLineage_Link,
     _get_lineage_link_class,
     _map_entity_type,
 )
-from .publish_models import GapReason, LineageGap
+from .publish_models import GapReason, LineageGap, Origin
 
 logger = get_colored_logger()  # Get existing global logger
+
+# The types a publication can deliver to a subscriber.
+_PUBLISHABLE_TYPES = frozenset({"DATA_SOURCE", "CARD", "PAGE", "DATA_APP"})
 
 
 @dataclass
@@ -248,7 +250,6 @@ class DomoLineage(DomoBase):
         "immediate_dependents",
         "downstream_lineage",
         "Federation",
-        "is_federated",
         "is_published",
         "gaps",
         "is_complete",
@@ -262,17 +263,6 @@ class DomoLineage(DomoBase):
         if not self.parent:
             raise ValueError("Parent must be set to determine lineage type")
         return get_lineage_type(self.parent.__class__.__name__)
-
-    @property
-    def is_federated(self) -> bool:
-        """Check if the parent entity is federated.
-
-        Returns:
-            bool: True if parent entity is federated, False otherwise
-        """
-        if not self.parent:
-            return False
-        return hasattr(self.parent, "is_federated") and self.parent.is_federated
 
     @property
     def is_published(self) -> bool:
@@ -395,7 +385,7 @@ class DomoLineage(DomoBase):
                 _serialize_link(link) for link in self.immediate_dependents
             ],
             _format_key("federation"): federation_payload,
-            _format_key("is_federated"): self.is_federated,
+            _format_key("origin"): getattr(self.parent, "origin", None),
             _format_key("is_published"): self.is_published,
             _format_key("gaps"): [
                 gap.to_dict(return_snake_case=return_snake_case) for gap in self.gaps
@@ -1000,7 +990,7 @@ class DomoLineage(DomoBase):
             entity = link.entity
             if entity is None or link.type != "DATA_SOURCE":
                 continue
-            if not getattr(entity, "is_federated", False):
+            if entity.origin not in (Origin.PUBLISHED, Origin.UNKNOWN):
                 continue
 
             pub_ds_id = self._extract_publisher_dataset_id(entity)
@@ -1025,7 +1015,7 @@ class DomoLineage(DomoBase):
                     )
                     continue
                 # get() has already traced the parent, and recorded what it missed.
-                if entity_lineage is self:
+                if self.parent and str(link.id) == str(self.parent.id):
                     continue
 
                 try:
@@ -1515,11 +1505,9 @@ class DomoLineage(DomoBase):
                 "Parent must be set. Use from_parent() to create lineage with a parent."
             )
 
-        # Ensure federation context exists
-        if not getattr(self.parent, "Federation", None):
-            self.parent.enable_federation_support()
-
-        federation = self.parent.Federation
+        federation = self.parent.enable_federation_support()
+        if self.Federation is None:
+            self.Federation = federation
 
         # Discover subscription if not already known
         if not federation.is_published:
@@ -1534,10 +1522,15 @@ class DomoLineage(DomoBase):
 
         await self._add_gaps(list(federation.gaps))
         if not federation.subscription:
-            await self._record_gap(
-                GapReason.NO_SUBSCRIPTION,
-                "no subscription lists it, so the publisher was not traced",
-            )
+            # Without evidence, finding nothing says the content is not published.
+            if (
+                self.parent.origin is Origin.PUBLISHED
+                or self.parent.has_publish_evidence
+            ):
+                await self._record_gap(
+                    GapReason.NO_SUBSCRIPTION,
+                    "no subscription lists it, so the publisher was not traced",
+                )
             return []
 
         # Delegate to trace_publish_lineage which builds the full chain
@@ -1825,7 +1818,7 @@ class DomoLineage(DomoBase):
 
         # Create or reuse Federation helper
         if self.Federation is None:
-            self.Federation = FederationContext(parent=self.parent)
+            self.Federation = self.parent.enable_federation_support()
 
         # Check if already published
         if self.Federation.is_published:
@@ -1847,52 +1840,65 @@ class DomoLineage(DomoBase):
 
         return is_published  # noqa: RET504
 
-    async def check_is_federated(
+    async def _trace_publisher(
         self,
         *,
-        check_is_published: bool = False,
-        parent_auth_retrieval_fn: Callable[[str], Any | Awaitable[Any]] | None = None,
-        session: httpx.AsyncClient | None = None,
-        debug_api: bool = False,
-        max_subscriptions_to_check: int | None = None,
-    ) -> bool:
-        """Check if this entity is federated, optionally check if published.
+        parent_auth: DomoAuth | None,
+        parent_auth_retrieval_fn: Callable | None,
+        session: httpx.AsyncClient | None,
+        debug_api: bool,
+        context: RouteContext | None,
+        **context_kwargs,
+    ) -> list[DomoLineage_Link]:
+        """Trace the parent to its publisher if its origin calls for it."""
+        if getattr(self.parent, "entity_type", None) not in _PUBLISHABLE_TYPES:
+            return []
 
-        Args:
-            check_is_published: If True, also check publish state and populate Federation context
-            parent_auth_retrieval_fn: Function to retrieve parent instance auth (required if check_is_published=True)
-            session: HTTP client session
-            debug_api: Enable API debug logging
-            max_subscriptions_to_check: Limit subscription search scope
-
-        Returns:
-            bool: True if entity is federated, False otherwise
-        """
-        if not self.parent:
-            raise ValueError(
-                "Parent must be set. Use get_lineage_from_entity() to create lineage with a parent."
+        origin = self.parent.origin
+        if origin is Origin.LOCAL:
+            return []
+        if origin is Origin.FEDERATED:
+            await self._record_gap(
+                GapReason.UNSUPPORTED, "federation is not traced to its source"
             )
+            return []
+        if not (parent_auth or parent_auth_retrieval_fn):
+            if origin is Origin.PUBLISHED:
+                await self._record_gap(
+                    GapReason.NO_PUBLISHER_AUTH,
+                    "publisher lineage needs publisher auth",
+                )
+            return []
 
-        # Check federation state
-        is_federated_entity = (
-            hasattr(self.parent, "is_federated") and self.parent.is_federated
+        return await self._trace_federated(
+            parent_auth=parent_auth,
+            parent_auth_retrieval_fn=parent_auth_retrieval_fn,
+            session=session,
+            debug_api=debug_api,
+            context=context,
+            **context_kwargs,
         )
 
-        # Optionally check publish state
-        if check_is_published and is_federated_entity:
-            if not parent_auth_retrieval_fn:
-                raise ValueError(
-                    "parent_auth_retrieval_fn is required when check_is_published=True"
-                )
+    async def _report_untraced_upstream(self, *, has_publisher_auth: bool) -> None:
+        """List the upstream datasets whose source will not be traced."""
+        for link in self.lineage:
+            if link.type not in ("DATA_SOURCE", "DATASET") or link.entity is None:
+                continue
+            if str(link.id) == str(self.parent.id):
+                continue
 
-            await self.check_is_published(
-                parent_auth_retrieval_fn=parent_auth_retrieval_fn,
-                session=session,
-                debug_api=debug_api,
-                max_subscriptions_to_check=max_subscriptions_to_check,
+            origin = link.entity.origin
+            if origin is Origin.FEDERATED:
+                reason = GapReason.UNSUPPORTED
+                detail = "federation is not traced to its source"
+            elif origin is Origin.PUBLISHED and not has_publisher_auth:
+                reason = GapReason.NO_PUBLISHER_AUTH
+                detail = "publisher lineage needs publisher auth"
+            else:
+                continue
+            await self._record_gap(
+                reason, detail, entity_type="DATA_SOURCE", entity_id=link.id
             )
-
-        return is_federated_entity
 
     async def get(
         self,
@@ -1970,40 +1976,30 @@ class DomoLineage(DomoBase):
         entity_key = (str(self.parent.id), str(self.parent.entity_type))
         self._seen_link_keys.add(entity_key)
 
-        # Per documented design: get() ALWAYS calls
-        # get_datacenter_lineage() first — this is correct for all entity types.
-        # If the entity is federated AND auth is provided, additionally traverse
-        # the subscription/publication/federation chain via get_federated_lineage().
+        # Domo's lineage API stops at the instance edge, so published content is
+        # traced on to its publisher from the subscription.
         await self.get_datacenter_lineage(
             max_depth=max_depth,
             context=context,
             **context_kwargs,
         )
 
-        if not (parent_auth or parent_auth_retrieval_fn):
-            upstream = [link.entity for link in self.lineage if link.entity]
-            for entity in [self.parent, *upstream]:
-                if getattr(entity, "is_federated", False) is True:
-                    await self._record_gap(
-                        GapReason.NO_PUBLISHER_AUTH,
-                        "publisher lineage needs publisher auth",
-                        entity_type=entity.entity_type,
-                        entity_id=entity.id,
-                    )
+        await self._report_untraced_upstream(
+            has_publisher_auth=bool(parent_auth or parent_auth_retrieval_fn)
+        )
 
-        if self.is_federated and (parent_auth or parent_auth_retrieval_fn):
-            federated_links = await self._trace_federated(
-                parent_auth=parent_auth,
-                parent_auth_retrieval_fn=parent_auth_retrieval_fn,
-                session=session,
-                debug_api=debug_api,
-                context=context,
-                **context_kwargs,
+        publisher_links = await self._trace_publisher(
+            parent_auth=parent_auth,
+            parent_auth_retrieval_fn=parent_auth_retrieval_fn,
+            session=session,
+            debug_api=debug_api,
+            context=context,
+            **context_kwargs,
+        )
+        if publisher_links:
+            self.lineage = self._merge_lineage_links(
+                list(self.lineage), publisher_links
             )
-            if federated_links:
-                self.lineage = self._merge_lineage_links(
-                    list(self.lineage), federated_links
-                )
 
         # Connect federated entities to their publisher counterparts
         if parent_auth or parent_auth_retrieval_fn:

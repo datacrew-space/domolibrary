@@ -174,6 +174,10 @@ class DomoAppStudio(DomoEntity_w_Lineage):
         return await cls.get_by_id(auth=auth, appstudio_id=entity_id, **kwargs)
 
     @property
+    def has_publish_evidence(self) -> bool:
+        return bool(self.is_locked)
+
+    @property
     def display_url(self):
         return f"https://{self.auth.domo_instance}.domo.com/app-studio/{self.id}"
 

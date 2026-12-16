@@ -122,7 +122,7 @@ def test_federated_dataset_traces_to_publisher_dataset():
     result = run_scenario("dataset_trace_filled", DATASET_CORE)
 
     assert result["published"] is True
-    assert result["is_federated"] == [True, True]
+    assert result["origin"] == "published"
     assert result["links"] == [
         link(
             "DATA_SOURCE:sub-ds",
@@ -177,7 +177,7 @@ def test_non_federated_dataset_is_not_traced_to_the_publisher():
 
     # An explicit publish check still finds the subscription; get() ignores it.
     assert result["published"] is True
-    assert result["is_federated"] == [False, False]
+    assert result["origin"] == "local"
     assert result["links"] == [link("DATA_SOURCE:sub-ds", DATASET, "subco")]
     assert_calls(
         result,

@@ -3,9 +3,37 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, StrEnum
 
-__all__ = ["GapReason", "LineageGap"]
+__all__ = ["GapReason", "LineageGap", "Origin", "is_delivered_type"]
+
+
+class Origin(StrEnum):
+    """Where an entity's content comes from."""
+
+    LOCAL = "local"
+    PUBLISHED = "published"
+    FEDERATED = "federated"
+    UNKNOWN = "unknown"
+
+
+def is_delivered_type(obj: dict) -> bool:
+    """Whether a dataset or datasource payload has a federated type.
+
+    Observed, unverified elsewhere: datasets delivered by publish and federated
+    datasets both have type ``domo-federateddata``, so this is evidence of
+    either and proof of neither.
+    """
+    return any(
+        "federat" in (obj.get(key) or "").lower()
+        for key in (
+            "type",
+            "dataType",
+            "displayType",
+            "providerType",
+            "dataProviderType",
+        )
+    )
 
 
 class GapReason(Enum):

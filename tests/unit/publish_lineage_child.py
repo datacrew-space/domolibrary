@@ -99,10 +99,12 @@ def card(
     }
 
 
-def page(page_id: str, card_id: str, *, locked: bool = False) -> dict:
+def page(
+    page_id: str, card_id: str, *, locked: bool = False, title: str = "Sales page"
+) -> dict:
     return {
         "id": page_id,
-        "title": "Sales page",
+        "title": title,
         "locked": locked,
         "page": {"parentPageId": None, "owners": []},
         "collections": [],
@@ -190,7 +192,10 @@ PUBLISHER = {
 }
 
 SUBSCRIBER = {
-    "datasets": {"sub-ds": dataset("sub-ds", "Sales", transport="PUBLISH")},
+    "datasets": {
+        "sub-ds": dataset("sub-ds", "Sales", transport="PUBLISH"),
+        "local-ds": dataset("local-ds", "Local only"),
+    },
     "cards": {
         "111": card(
             "111",
@@ -199,12 +204,18 @@ SUBSCRIBER = {
             datasources=(datasource("sub-ds", DELIVERED_TYPE),),
         ),
         "112": card("112", "Notes"),
+        "113": card("113", "Local only", datasources=(datasource("local-ds", "api"),)),
     },
-    "pages": {"201": page("201", "111", locked=True)},
+    "pages": {
+        "201": page("201", "111", locked=True),
+        "202": page("202", "113", title="Local page"),
+    },
     "upstream": {
         "DATA_SOURCE/sub-ds": lineage(node("DATA_SOURCE", "sub-ds")),
         "CARD/111": lineage(node("CARD", "111")),
         "CARD/112": lineage(node("CARD", "112")),
+        "CARD/113": lineage(node("CARD", "113")),
+        "DATA_SOURCE/local-ds": lineage(node("DATA_SOURCE", "local-ds")),
     },
     "downstream": {
         "DATA_SOURCE/sub-ds": lineage(
@@ -235,7 +246,7 @@ def world(scenario: str) -> dict:
     row. A ``_filled`` scenario is an instance that does fill it.
     """
     name = scenario.removesuffix("_filled")
-    if name.startswith("card_"):
+    if name.startswith(("card_", "trace_card", "trace_page")):
         content, rows = PAGE_PUBLICATION, list(PAGE_ROWS)
         if name == "card_unlisted":
             rows = [row for row in rows if row["publisherObjectId"] != "911"]
@@ -264,9 +275,17 @@ class FakeDomo:
         self.world = world(scenario)
         self.unsubscribed = scenario == "dataset_unsubscribed"
         self.instances = {PUB: PUBLISHER, SUB: SUBSCRIBER}
-        if scenario.startswith("dataset_not_federated"):
-            local = {**SUBSCRIBER, "datasets": {"sub-ds": dataset("sub-ds", "Sales")}}
-            self.instances = {PUB: PUBLISHER, SUB: local}
+        transport = None
+        if scenario.startswith(("dataset_not_federated", "trace_dataset_local")):
+            transport = "CONNECTOR"
+        elif scenario == "trace_dataset_federated":
+            transport = "FEDERATED"
+        if transport:
+            changed = dataset("sub-ds", "Sales", transport=transport)
+            self.instances = {
+                PUB: PUBLISHER,
+                SUB: {**SUBSCRIBER, "datasets": {"sub-ds": changed}},
+            }
 
     def body(self, instance: str, path: str, query: httpx.QueryParams):
         data = self.instances[instance]
@@ -368,7 +387,34 @@ async def dataset_trace(modules) -> dict:
         "gaps": gaps,
         "cached_gaps": describe_gaps(ds_lineage),
         "published": ds_lineage.is_published,
-        "is_federated": [ds.is_federated, ds_lineage.is_federated],
+        "origin": ds.origin.value,
+        "links": graph(links),
+    }
+
+
+async def origin_trace(modules, scenario: str) -> dict:
+    """``Lineage.get`` with no explicit publish check first."""
+    auth_fn = retrieve_publisher_auth
+    if scenario.startswith("trace_dataset"):
+        entity = await modules["DomoDataset"].DomoDataset.get_by_id(
+            auth=SUB_AUTH, dataset_id="sub-ds"
+        )
+        if scenario == "trace_dataset_noauth":
+            auth_fn = None
+    elif scenario.startswith("trace_card"):
+        card_id = "112" if scenario == "trace_card_text" else "113"
+        entity = await modules["DomoCard"].DomoCard.get_by_id(
+            auth=SUB_AUTH, card_id=card_id
+        )
+    else:
+        page_id = "202" if scenario == "trace_page_local" else "201"
+        entity = await modules["DomoPage"].DomoPage.get_by_id(
+            auth=SUB_AUTH, page_id=page_id
+        )
+    links = await entity.Lineage.get(parent_auth_retrieval_fn=auth_fn)
+    return {
+        "origin": entity.origin.value,
+        "gaps": describe_gaps(entity.Lineage),
         "links": graph(links),
     }
 
@@ -437,6 +483,8 @@ async def run(scenario: str, entry_modules: list[str]) -> dict:
         modules[name.split(".")[-2]] = module
         modules[name.split(".")[-1]] = module
 
+    if scenario.startswith("trace_"):
+        return await origin_trace(modules, scenario)
     if scenario.startswith("dataset_"):
         return await dataset_trace(modules)
     if scenario.startswith("card_"):

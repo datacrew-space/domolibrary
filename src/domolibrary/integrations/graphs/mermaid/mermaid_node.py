@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any, ClassVar
 
 from ....classes.subentity.lineage.graph import LineageNode
+from ....classes.subentity.lineage.publish_models import Origin
 
 
 def _resolve_entity_name(entity: Any) -> str:  # DomoEntity
@@ -67,14 +68,14 @@ def _resolve_subtitle(entity: Any) -> str | None:
 
     if entity_type == "DATA_SOURCE":
         is_view = getattr(entity, "is_view", False)
-        is_federated = getattr(entity, "is_federated", False)
+        origin = getattr(entity, "origin", None)
         provider = getattr(entity, "data_provider_type", None) or getattr(
             entity, "display_type", None
         )
         if is_view:
             return "view"
-        if is_federated:
-            return provider or "federated"
+        if origin in (Origin.PUBLISHED, Origin.FEDERATED):
+            return provider or origin.value
         if provider:
             return provider
         # Fall back to class name
@@ -300,9 +301,10 @@ class MermaidNode:
             subtitle = node.entity_type.replace("_", " ").title()
 
         css_class = None
-        if node.entity and getattr(node.entity, "is_federated", False):
+        origin = getattr(node.entity, "origin", None)
+        if origin in (Origin.PUBLISHED, Origin.FEDERATED):
             clean_type = node.entity_type.replace("_", "").title()
-            css_class = f"Federated{clean_type}"
+            css_class = f"{origin.value.title()}{clean_type}"
         elif node.entity_type in ("SUBSCRIPTION", "PUBLICATION"):
             css_class = node.entity_type.title()
 

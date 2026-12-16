@@ -152,7 +152,7 @@ class DomoCard(DomoCard_Default, force_register=True):
         """
 
         # Build the card instance
-        card = cls(
+        return cls(
             auth=auth,
             id=obj.get("id"),
             raw=obj,
@@ -172,9 +172,3 @@ class DomoCard(DomoCard_Default, force_register=True):
             pages=pages or [],
             datastore_id=obj.get("domoapp", {}).get("id"),
         )
-
-        # Enable federation support if card is federated
-        if card.is_federated:
-            card.enable_federation_support()
-
-        return card

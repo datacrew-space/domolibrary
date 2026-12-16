@@ -53,19 +53,13 @@ class DomoDataset(DomoDataset_Default, force_register=True):
             new_cls = DomoDatasetView
 
         # Create instance using parent implementation
-        instance = super().from_dict(
+        return super().from_dict(
             auth=auth,
             obj=obj,
             is_use_default_dataset_class=is_use_default_dataset_class,
             new_cls=new_cls,
             **kwargs,
         )
-
-        # Enable federation support if dataset is federated
-        if instance.is_federated:
-            instance.enable_federation_support()
-
-        return instance
 
     @classmethod
     async def get_by_id(

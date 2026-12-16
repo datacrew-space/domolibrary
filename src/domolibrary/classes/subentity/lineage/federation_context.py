@@ -123,10 +123,15 @@ class FederationContext(DomoBase):
             entity_id: The entity identifier
         """
         self.subscription = subscription
+        self._mark_parent_published()
         self._parent_auth_fn = parent_auth_retrieval_fn
         self._parent_auth = parent_auth
         self._content_type = content_type
         self._entity_id = entity_id
+
+    def _mark_parent_published(self) -> None:
+        if self.parent is not None and self.subscription is not None:
+            self.parent.mark_published()
 
     @property
     def is_published(self) -> bool:
@@ -219,6 +224,7 @@ class FederationContext(DomoBase):
             self.subscription = None
 
         self.gaps = list(resolver.gaps)
+        self._mark_parent_published()
         return self.is_published
 
     async def ensure_subscription(
