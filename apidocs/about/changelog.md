@@ -26,6 +26,9 @@ Breaking changes.
     which is true for both published and federated datasets.
   - `Lineage.check_is_federated`. Use `origin`, or `Lineage.check_is_published`.
   - Serialized entities, mermaid diagrams and Neo4j nodes follow `origin`.
+- An app in a publication or a subscription's lineage no longer raises
+  `ValueError`: it has a link class,
+  `subentity.lineage.links.DomoLineageLink_AppStudio` (`DATA_APP`).
 - A lineage trace lists what it skipped: `Lineage.gaps` (`LineageGap`,
   `GapReason`) and `Lineage.is_complete`. A dictionary passed to
   `Lineage.get(lineage_cache=...)` now holds `(links, gaps)`.

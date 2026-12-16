@@ -188,6 +188,7 @@ PUBLISHER = {
             node("DATA_SOURCE", "pub-ds", children=[("CARD", "911")]),
         ),
         "CARD/912": lineage(node("CARD", "912")),
+        "DATA_APP/1101": lineage(node("DATA_APP", "1101")),
     },
 }
 
@@ -241,6 +242,23 @@ PAGE_ROWS = [
 ]
 
 
+def app(app_id: str, view_id: str) -> dict:
+    return {
+        "dataAppId": app_id,
+        "title": "Sales app",
+        "locked": False,
+        "owners": [],
+        "views": [{"viewId": view_id}],
+    }
+
+
+APP_ROWS = [
+    association("DATA_SOURCE", "pub-ds", "sub-ds"),
+    association("DATA_SOURCE", "pub-src", "sub-src"),
+    association("DATA_APP", "1101", "2101"),
+]
+
+
 def world(scenario: str) -> dict:
     """The publication and the association rows each scenario sees.
 
@@ -262,6 +280,11 @@ def world(scenario: str) -> dict:
             ("ORG_TEMPLATE", "tmpl-1"),
         )
         rows = []
+    elif name in ("publication_app", "subscription_app", "subscription_app_refused"):
+        content = publication(
+            ("DATASET", "pub-ds"), ("DATASET", "pub-src"), ("DATA_APP", "1101")
+        )
+        rows = list(APP_ROWS)
     elif name == "subscription_card":
         content, rows = PAGE_PUBLICATION, list(PAGE_ROWS)
     else:
@@ -285,6 +308,7 @@ class FakeDomo:
                 **PUBLISHER,
                 "datasets": {**PUBLISHER["datasets"], "pub-twin": twin},
             }
+        self.lineage_refused = scenario == "subscription_app_refused"
         transport = None
         if scenario.startswith(("dataset_not_federated", "trace_dataset_local")):
             transport = "CONNECTOR"
@@ -307,6 +331,10 @@ class FakeDomo:
                 return data.get(direction or "upstream", {}).get(
                     f"{entity_type}/{entity_id}"
                 )
+            case "pubco", ["api", "content", "v1", "dataapps", "1101"]:
+                return app("1101", "901")
+            case "subco", ["api", "content", "v1", "dataapps", "2101"]:
+                return app("2101", "201")
             case _, ["api", "content", "v1", "cards"]:
                 urns = query["urns"].split(",")
                 return [data["cards"][u] for u in urns if u in data["cards"]] or None
@@ -339,6 +367,8 @@ class FakeDomo:
             UNFAKED.append(f"{described} {request.url.query.decode()} token={token}")
             raise UnfakedRequestError(UNFAKED[-1])
         CALLS.append([instance, request.url.path])
+        if self.lineage_refused and "/lineage/DATA_APP/" in request.url.path:
+            return httpx.Response(400, json={"message": "unknown"}, request=request)
         return httpx.Response(200, json=body, request=request)
 
 
@@ -461,6 +491,10 @@ async def subscription_trace(modules, scenario: str) -> dict:
         entity = await modules["DomoCard"].DomoCard.get_by_id(
             auth=SUB_AUTH, card_id="111"
         )
+    elif scenario.startswith("subscription_app"):
+        entity = await modules["DomoAppStudio"].DomoAppStudio.get_by_id(
+            auth=SUB_AUTH, appstudio_id="2101"
+        )
     else:
         entity = await modules["DomoDataset"].DomoDataset.get_by_id(
             auth=SUB_AUTH, dataset_id="sub-ds"
@@ -473,7 +507,11 @@ async def subscription_trace(modules, scenario: str) -> dict:
     links = await subscription.Lineage.get(
         parent_auth_retrieval_fn=retrieve_publisher_auth
     )
-    return {"origin": entity.origin.value, "links": graph(links)}
+    return {
+        "origin": entity.origin.value,
+        "gaps": describe_gaps(subscription.Lineage),
+        "links": graph(links),
+    }
 
 
 async def downstream_trace(modules) -> dict:

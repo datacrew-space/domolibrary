@@ -25,6 +25,7 @@ SRC = Path(__file__).resolve().parents[2] / "src"
 
 DATASET_CORE = "domolibrary.classes.DomoDataset.core"
 CARD_CORE = "domolibrary.classes.DomoCard.core"
+APP_CORE = "domolibrary.classes.DomoAppStudio.core"
 EVERYWHERE_CORE = "domolibrary.classes.DomoEverywhere.core"
 
 DATASET = "DomoDataset.core.DomoDataset"
@@ -451,3 +452,30 @@ def test_graph_has_unique_nodes_and_no_self_edges(scenario, entry_modules):
         x["key"] for x in links if x["key"] in x["dependencies"] + x["dependents"]
     ]
     assert (len(keys), self_edges) == (len(set(keys)), [])
+
+
+def keys(result) -> list[str]:
+    return [x["key"] for x in result["links"]]
+
+
+def test_publication_lineage_holds_a_published_app():
+    result = run_scenario("publication_app", EVERYWHERE_CORE)
+
+    assert {"DATA_SOURCE:pub-ds", "DATA_SOURCE:pub-src", "DATA_APP:1101"} <= set(
+        keys(result)
+    )
+    assert result["gaps"] == []
+
+
+def test_subscription_lineage_for_a_published_app():
+    result = run_scenario("subscription_app", EVERYWHERE_CORE, APP_CORE)
+
+    assert "DATA_APP:1101" in keys(result)
+    assert (result["origin"], result["gaps"]) == ("published", [])
+
+
+def test_an_app_whose_upstream_is_refused_is_a_gap():
+    result = run_scenario("subscription_app_refused", EVERYWHERE_CORE, APP_CORE)
+
+    assert "DATA_APP:1101" in keys(result)
+    assert result["gaps"] == [["request_refused", "DATA_APP", "1101"]]

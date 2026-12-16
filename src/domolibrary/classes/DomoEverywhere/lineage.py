@@ -101,6 +101,7 @@ class DomoLineage_Everywhere(DomoLineage, ABC):
             "DATASET",
             "CARD",
             "PAGE",
+            "DATA_APP",
             "PUBLICATION",
             "SUBSCRIPTION",
         }
