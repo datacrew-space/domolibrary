@@ -14,6 +14,7 @@ import importlib
 import json
 import sys
 import traceback
+from collections import Counter
 from pathlib import Path
 
 import httpx
@@ -53,6 +54,8 @@ class UnfakedRequestError(Exception):
 CALLS: list[list[str]] = []
 UNFAKED: list[str] = []
 RETRIEVED_DOMAINS: list[str] = []
+URLS: list[list[str]] = []
+MAX_IN_FLIGHT: Counter = Counter()
 
 
 # A dataset delivered by publish and a federated one share this type.
@@ -263,6 +266,39 @@ APP_ROWS = [
 ]
 
 
+# A page of cards, most of them on delivered data.
+WIDE = range(10)
+for i in WIDE:
+    delivered = i < 8
+    PUBLISHER["cards"][f"92{i}"] = card(
+        f"92{i}",
+        f"Wide {i}",
+        pages=("902",),
+        datasources=(datasource("pub-ds", "api"),),
+    )
+    PUBLISHER["upstream"][f"CARD/92{i}"] = lineage(
+        node("CARD", f"92{i}", parents=[("DATA_SOURCE", "pub-ds")]),
+        node("DATA_SOURCE", "pub-ds", children=[("CARD", f"92{i}")]),
+    )
+    SUBSCRIBER["cards"][f"12{i}"] = card(
+        f"12{i}",
+        f"Wide {i}",
+        pages=("204",),
+        datasources=(
+            datasource("sub-ds", DELIVERED_TYPE)
+            if delivered
+            else datasource("local-ds", "api"),
+        ),
+    )
+    SUBSCRIBER["upstream"][f"CARD/12{i}"] = lineage(node("CARD", f"12{i}"))
+for book, page_id, prefix, locked in (
+    (PUBLISHER, "902", "92", False),
+    (SUBSCRIBER, "204", "12", True),
+):
+    book["pages"][page_id] = page(page_id, f"{prefix}0", locked=locked, title="Wide")
+    book["pages"][page_id]["cards"] = [{"id": f"{prefix}{i}"} for i in WIDE]
+
+
 def world(scenario: str) -> dict:
     """The publication and the association rows each scenario sees.
 
@@ -270,6 +306,12 @@ def world(scenario: str) -> dict:
     row. A ``_filled`` scenario is an instance that does fill it.
     """
     name = scenario.removesuffix("_filled")
+    if name == "trace_page_wide":
+        rows = [association("PAGE", "902", "204")]
+        rows += [association("CARD", f"92{i}", f"12{i}") for i in range(8)]
+        rows += [association("DATA_SOURCE", "pub-ds", "sub-ds")]
+        rows = [{**row, "subscriberObjectId": ""} for row in rows]
+        return {"publication": publication(("PAGE", "902")), "rows": rows}
     if name.startswith(
         ("card_", "trace_card", "trace_page", "probe_card", "match_card")
     ):
@@ -457,9 +499,11 @@ async def origin_trace(modules, scenario: str) -> dict:
             auth=SUB_AUTH, card_id=card_id
         )
     else:
-        page_id = {"trace_page_local": "202", "trace_page_twin": "203"}.get(
-            scenario, "201"
-        )
+        page_id = {
+            "trace_page_local": "202",
+            "trace_page_twin": "203",
+            "trace_page_wide": "204",
+        }.get(scenario, "201")
         entity = await modules["DomoPage"].DomoPage.get_by_id(
             auth=SUB_AUTH, page_id=page_id
         )
@@ -599,14 +643,27 @@ def main() -> None:
     scenario, *entry_modules = sys.argv[1:]
     fake = FakeDomo(scenario)
 
+    in_flight: Counter = Counter()
+
     async def handle_async_request(_transport, request):
-        return await fake.handle(request)
+        instance = request.url.host.removesuffix(".domo.com")
+        URLS.append([instance, f"{request.url.path}?{request.url.query.decode()}"])
+        in_flight[instance] += 1
+        MAX_IN_FLIGHT[instance] = max(MAX_IN_FLIGHT[instance], in_flight[instance])
+        # Yield, so that requests made together are seen together.
+        await asyncio.sleep(0.005)
+        try:
+            return await fake.handle(request)
+        finally:
+            in_flight[instance] -= 1
 
     httpx.AsyncHTTPTransport.handle_async_request = handle_async_request
 
     result = asyncio.run(run(scenario, entry_modules))
     result.update(
         calls=CALLS,
+        urls=URLS,
+        max_in_flight=MAX_IN_FLIGHT,
         unfaked=UNFAKED,
         retrieved_domains=RETRIEVED_DOMAINS,
         library=importlib.import_module("domolibrary").__file__,

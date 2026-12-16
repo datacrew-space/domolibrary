@@ -18,6 +18,7 @@ from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...client.response import ResponseGetData
+from ...client.trace_scope import within_trace
 from ...routes.dataset import core as dataset_routes_core
 from ...routes.dataset import sharing as dataset_routes_sharing
 from ...routes.dataset.sharing import ShareDataset_AccessLevelEnum
@@ -593,6 +594,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
     ) -> "DomoDataset_Default": ...
 
     @classmethod
+    @within_trace
     async def get_by_id(
         cls,
         auth: DomoAuth,

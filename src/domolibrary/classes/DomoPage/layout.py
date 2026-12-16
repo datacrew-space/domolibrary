@@ -17,6 +17,7 @@ from typing import Any
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...routes.page import core as page_routes_core
 from ...routes.page import crud as page_routes_crud
 from ...utils import (
@@ -597,6 +598,7 @@ class DomoPageLayout(DomoSubEntity):
         # Push the updated layout (update() uses self.layout.get_body() internally)
         return await self.update(context=context)
 
+    @within_trace
     async def get_cards(
         self,
         return_raw: bool = False,

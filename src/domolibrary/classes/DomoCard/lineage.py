@@ -14,7 +14,6 @@ from ...client.context import RouteContext
 from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import chunk_execution as dmce
 from ...utils.logging.colored_logger import get_colored_logger
-from ..DomoPage.core import DomoPage
 from ..subentity.lineage.base import DomoLineage, PublisherResolution, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
@@ -152,17 +151,15 @@ class DomoLineage_Card(DomoLineage):
         if card is None:
             return resolution
 
-        for page_content in publication.content or []:
-            if page_content.entity_type != "PAGE":
-                continue
-            publisher_page = await DomoPage.get_by_id(
-                auth=publisher_auth,
-                page_id=page_content.entity_id,
-                context=context,
-            )
-            publisher_cards = await publisher_page.Layout.get_cards(context=context)
-            page_content.entity = publisher_page
-            if any(str(c.id) == str(card.id) for c in publisher_cards):
+        published = {
+            str(content.entity_id): content
+            for content in publication.content or []
+            if content.entity_type == "PAGE"
+        }
+        for publisher_page in card.pages or []:
+            content = published.get(str(publisher_page.id))
+            if content is not None:
+                content.entity = publisher_page
                 resolution.intermediate_entities = [publisher_page]
                 break
 

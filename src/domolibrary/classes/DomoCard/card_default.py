@@ -21,6 +21,7 @@ from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...routes import card as card_routes
 from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import files as dmfi
@@ -326,6 +327,7 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         level_name="entity",
         config=LogDecoratorConfig(result_processor=DomoEntityObjectProcessor()),
     )
+    @within_trace
     async def get_by_id(  # noqa: C901
         cls,
         auth: DomoAuth,

@@ -12,6 +12,7 @@ from ...auth.base import DomoAuth
 from ...base import exceptions as dmex
 from ...base.entities import DomoEntity_w_Lineage, DomoManager
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...routes.page import core as page_routes_core
 from ...routes.page import crud as page_routes_crud
 from ...utils import (
@@ -499,6 +500,7 @@ class DomoPage(DomoPage_Default, force_register=True):
     """DomoPage entity with federation support via FederationContext."""
 
     @classmethod
+    @within_trace
     async def get_by_id(
         cls,
         page_id: str,

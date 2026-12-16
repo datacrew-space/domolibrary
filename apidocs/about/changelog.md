@@ -29,6 +29,13 @@ Breaking changes.
 - An app in a publication or a subscription's lineage no longer raises
   `ValueError`: it has a link class,
   `subentity.lineage.links.DomoLineageLink_AppStudio` (`DATA_APP`).
+- A trace sends each `GET` once and at most six requests at a time to one
+  instance (`domolibrary.client.trace_scope`). Nothing is kept after the call.
+  This covers `Lineage.get`, `get_downstream`, `get_federated_lineage`,
+  `trace_publish_lineage`, `check_is_published`, `Layout.get_cards` and
+  `get_by_id` of cards, datasets, pages and apps.
+- A page trace traces each card once, and no longer loads each card's datasets
+  (`card.datasets`) on the way. Use `card.Datasets.get()`.
 - A lineage trace lists what it skipped: `Lineage.gaps` (`LineageGap`,
   `GapReason`) and `Lineage.is_complete`. A dictionary passed to
   `Lineage.get(lineage_cache=...)` now holds `(links, gaps)`.

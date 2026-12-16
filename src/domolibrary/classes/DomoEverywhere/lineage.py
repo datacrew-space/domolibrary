@@ -19,6 +19,7 @@ import httpx
 from ...auth.base import DomoAuth
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...utils import chunk_execution as dmce
 from ...utils.logging.colored_logger import get_colored_logger
 from ..subentity.lineage.base import DomoLineage, register_lineage
@@ -108,6 +109,7 @@ class DomoLineage_Everywhere(DomoLineage, ABC):
         return [link for link in self.lineage if link.type not in known_types]
 
     @abstractmethod
+    @within_trace
     async def get(
         self,
         session: httpx.AsyncClient = None,
@@ -204,6 +206,7 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
         )
         return [item_link, *links]
 
+    @within_trace
     async def get(
         self,
         session: httpx.AsyncClient = None,
@@ -335,6 +338,7 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
         # Otherwise return raw content
         return getattr(pub, "content", [])
 
+    @within_trace
     async def get(
         self,
         session: httpx.AsyncClient = None,

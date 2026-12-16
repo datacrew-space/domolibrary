@@ -13,6 +13,7 @@ import httpx
 from ...auth.base import DomoAuth
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...utils.logging.colored_logger import get_colored_logger
 from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
@@ -39,6 +40,7 @@ class DomoLineage_Page(DomoLineage):
     cards: list[Any] = field(repr=False, default=None)
     _cached_gaps: list[LineageGap] = field(default_factory=list, repr=False, init=False)
 
+    @within_trace
     async def get(
         self,
         session: httpx.AsyncClient = None,
@@ -85,9 +87,10 @@ class DomoLineage_Page(DomoLineage):
             return list(self.lineage)
 
         self.gaps = []
+        # Each card is traced once, below.
         cards = await self.parent.Layout.get_cards(
             context=context,
-            parent_auth_retrieval_fn=parent_auth_retrieval_fn,
+            check_if_published=False,
         )
 
         self.cards = cards
@@ -160,6 +163,7 @@ class DomoLineage_Page(DomoLineage):
 
         return list(self.lineage)
 
+    @within_trace
     async def get_downstream(
         self,
         session: httpx.AsyncClient = None,

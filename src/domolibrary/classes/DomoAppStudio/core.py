@@ -11,6 +11,7 @@ from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...routes import appstudio as appstudio_routes
 from ...utils import (
     DictDot as util_dd,
@@ -79,6 +80,7 @@ class DomoAppStudio(DomoEntity_w_Lineage):
         return aps
 
     @classmethod
+    @within_trace
     async def get_by_id(
         cls,
         appstudio_id: str,

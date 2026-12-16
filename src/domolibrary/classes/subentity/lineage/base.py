@@ -29,6 +29,7 @@ from domolibrary.utils.convert import convert_snake_to_pascal
 from ....auth.base import DomoAuth
 from ....base.exceptions import ClassError, DomoError
 from ....client.context import RouteContext
+from ....client.trace_scope import within_trace
 from ....routes.datacenter import core as datacenter_routes_core
 from ....utils import chunk_execution as dmce
 from ....utils.logging.colored_logger import get_colored_logger
@@ -719,6 +720,7 @@ class DomoLineage(DomoBase):
 
         return result
 
+    @within_trace
     async def get_downstream(
         self,
         session: httpx.AsyncClient = None,
@@ -1312,6 +1314,7 @@ class DomoLineage(DomoBase):
 
         return lineage  # noqa: RET504
 
+    @within_trace
     async def get_federated_lineage(
         self,
         session: httpx.AsyncClient | None = None,
@@ -1445,6 +1448,7 @@ class DomoLineage(DomoBase):
             )
         return PublisherResolution(entity=entity, match=match)
 
+    @within_trace
     async def trace_publish_lineage(
         self,
         *,
@@ -1650,6 +1654,7 @@ class DomoLineage(DomoBase):
 
         return chain
 
+    @within_trace
     async def check_is_published(
         self,
         *,
@@ -1762,6 +1767,7 @@ class DomoLineage(DomoBase):
                 reason, detail, entity_type="DATA_SOURCE", entity_id=link.id
             )
 
+    @within_trace
     async def get(
         self,
         session: httpx.AsyncClient = None,

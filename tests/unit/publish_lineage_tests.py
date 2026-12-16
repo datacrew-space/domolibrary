@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -499,3 +500,15 @@ def test_local_content_is_not_matched_by_title(scenario, entry_modules):
     assert result.get("publisher_id") is None
     assert ["pubco", "/api/content/v1/cards"] not in result["calls"]
     assert ["pubco", "/api/content/v3/stacks/901/cards"] not in result["calls"]
+
+
+def test_a_page_trace_reads_each_publisher_url_once_and_a_few_at_a_time():
+    result = run_scenario("trace_page_wide", PAGE_CORE, CARD_CORE)
+
+    reads = Counter(url for instance, url in result["urls"] if instance == "pubco")
+    assert {url: n for url, n in reads.items() if n > 1} == {}
+    assert result["max_in_flight"]["pubco"] <= 6
+    assert result["max_in_flight"]["subco"] <= 6
+    assert {f"CARD:92{i}" for i in range(8)} <= set(keys(result))
+    assert "PAGE:902" in keys(result)
+    assert result["gaps"] == []
