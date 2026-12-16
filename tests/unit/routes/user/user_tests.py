@@ -37,22 +37,6 @@ async def test_cell_2(token_auth=token_auth):
         assert len(df) >= 0
 
 
-# async def test_cell_5(token_auth=token_auth):
-
-#     img_path = "../test/2740856961.png"
-
-#     with open(img_path, "rb") as f:
-#         bytestr = f.read()
-
-#     await user_routes.upload_avatar(
-#         user_id=test_user["id"],
-#         auth=auth,
-#         debug_api=False,
-#         img_bytestr=bytestr,
-#         img_type="jpg",
-#     )
-
-
 if __name__ == "__main__":
     import asyncio
 

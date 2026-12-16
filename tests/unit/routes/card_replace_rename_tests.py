@@ -1,11 +1,7 @@
 """The card owner/page routes REPLACE; their names now say so.
 
 `update_card_owners` / `update_card_pages` PUT the whole list — "update" read as
-"add" and it is not. They are renamed to `replace_*`, with the old names kept as
-deprecated aliases because this is a published library.
-
-These tests pin that the aliases forward IDENTICALLY, which is the actual risk
-of a rename.
+"add" and it is not. They are renamed to `replace_*`.
 """
 
 from __future__ import annotations
@@ -55,35 +51,6 @@ async def test_replace_card_pages_puts_the_whole_list(monkeypatch):
 
     assert calls[0]["method"] == "PUT"
     assert calls[0]["url"].endswith("/content/v1/cards/c1/pages")
-    assert calls[0]["body"] == [7, 8]
-
-
-@pytest.mark.asyncio
-async def test_update_card_owners_alias_forwards_identically(monkeypatch):
-    calls: list = []
-    monkeypatch.setattr(gd, "get_data", _fake(calls))
-
-    with pytest.deprecated_call():
-        await card_routes.update_card_owners(
-            auth=token_auth, card_id="c1", owners=_OWNERS
-        )
-
-    assert calls[0]["method"] == "PUT"
-    assert calls[0]["url"].endswith("/content/v1/cards/c1/owners")
-    assert calls[0]["body"] == _OWNERS
-
-
-@pytest.mark.asyncio
-async def test_update_card_pages_alias_forwards_identically(monkeypatch):
-    calls: list = []
-    monkeypatch.setattr(gd, "get_data", _fake(calls))
-
-    with pytest.deprecated_call():
-        await card_routes.update_card_pages(
-            auth=token_auth, card_id="c1", page_ids=[7, "8"]
-        )
-
-    assert calls[0]["method"] == "PUT"
     assert calls[0]["body"] == [7, 8]
 
 

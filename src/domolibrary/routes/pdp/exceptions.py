@@ -7,9 +7,6 @@ Exception Classes:
     PDP_GET_Error: Raised when PDP policy retrieval operations fail
     SearchPDPNotFoundError: Raised when PDP search returns no results
     PDP_CRUD_Error: Raised when PDP create/update/delete operations fail
-    PDPNotRetrievedError: Legacy error class (use PDP_GET_Error instead)
-    SearchPDP_Error: Legacy error class (use SearchPDPNotFoundError instead)
-    CreatePolicy_Error: Legacy error class (use PDP_CRUD_Error instead)
 """
 
 from __future__ import annotations

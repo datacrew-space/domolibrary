@@ -47,7 +47,7 @@ class DomoAccount(DomoAccount_Default, force_register=True):
         obj: dict[str, Any],
         is_admin_summary: bool = True,
         is_use_default_class: bool = False,
-        new_cls: Any = None,  # Keep for compatibility with parent signature
+        new_cls: Any = None,  # explicit class override; get_by_id passes cls
         **kwargs,
     ):
         """converts data_v1_accounts API response into an accounts class object"""

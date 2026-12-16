@@ -578,7 +578,6 @@ class DomoJupyterWorkspace(DomoEntity):
         return self.output_configuration
 
     def _add_config(self, config, attribute):
-        # print(config.alias)
         config_ls = getattr(self, attribute)
 
         if config in config_ls:
@@ -595,7 +594,6 @@ class DomoJupyterWorkspace(DomoEntity):
         self,
         context: RouteContext,
         share_fn: Callable[[], Awaitable[None]],
-        operation_name: str,
     ):
         """Try update_config; on JupyterWorkspace_Error run share_fn() then retry once."""
         try:
@@ -1188,7 +1186,7 @@ class DomoJupyterWorkspace(DomoEntity):
                 context=context,
             )
 
-        res = await self._retry_config_after_share(context, do_share, "add_account")
+        res = await self._retry_config_after_share(context, do_share)
 
         if return_raw:
             return res
@@ -1257,9 +1255,7 @@ class DomoJupyterWorkspace(DomoEntity):
                 context=context,
             )
 
-        return await self._retry_config_after_share(
-            context, do_share, "add_input_dataset"
-        )
+        return await self._retry_config_after_share(context, do_share)
 
     async def add_output_dataset(
         self,
@@ -1311,9 +1307,7 @@ class DomoJupyterWorkspace(DomoEntity):
                 context=context,
             )
 
-        return await self._retry_config_after_share(
-            context, do_share, "add_output_dataset"
-        )
+        return await self._retry_config_after_share(context, do_share)
 
 
 @dataclass

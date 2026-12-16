@@ -126,22 +126,6 @@ async def test_update_dataflow_delegates_to_workspace():
     assert result == {"ok": True}
 
 
-async def test_schedule_dataflow_is_alias_for_update_dataflow():
-    """schedule_dataflow delegates to update_dataflow (same as update_dataflow)."""
-    mock_ws = MagicMock()
-    mock_ws.update_notebook_dataflow = AsyncMock(return_value={"ok": True})
-    content = _make_content(dj_workspace=mock_ws)
-    nb = JupyterNotebook.from_content(content, notebook_id="uuid-sched")
-    body = {"schedule": {}}
-    await nb.schedule_dataflow(body)
-    mock_ws.update_notebook_dataflow.assert_called_once_with(
-        "uuid-sched",
-        body=body,
-        return_raw=False,
-        context=None,
-    )
-
-
 async def test_update_from_string_sets_content_and_calls_update():
     """update_from_string parses JSON for .ipynb, sets content, and calls update."""
     content = _make_content()

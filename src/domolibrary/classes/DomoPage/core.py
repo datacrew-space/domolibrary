@@ -440,7 +440,6 @@ class DomoPage_Default(DomoEntity_w_Lineage):
             try:
                 child_pages = await DomoPages(auth=parent_page.auth).get(
                     parent_page_id=parent_page.id,
-                    # is_suppress_errors=is_suppress_errors
                 )
 
                 parent_page.children = [

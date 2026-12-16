@@ -40,8 +40,6 @@ class ApiClient(DomoEntity):
     client_secret: str = ""
     owner: DomoUser | None = None
 
-    # authorization_grant_types: list[str] # no longer part of API 6/10/2025
-
     scopes: list[ApiClient_ScopeEnum] = field(default_factory=list)
     description: str | None = None
 
@@ -69,7 +67,6 @@ class ApiClient(DomoEntity):
             name=obj["name"],
             client_id=obj["clientId"],
             owner=obj.get("owner"),  # type: ignore
-            # authorization_grant_types=obj["authorizedGrantTypes"],
             scopes=[ApiClient_ScopeEnum[sc.upper()] for sc in obj["scopes"]],
             description=obj.get("description"),
         )

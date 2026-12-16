@@ -154,7 +154,7 @@ df.gui: dict           # raw dict on entity
 df.Definition.Canvas   # typed Subentity on Definition
 ```
 
-Pick one. The typed Subentity wins; the raw dict becomes a `@property` wrapper for backwards compatibility only.
+Pick one. The typed Subentity wins; drop the raw dict.
 
 ### Sibling cross-reference
 

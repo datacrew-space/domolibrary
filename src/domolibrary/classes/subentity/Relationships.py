@@ -341,16 +341,6 @@ class DomoRelationshipManager:
 
         return None
 
-    async def get_entity_relationships(
-        self,
-        entity_id: str,
-        entity_type: EntityType,
-        relationship_types: list[RelationshipType] | None = None,
-    ) -> list[Relationship]:
-        """Get all relationships for an entity across all objects."""
-        # This would query relationships across all object types
-        # Implementation depends on available APIs and indexing
-
 
 # Concrete implementations for specific object types
 

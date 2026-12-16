@@ -75,7 +75,7 @@ class DomoAuth(ABC):
     async def __aenter__(self):
         return self
 
-    async def __aexit__(self, exc_type, exc, tb):
+    async def __aexit__(self, exc_type, *_exc_info):
         try:
             await self.close_session()
         finally:

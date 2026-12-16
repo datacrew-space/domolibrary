@@ -119,7 +119,6 @@ async def test_auth_cache_methods():
     print("\n[4] Testing set_cache_strategy()...")
     # Note: We'd need to import InvalidationStrategy enum
     # For now just test that the method exists and doesn't error
-    # auth.set_cache_strategy(InvalidationStrategy.EXACT)
     print("✅ set_cache_strategy() method exists")
 
     print("\n✅ All cache management methods work!")

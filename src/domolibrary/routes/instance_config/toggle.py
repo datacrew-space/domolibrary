@@ -78,7 +78,6 @@ async def get_is_invite_social_users_enabled(
         Config_GET_Error: If the API request fails or returns an error status.
     """
     # must pass the customer as the short form API endpoint (without customer_id) does not support a GET request
-    # url = f"https://{auth.domo_instance}.domo.com/api/content/v3/customers/features/free-invite"
 
     url = f"https://{auth.domo_instance}.domo.com/api/content/v3/customers/{customer_id}/features/free-invite"
 

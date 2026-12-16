@@ -79,18 +79,6 @@ class InstanceSwitcher_Mapping:
             target_instance=obj["instance"],
         )
 
-    @classmethod
-    def from_obj(cls, obj: dict[str, Any]) -> "InstanceSwitcher_Mapping":
-        """Legacy method - calls from_dict for compatibility.
-
-        Args:
-            obj: Dictionary with userAttribute and instance keys
-
-        Returns:
-            DomoInstanceConfig_InstanceSwitcher_Mapping: New mapping instance
-        """
-        return cls.from_dict(obj)
-
     def to_dict(self) -> dict:
         """Convert mapping to API request format.
 
@@ -179,7 +167,7 @@ class InstanceSwitcher:
 
         self.domo_instance_switcher_mapping = []
         for obj in res.response:
-            self._add_mapping_to_ls(InstanceSwitcher_Mapping.from_obj(obj=obj))
+            self._add_mapping_to_ls(InstanceSwitcher_Mapping.from_dict(obj))
 
         return self
 
@@ -226,7 +214,7 @@ class InstanceSwitcher:
             return res
 
         for obj in res.response:
-            self._add_mapping_to_ls(InstanceSwitcher_Mapping.from_obj(obj=obj))
+            self._add_mapping_to_ls(InstanceSwitcher_Mapping.from_dict(obj))
 
         return self.domo_instance_switcher_mapping
 

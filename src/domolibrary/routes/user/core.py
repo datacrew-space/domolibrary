@@ -68,8 +68,6 @@ def process_v1_search_users(
     clean_users = []
 
     for obj in v1_user_ls:
-        # dd_user = dd.DictDot(obj_user)
-
         attributes = obj.pop("attributes", [])
 
         clean_users.append(

@@ -19,11 +19,10 @@ import httpx
 
 from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
-from ...base.exceptions import ClassError, DomoError
+from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...routes.datacenter import core as datacenter_routes_core
-from ...routes.publish import subscriptions as publish_routes_subscriptions
 from ...utils import files as dmfi
 from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
 from ...utils.logging.processors import DomoEntityObjectProcessor
@@ -75,13 +74,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
     certification: dict | None = None
     _init_owners: InitVar[list[Any] | None] = None
     pages: list[Any] = field(default_factory=list, repr=False)
-
-    @property
-    def datasets(self) -> list[Any]:  # DomoDataset
-        """Legacy property access - prefer using Datasets.get() for async operations"""
-        # This property can't be async, so it returns empty list if not already fetched
-        # Users should call await card.Datasets.get() to populate datasets
-        return []
 
     @property
     def name(self) -> str:
@@ -333,43 +325,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             # Also update raw if present
             if card.raw:
                 card.raw.setdefault("metadata", {}).update(metadata)
-
-    @classmethod
-    async def _check_if_published(
-        cls,
-        auth: DomoAuth,
-        card_id: str,
-        session: httpx.AsyncClient | None = None,
-        debug_api: bool = False,
-    ) -> bool:
-        """Check if a card is part of a publish/subscribe relationship.
-
-        Simplified approach: If the instance has subscriptions and the card is federated,
-        it's likely published. Detailed content checking is expensive and error-prone.
-
-        Args:
-            auth: Authentication object
-            card_id: Card ID to check
-            session: Optional HTTP session
-            debug_api: Enable debug logging
-
-        Returns:
-            True if card is likely published (instance has subscriptions), False otherwise
-        """
-        try:
-            # Get all subscriptions for this instance
-            res = await publish_routes_subscriptions.get_subscription_summaries(
-                auth=auth,
-                context=RouteContext(session=session, debug_api=debug_api),
-            )
-
-            # If this instance has any subscriptions, federated cards are likely published
-            # More detailed checking requires publication entity matching which is expensive
-            return len(res.response) > 0
-
-        except (DomoError, httpx.HTTPError, RuntimeError, ValueError):
-            # If check fails completely, default to not published
-            return False
 
     @classmethod
     @log_call(

@@ -329,7 +329,7 @@ class TestDefinitionBuilders:
 
     def test_design_manager_exposes_tiles_and_layouts(self):
         defn = DomoWorkflow_Definition.empty()
-        defn.layouts = [{"id": "lane-1", "title": "Primary"}]
+        defn.data_list = [{"id": "lane-1", "title": "Primary"}]
 
         defn.set_linear_codeengine_flow(
             package_id="pkg-123",

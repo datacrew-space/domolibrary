@@ -419,8 +419,6 @@ class DomoAccount_Default(DomoEntity):
 
         return self
 
-        return self
-
     async def delete_account(
         self,
         auth: DomoAuth = None,
@@ -494,12 +492,6 @@ class DomoAccount_Default(DomoEntity):
             config_body=self.Config.to_dict(),
             context=context,
         )
-
-        # await asyncio.sleep(3)
-
-        # new_acc = await DomoAccount_Default.get_by_id(auth=auth, account_id=self.id)
-
-        # self._update_self(new_class = new_acc, skip_props = ['Config'])
 
         if return_raw:
             return res

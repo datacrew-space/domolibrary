@@ -181,18 +181,6 @@ class DomoAccount_Config_SnowflakeWriteback(DomoAccount_Config):
         ]
     )
 
-    # @classmethod
-    # def from_dict(cls, obj: dict, parent: Any = None, **kwargs):
-    #     return cls(
-    #         domo_client_secret=obj["domoClientSecret"],
-    #         domo_client_id=obj["domoClientId"],
-    #         account=obj["account"],
-    #         username=obj["username"],
-    #         password=obj["password"],
-    #         raw=obj,
-    #         parent=parent,
-    #     )
-
 
 @register_account_config("snowflake-unload")
 @dataclass

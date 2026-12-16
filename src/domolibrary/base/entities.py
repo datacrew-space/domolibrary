@@ -23,7 +23,6 @@ import httpx
 from ..auth.base import DomoAuth
 from ..classes.subentity.lineage.base import _LINEAGE_TYPE_REGISTRY, DomoLineage
 from ..classes.subentity.lineage.federation_context import FederationContext
-from ..classes.subentity.schedule import DomoSchedule
 from ..client.context import RouteContext
 from ..utils.logging.colored_logger import get_colored_logger, log_call
 from .base import DomoBase, DomoEnumMixin
@@ -630,31 +629,6 @@ class DomoEntity_w_Lineage(DomoEntity):
         )
 
         return probe
-
-    def _initialize_schedule_from_raw(self):
-        """Initialize Schedule from raw API data if schedule information is present.
-
-        This helper method checks for schedule-related fields in the raw API response
-        and creates a DomoSchedule instance if any are found. The DomoSchedule factory
-        method automatically determines the appropriate schedule type (Simple, Cron,
-        or Advanced).
-
-        This method should be called from subclass __post_init__ after setting self.raw.
-
-        Returns:
-            DomoSchedule | None: Schedule instance if schedule data exists, None otherwise
-        """
-        if self.raw and any(
-            key in self.raw
-            for key in [
-                "scheduleExpression",
-                "scheduleStartDate",
-                "advancedScheduleJson",
-            ]
-        ):
-            return DomoSchedule.from_dict(self.raw)
-
-        return None
 
 
 @dataclass

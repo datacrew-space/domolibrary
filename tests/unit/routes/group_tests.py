@@ -120,15 +120,8 @@ async def test_cell_5(token_auth=token_auth):
     )
     assert res3.is_success
 
-    # res = await get_all_groups(auth=auth)
-    # all_groups_with_hidden = res.response
-
     # print(
-    #     f"there are {len(all_groups)} standard groups, and {len(all_groups_with_hidden)} groups including system groups"
-    # )
 
-    # [
-    #     group["name"]
     #     for group in all_groups_with_hidden
     #     if group["groupId"] not in [all_group["groupId"] for all_group in all_groups]
     # ][0:5]

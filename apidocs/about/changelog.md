@@ -49,6 +49,30 @@ Breaking changes.
   other error from the analyzer graph reaches your code unwrapped.
 - `domolibrary.utils.logging.get_stdlib_logger` is removed. A failed log flush
   is reported on stderr.
+- Deprecated aliases and compatibility shims are removed. Use the replacement:
+  - `domolibrary.routes.card.update_card_owners` -> `replace_card_owners`.
+  - `domolibrary.routes.card.update_card_pages` -> `replace_card_pages`.
+  - `domolibrary.routes.enterprise_apps.get_design_permissions` ->
+    `get_design_owners`.
+  - `DomoFilesetAccessController.add_owners` -> `transfer_owner`. It transfers
+    ownership; it never added an owner.
+  - `InstanceSwitcher_Mapping.from_obj` -> `from_dict`.
+  - `DomoJupyter_Content.schedule_dataflow` -> `update_dataflow`.
+  - `DomoWorkflow_Definition.layouts` -> `data_list`.
+  - `DomoDataflow_Definition.gui` -> `Canvas.to_dict()`.
+  - `DomoCard.datasets` always returned an empty list. Use
+    `await card.Datasets.get()` and read `card.Datasets.datasets`.
+- Unused parameters are removed:
+  `DomoGroup.create_from_name(is_include_manage_groups_role=...)`,
+  `get_company_domains(handle_err_fn=...)` and
+  `get_colored_logger(force=...)`.
+  `env_auth_resolver` renames its unused second parameter to `_bearer_token`.
+- Removed with no replacement because they were stubs or had no caller:
+  `DomoRelationshipManager.get_entity_relationships` (returned `None`),
+  `DomoDataset_Schema._test_missing_columns` and the private helpers
+  `DomoEntity._initialize_schedule_from_raw`, `DomoCard_Default._check_if_published`,
+  `MagicETL_Dataflow._is_magic_etl`, `DomoGroup._from_grouplist_json` and
+  `DomoJupyter_Account._from_account`.
 
 - Package `__init__.py` files no longer re-export names or load them lazily.
   Import each name from the module that defines it. `import domolibrary` loads

@@ -29,24 +29,11 @@ class DomoWorkflow_Definition:
     Design: DomoWorkflow_Design | None = field(default=None, repr=False)
     raw: dict = field(default_factory=dict, repr=False)
 
-    @property
-    def layouts(self) -> list:
-        """Alias for data_list to align with Design/Tiles/Layouts terminology."""
-        return self.data_list
-
-    @layouts.setter
-    def layouts(self, value: list) -> None:
-        self.data_list = value
-
     def __post_init__(self) -> None:
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
 
-    def _sync_design_from_legacy_fields(self) -> None:
-        """Keep the legacy fields and the new Design manager in sync.
-
-        The legacy fields are still public API, so we model them as source-of-truth
-        and project them into the Design manager before design operations.
-        """
+    def _sync_design_from_fields(self) -> None:
+        """Project the flat fields (tiles, edges, data_list) into the Design manager."""
         if self.Design is None:
             self.Design = DomoWorkflow_Design(
                 schema_version=self.schema_version,
@@ -63,8 +50,8 @@ class DomoWorkflow_Definition:
         self.Design.layouts = self.data_list
         self.Design.raw = self.raw
 
-    def _sync_legacy_fields_from_design(self) -> None:
-        """Refresh backward-compatible fields from the Design manager."""
+    def _sync_fields_from_design(self) -> None:
+        """Refresh the flat fields from the Design manager."""
         if self.Design is None:
             return
         self.schema_version = self.Design.schema_version
@@ -115,7 +102,7 @@ class DomoWorkflow_Definition:
 
     def to_saved_json(self) -> str:
         """Serialize back to the savedJson string expected by the API."""
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         design_payload = (
             self.Design.to_dict()
             if self.Design is not None
@@ -148,10 +135,10 @@ class DomoWorkflow_Definition:
         y: float | None = None,
     ) -> DomoWorkflow_Tile:
         """Append a tile, auto-positioning if x/y not given (stack vertically)."""
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         assert self.Design is not None
         tile = self.Design.add_tile(tile=tile, x=x, y=y)
-        self._sync_legacy_fields_from_design()
+        self._sync_fields_from_design()
         return tile
 
     def add_edge(
@@ -162,7 +149,7 @@ class DomoWorkflow_Definition:
         condition_type: str | None = None,
     ) -> DomoWorkflow_Edge:
         """Create and append an edge between two tile IDs."""
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         assert self.Design is not None
         edge = self.Design.add_edge(
             source_id=source_id,
@@ -170,7 +157,7 @@ class DomoWorkflow_Definition:
             title=title,
             condition_type=condition_type,
         )
-        self._sync_legacy_fields_from_design()
+        self._sync_fields_from_design()
         return edge
 
     def add_boolean_branch_edges(
@@ -184,7 +171,7 @@ class DomoWorkflow_Definition:
         condition_type: str = "Basic",
     ) -> tuple[DomoWorkflow_Edge, DomoWorkflow_Edge]:
         """Add the required True/False branches for a conditional gateway."""
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         assert self.Design is not None
         true_edge, false_edge = self.Design.add_boolean_branch_edges(
             gateway_id=gateway_id,
@@ -194,7 +181,7 @@ class DomoWorkflow_Definition:
             false_label=false_label,
             condition_type=condition_type,
         )
-        self._sync_legacy_fields_from_design()
+        self._sync_fields_from_design()
         return true_edge, false_edge
 
     def validate_boolean_conditionals(
@@ -207,7 +194,7 @@ class DomoWorkflow_Definition:
         branch labels. If it is omitted, the gateway only needs two distinct,
         non-empty condition edges.
         """
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         assert self.Design is not None
         self.Design.validate_boolean_conditionals(required_labels=required_labels)
 
@@ -226,7 +213,7 @@ class DomoWorkflow_Definition:
           outgoing edges.
         - Edges must reference existing source/target tile IDs.
         """
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         assert self.Design is not None
         return self.Design.get_connection_validation_errors(
             logic_tile_types=logic_tile_types,
@@ -246,7 +233,7 @@ class DomoWorkflow_Definition:
         This is a stricter topological check than ``validate_boolean_conditionals``
         and is intended to answer whether the workflow graph is structurally valid.
         """
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         assert self.Design is not None
         self.Design.validate_connection_rules(
             logic_tile_types=logic_tile_types,
@@ -276,7 +263,7 @@ class DomoWorkflow_Definition:
         y_step: float = 150.0,
     ) -> None:
         """Replace current graph with a linear CodeEngine flow via Design manager."""
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         assert self.Design is not None
         self.Design.set_linear_codeengine_flow(
             package_id=package_id,
@@ -289,7 +276,7 @@ class DomoWorkflow_Definition:
             start_y=start_y,
             y_step=y_step,
         )
-        self._sync_legacy_fields_from_design()
+        self._sync_fields_from_design()
 
     def set_guarded_codeengine_flow(
         self,
@@ -308,7 +295,7 @@ class DomoWorkflow_Definition:
         y_step: float = 150.0,
     ) -> None:
         """Build a guarded workflow graph via Design manager."""
-        self._sync_design_from_legacy_fields()
+        self._sync_design_from_fields()
         assert self.Design is not None
         self.Design.set_guarded_codeengine_flow(
             package_id=package_id,
@@ -324,7 +311,7 @@ class DomoWorkflow_Definition:
             start_y=start_y,
             y_step=y_step,
         )
-        self._sync_legacy_fields_from_design()
+        self._sync_fields_from_design()
 
     # -----------------------------------------------------------------------
     # Convenience

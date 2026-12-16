@@ -92,8 +92,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
     )
     _is_schedule_hydrated: bool = field(default=False, repr=False)
 
-    # Lineage: dmdl.DomoLineage = field(default=None, repr=False)
-
     # Include selected computed properties in generic to_dict serialization
     __serialize_properties__: ClassVar[tuple] = ("display_url", "transport_type")
 

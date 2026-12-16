@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import warnings
 from enum import Enum
 
 from ..auth.base import DomoAuth
@@ -34,8 +33,6 @@ __all__ = [
     "replace_card_owners",
     "replace_card_pages",
     "search_cards_admin_summary",
-    "update_card_owners",
-    "update_card_pages",
 ]
 
 
@@ -169,9 +166,7 @@ async def replace_card_pages(
 ) -> rgd.ResponseGetData:
     """REPLACES the set of pages a card lives on. Omitted pages lose the card.
 
-    PUT-the-whole-list, same shape as `replace_card_owners`. Named
-    `update_card_pages` until it was renamed — "update" read as "add" and it is
-    not. The old name remains as a deprecated alias.
+    PUT-the-whole-list, same shape as `replace_card_owners`.
 
     Args:
         auth: Authentication object
@@ -232,8 +227,7 @@ async def replace_card_owners(
 
     The 404-for-domoapp-cards behaviour below IS proven: `tests/integration/api_semantics/design_access_semantics_tests.py::test_app_cards_have_no_owner_list`.
 
-    PUT-the-whole-list, not add. Named `update_card_owners` until it was
-    renamed; the old name remains as a deprecated alias. To add an owner you must
+    PUT-the-whole-list, not add. To add an owner you must
     GET the current owners, append, and pass the merged list — see
     `DomoCard_OwnerManager.add_owners` (classes/DomoCard/manager_owner.py:152),
     which does that and reads back afterwards.
@@ -612,7 +606,6 @@ def generate_body_search_cards_only_apps_filter() -> dict:
 
 def generate_body_search_cards_admin_summary(
     page_ids: list[str] | None = None,
-    #  searchPages: bool = True,
     card_search_text: str | None = None,
     page_search_text: str | None = None,
 ) -> dict:
@@ -782,45 +775,3 @@ async def search_cards_admin_summary(
         res.response = filtered_rows
 
     return res
-
-
-async def update_card_pages(
-    auth: DomoAuth,
-    card_id: str,
-    page_ids: list[str | int],
-    *,
-    context: RouteContext | None = None,
-    **context_kwargs,
-) -> rgd.ResponseGetData:
-    """Deprecated alias for `replace_card_pages`, which REPLACES."""
-    warnings.warn(
-        "update_card_pages is deprecated; use replace_card_pages instead. It "
-        "REPLACES the card's page list — pages omitted from `page_ids` lose the "
-        "card.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    return await replace_card_pages(
-        auth=auth, card_id=card_id, page_ids=page_ids, context=context, **context_kwargs
-    )
-
-
-async def update_card_owners(
-    auth: DomoAuth,
-    card_id: str,
-    owners: list[dict[str, str]],
-    *,
-    context: RouteContext | None = None,
-    **context_kwargs,
-) -> rgd.ResponseGetData:
-    """Deprecated alias for `replace_card_owners`, which REPLACES."""
-    warnings.warn(
-        "update_card_owners is deprecated; use replace_card_owners instead. It "
-        "REPLACES the card's owner list — anyone omitted from `owners` loses "
-        "ownership.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    return await replace_card_owners(
-        auth=auth, card_id=card_id, owners=owners, context=context, **context_kwargs
-    )
