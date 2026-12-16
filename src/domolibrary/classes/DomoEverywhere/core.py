@@ -26,6 +26,7 @@ from ...utils import chunk_execution as dmce
 from ..DomoAppStudio import core as dmas_core
 from ..DomoCard import core as dmac_core
 from ..DomoDataset import core as dmds_core
+from ..DomoDataset.dataset_default import DomoDataset_Default
 from ..DomoPage import core as dmpg_core
 from ..subentity.lineage.publish_matching import (
     fetch_manifest,
@@ -591,7 +592,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         # lineage needs no connector account, and may not be allowed to read it
         load_args = (
             {"is_get_account": False}
-            if isinstance(subscriber_entity, dmds_core.DomoDataset_Default)
+            if isinstance(subscriber_entity, DomoDataset_Default)
             else {}
         )
         return await subscriber_entity.get_entity_by_id(

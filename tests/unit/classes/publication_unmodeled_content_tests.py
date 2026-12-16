@@ -37,3 +37,24 @@ def test_an_unmodeled_content_type_is_kept_without_an_entity_class():
 async def test_get_entity_of_an_unmodeled_type_raises_a_named_error():
     with pytest.raises(everywhere.DomoPublication_UnexpectedContentType):
         await _content().get_entity()
+
+
+@pytest.mark.parametrize(
+    "entity_type, extra", [("DATASET", {"is_get_account": False}), ("PAGE", {})]
+)
+async def test_only_a_dataset_is_loaded_without_its_connector_account(
+    entity_type, extra
+):
+    asked: dict = {}
+
+    async def get_entity_by_id(**kwargs):
+        asked.update(kwargs)
+
+    content = _content()
+    content.entity_type = entity_type
+    content.entity = SimpleNamespace(get_entity_by_id=get_entity_by_id)
+
+    await content.get_entity()
+
+    asked.pop("context")
+    assert asked == {"auth": content.auth, "entity_id": "7", **extra}
