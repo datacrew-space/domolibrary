@@ -25,13 +25,20 @@ SUB = "subco"
 RESULT_MARKER = "RESULT:"
 ERROR_MARKER = "ERROR:"
 
+# Domo's subscription summaries name the publication and count what was
+# delivered; they list no objects. The counts differ from the publisher's
+# association rows on purpose: nothing says they match.
 SUBSCRIPTION = {
     "id": "sub-1",
     "subscriptionId": "sub-1",
     "publicationId": "pub-1",
-    "domain": f"{SUB}.domo.com",
     "subscriberDomain": f"{SUB}.domo.com",
     "publisherDomain": f"{PUB}.domo.com",
+    "status": "ACTIVE",
+    "cards": 2,
+    "datasets": 1,
+    "pages": 1,
+    "dataApps": 0,
 }
 
 
@@ -48,27 +55,55 @@ UNFAKED: list[str] = []
 RETRIEVED_DOMAINS: list[str] = []
 
 
-def dataset(dataset_id: str, *, federated: bool = False) -> dict:
-    payload = {"id": dataset_id, "name": dataset_id, "rowCount": 1, "columnCount": 1}
-    kind = "federated" if federated else "api"
-    return {**payload, "displayType": kind, "dataProviderType": kind}
+# A dataset delivered by publish and a federated one share this type.
+DELIVERED_TYPE = "domo-federateddata"
 
 
-def card(card_id: str, *, pages: tuple[str, ...] = (), federated: bool = False) -> dict:
+def dataset(dataset_id: str, name: str, *, transport: str = "CONNECTOR") -> dict:
+    kind = DELIVERED_TYPE if transport == "PUBLISH" else "api"
+    return {
+        "id": dataset_id,
+        "name": name,
+        "rowCount": 1,
+        "columnCount": 1,
+        "type": kind,
+        "displayType": kind,
+        "dataProviderType": kind,
+        "transportType": transport,
+    }
+
+
+def datasource(dataset_id: str, kind: str) -> dict:
+    return {
+        "dataSourceId": dataset_id,
+        "dataType": kind,
+        "providerType": kind,
+        "displayType": kind,
+    }
+
+
+def card(
+    card_id: str,
+    title: str,
+    *,
+    pages: tuple[str, ...] = (),
+    datasources: tuple[dict, ...] = (),
+) -> dict:
+    """A card. Domo marks nothing on it; a text card has no datasource."""
     return {
         "id": card_id,
-        "title": "Revenue",
-        "type": "kpi",
-        "isFederated": federated,
+        "title": title,
+        "type": "kpi" if datasources else "text",
+        "datasources": list(datasources),
         "pages": [{"id": page_id} for page_id in pages],
     }
 
 
-def page(page_id: str, card_id: str, *, federated: bool = False) -> dict:
+def page(page_id: str, card_id: str, *, locked: bool = False) -> dict:
     return {
         "id": page_id,
-        "title": f"Page {page_id}",
-        "isFederated": federated,
+        "title": "Sales page",
+        "locked": locked,
         "page": {"parentPageId": None, "owners": []},
         "collections": [],
         "cards": [{"id": card_id}],
@@ -124,10 +159,21 @@ def association(content_type: str, publisher_id: str, subscriber_id: str) -> dic
 
 
 # Publisher side shared by every scenario: dataset pub-src feeds dataset pub-ds,
-# which feeds card 911 on page 901.
+# which feeds card 911 on page 901. Card 912 is a text card.
 PUBLISHER = {
-    "datasets": {"pub-ds": dataset("pub-ds"), "pub-src": dataset("pub-src")},
-    "cards": {"911": card("911", pages=("901",))},
+    "datasets": {
+        "pub-ds": dataset("pub-ds", "Sales"),
+        "pub-src": dataset("pub-src", "Sales source"),
+    },
+    "cards": {
+        "911": card(
+            "911",
+            "Revenue",
+            pages=("901",),
+            datasources=(datasource("pub-ds", "api"),),
+        ),
+        "912": card("912", "Notes"),
+    },
     "pages": {"901": page("901", "911")},
     "upstream": {
         "DATA_SOURCE/pub-ds": lineage(
@@ -139,16 +185,26 @@ PUBLISHER = {
             node("CARD", "911", parents=[("DATA_SOURCE", "pub-ds")]),
             node("DATA_SOURCE", "pub-ds", children=[("CARD", "911")]),
         ),
+        "CARD/912": lineage(node("CARD", "912")),
     },
 }
 
 SUBSCRIBER = {
-    "datasets": {"sub-ds": dataset("sub-ds", federated=True)},
-    "cards": {"111": card("111", pages=("201",), federated=True)},
-    "pages": {"201": page("201", "111", federated=True)},
+    "datasets": {"sub-ds": dataset("sub-ds", "Sales", transport="PUBLISH")},
+    "cards": {
+        "111": card(
+            "111",
+            "Revenue",
+            pages=("201",),
+            datasources=(datasource("sub-ds", DELIVERED_TYPE),),
+        ),
+        "112": card("112", "Notes"),
+    },
+    "pages": {"201": page("201", "111", locked=True)},
     "upstream": {
         "DATA_SOURCE/sub-ds": lineage(node("DATA_SOURCE", "sub-ds")),
         "CARD/111": lineage(node("CARD", "111")),
+        "CARD/112": lineage(node("CARD", "112")),
     },
     "downstream": {
         "DATA_SOURCE/sub-ds": lineage(
@@ -158,36 +214,57 @@ SUBSCRIBER = {
     },
 }
 
+# Publication ``children`` are the top-level items only; the association rows
+# are the expanded manifest.
 DATASET_PUBLICATION = publication(("DATASET", "pub-ds"))
 DATASET_ROWS = [association("DATA_SOURCE", "pub-ds", "sub-ds")]
 PAGE_PUBLICATION = publication(("PAGE", "901"))
-PAGE_ROWS = [association("PAGE", "901", "201")]
+PAGE_ROWS = [
+    association("PAGE", "901", "201"),
+    association("CARD", "911", "111"),
+    association("CARD", "912", "112"),
+    association("DATA_SOURCE", "pub-ds", "sub-ds"),
+    association("FORM", "form-1", "form-2"),
+]
 
 
 def world(scenario: str) -> dict:
-    """The publication and the association rows each scenario sees."""
-    if scenario.startswith("card_"):
-        rows = list(PAGE_ROWS)
-        if scenario == "card_listed":
-            rows.append(association("CARD", "911", "111"))
-        return {"publication": PAGE_PUBLICATION, "rows": rows}
-    if scenario == "publication_page_dataset":
-        content = publication(("PAGE", "901"), ("DATASET", "pub-ds"))
-        return {"publication": content, "rows": []}
-    if scenario == "publication_mixed":
-        content = publication(("PAGE", "901"), ("CARD", "911"), ("DATASET", "pub-ds"))
-        return {"publication": content, "rows": []}
-    if scenario == "subscription_card":
-        return {"publication": PAGE_PUBLICATION, "rows": PAGE_ROWS}
-    return {"publication": DATASET_PUBLICATION, "rows": DATASET_ROWS}
+    """The publication and the association rows each scenario sees.
+
+    Observed, unverified elsewhere: ``subscriberObjectId`` is empty on every
+    row. A ``_filled`` scenario is an instance that does fill it.
+    """
+    name = scenario.removesuffix("_filled")
+    if name.startswith("card_"):
+        content, rows = PAGE_PUBLICATION, list(PAGE_ROWS)
+        if name == "card_unlisted":
+            rows = [row for row in rows if row["publisherObjectId"] != "911"]
+    elif name == "publication_page_dataset":
+        content, rows = publication(("PAGE", "901"), ("DATASET", "pub-ds")), []
+    elif name == "publication_mixed":
+        content = publication(
+            ("PAGE", "901"),
+            ("CARD", "911"),
+            ("DATASET", "pub-ds"),
+            ("ORG_TEMPLATE", "tmpl-1"),
+        )
+        rows = []
+    elif name == "subscription_card":
+        content, rows = PAGE_PUBLICATION, list(PAGE_ROWS)
+    else:
+        content, rows = DATASET_PUBLICATION, list(DATASET_ROWS)
+
+    if not scenario.endswith("_filled"):
+        rows = [{**row, "subscriberObjectId": ""} for row in rows]
+    return {"publication": content, "rows": rows}
 
 
 class FakeDomo:
     def __init__(self, scenario: str):
         self.world = world(scenario)
         self.instances = {PUB: PUBLISHER, SUB: SUBSCRIBER}
-        if scenario == "dataset_not_federated":
-            local = {**SUBSCRIBER, "datasets": {"sub-ds": dataset("sub-ds")}}
+        if scenario.startswith("dataset_not_federated"):
+            local = {**SUBSCRIBER, "datasets": {"sub-ds": dataset("sub-ds", "Sales")}}
             self.instances = {PUB: PUBLISHER, SUB: local}
 
     def body(self, instance: str, path: str, query: httpx.QueryParams):
@@ -201,8 +278,8 @@ class FakeDomo:
                     f"{entity_type}/{entity_id}"
                 )
             case _, ["api", "content", "v1", "cards"]:
-                found = data["cards"].get(query["urns"])
-                return [found] if found else None
+                urns = query["urns"].split(",")
+                return [data["cards"][u] for u in urns if u in data["cards"]] or None
             case _, ["api", "content", "v3", "stacks", page_id, "cards"]:
                 return data["pages"].get(page_id)
             case "subco", ["api", "publish", "v2", "subscription", "summaries"]:
@@ -312,7 +389,7 @@ async def publication_trace(modules) -> dict:
 
 
 async def subscription_trace(modules, scenario: str) -> dict:
-    if scenario == "subscription_card":
+    if scenario.startswith("subscription_card"):
         entity = await modules["DomoCard"].DomoCard.get_by_id(
             auth=SUB_AUTH, card_id="111"
         )
@@ -359,7 +436,7 @@ async def run(scenario: str, entry_modules: list[str]) -> dict:
         return await publication_trace(modules)
     if scenario.startswith("subscription_"):
         return await subscription_trace(modules, scenario)
-    if scenario == "downstream":
+    if scenario.startswith("downstream"):
         return await downstream_trace(modules)
     raise ValueError(f"unknown scenario {scenario!r}")
 

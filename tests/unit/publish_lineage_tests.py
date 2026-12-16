@@ -6,7 +6,10 @@ outcome. A fake publisher (``pubco``) and subscriber (``subco``) answer at the
 HTTP transport; a request carrying the other instance's token is rejected, so
 every call listed against an instance used that instance's auth.
 
-The payloads are written from what the code reads, not recorded from Domo.
+The payloads follow the behaviour recorded in ADR 0002 (observed, unverified
+elsewhere) and what the code reads; none is recorded from Domo. Scenarios ending
+``_filled`` fill ``subscriberObjectId`` in the association rows; the others leave
+it empty. A test marked ``xfail`` states what is wanted and not yet done.
 """
 
 import json
@@ -116,7 +119,7 @@ def assert_retrieved_publisher_domain(result: dict):
 
 
 def test_federated_dataset_traces_to_publisher_dataset():
-    result = run_scenario("dataset_trace", DATASET_CORE)
+    result = run_scenario("dataset_trace_filled", DATASET_CORE)
 
     assert result["published"] is True
     assert result["is_federated"] == [True, True]
@@ -170,7 +173,7 @@ def test_federated_dataset_traces_to_publisher_dataset():
 
 
 def test_non_federated_dataset_is_not_traced_to_the_publisher():
-    result = run_scenario("dataset_not_federated", DATASET_CORE)
+    result = run_scenario("dataset_not_federated_filled", DATASET_CORE)
 
     # An explicit publish check still finds the subscription; get() ignores it.
     assert result["published"] is True
@@ -212,13 +215,13 @@ CARD_THROUGH_PAGE = [
 
 
 def test_card_published_through_a_page_importing_only_the_card():
-    result = run_scenario("card_listed", CARD_CORE)
+    result = run_scenario("card_listed_filled", CARD_CORE)
 
     assert result["links"] == CARD_THROUGH_PAGE
 
 
 def test_card_published_through_a_page():
-    result = run_scenario("card_listed", CARD_CORE, EVERYWHERE_CORE)
+    result = run_scenario("card_listed_filled", CARD_CORE, EVERYWHERE_CORE)
 
     assert result["published"] is True
     assert result["links"] == CARD_THROUGH_PAGE
@@ -233,7 +236,7 @@ def test_card_published_through_a_page():
 def test_card_missing_from_the_associations_is_reported_unpublished():
     # Only the page is listed. Discovery matches on the card's own id, so the
     # indirect (through-the-page) resolution is never reached.
-    result = run_scenario("card_unlisted", CARD_CORE, EVERYWHERE_CORE)
+    result = run_scenario("card_unlisted_filled", CARD_CORE, EVERYWHERE_CORE)
 
     assert result["published"] is False
     assert result["links"] == [link("CARD:111", CARD, "subco")]
@@ -279,7 +282,7 @@ def test_publication_lineage_over_a_page_a_card_and_a_dataset():
 
 
 def test_subscription_lineage_for_a_subscriber_dataset():
-    result = run_scenario("subscription_dataset", EVERYWHERE_CORE, DATASET_CORE)
+    result = run_scenario("subscription_dataset_filled", EVERYWHERE_CORE, DATASET_CORE)
 
     assert result["links"] == [
         link(
@@ -311,7 +314,7 @@ def test_subscription_lineage_for_a_subscriber_dataset():
 
 
 def test_subscription_lineage_for_a_card_on_a_published_page():
-    result = run_scenario("subscription_card", EVERYWHERE_CORE, CARD_CORE)
+    result = run_scenario("subscription_card_filled", EVERYWHERE_CORE, CARD_CORE)
 
     # The card is matched by title on the published page. The publication depends
     # on that card, then on the page content's own graph (page, card, dataset);
@@ -335,7 +338,7 @@ def test_subscription_lineage_for_a_card_on_a_published_page():
 
 
 def test_downstream_of_a_published_dataset_with_parent_auth():
-    result = run_scenario("downstream", DATASET_CORE)
+    result = run_scenario("downstream_filled", DATASET_CORE)
 
     # The association row for this dataset is the dataset itself: it depends on
     # the subscription and is not one of its own dependents.
@@ -371,20 +374,41 @@ def test_downstream_of_a_published_dataset_with_parent_auth():
     )
 
 
+NEEDS_MANIFEST_MATCHING = pytest.mark.xfail(
+    raises=AssertionError,
+    strict=True,
+    reason="no name matching yet: an empty subscriberObjectId matches nothing",
+)
+
+
+@NEEDS_MANIFEST_MATCHING
+def test_published_dataset_traces_when_the_rows_name_no_subscriber_object():
+    result = run_scenario("dataset_trace", DATASET_CORE)
+
+    assert "DATA_SOURCE:pub-ds" in [x["key"] for x in result["links"]]
+
+
+@NEEDS_MANIFEST_MATCHING
+def test_card_traces_when_the_rows_name_no_subscriber_object():
+    result = run_scenario("card_listed", CARD_CORE, EVERYWHERE_CORE)
+
+    assert result["links"] == CARD_THROUGH_PAGE
+
+
 @pytest.mark.parametrize(
     ("scenario", "entry_modules"),
     [
         pytest.param(
-            "subscription_dataset",
+            "subscription_dataset_filled",
             (EVERYWHERE_CORE, DATASET_CORE),
             id="subscription_dataset",
         ),
         pytest.param(
-            "subscription_card",
+            "subscription_card_filled",
             (EVERYWHERE_CORE, CARD_CORE),
             id="subscription_card",
         ),
-        pytest.param("downstream", (DATASET_CORE,), id="downstream"),
+        pytest.param("downstream_filled", (DATASET_CORE,), id="downstream"),
     ],
 )
 def test_graph_has_unique_nodes_and_no_self_edges(scenario, entry_modules):
