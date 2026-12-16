@@ -66,6 +66,8 @@ Breaking changes.
   left out when unknown.
 - Content details join a `DATASET` item to its `DATA_SOURCE` row, and a page
   read by ID carries `is_locked`.
+- A lineage trace loads datasets without their connector account, and
+  `DomoStream.refresh(is_get_account=False)` no longer reads the account anyway.
 
 - Lineage link classes moved to
   `domolibrary.classes.subentity.lineage.links`. The old names are gone:
