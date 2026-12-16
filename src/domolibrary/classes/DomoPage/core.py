@@ -349,7 +349,7 @@ class DomoPage_Default(DomoEntity_w_Lineage):
                 n=60,
                 *[  # noqa: B026
                     dmc_core.DomoCard.get_by_id(
-                        id=card.id, auth=auth, session=session, debug_api=debug_api
+                        card_id=card.id, auth=auth, session=session, debug_api=debug_api
                     )
                     for card in dd.cards
                 ],
