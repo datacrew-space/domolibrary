@@ -37,6 +37,8 @@ Breaking changes.
   their private names `_try_register_lineage`, `_LINEAGE_IMPORT_MAP` (in
   `subentity.lineage.base`), `_attempt_lazy_link_import` and
   `_LAZY_LINEAGE_LINK_IMPORTS` (in `subentity.lineage.lineage_link`).
+- Building a page from an admin summary with cards no longer raises
+  `TypeError`.
 - Publish lineage fixes:
   - `DomoPublication.Lineage.get` no longer raises `AttributeError` when the
     publication contains a card directly.
