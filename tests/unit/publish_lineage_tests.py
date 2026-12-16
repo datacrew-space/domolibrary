@@ -66,11 +66,22 @@ PUBLISHER_CARD_CALLS = {
 }
 SUBSCRIBER_CARD_CALLS = {CARDS, page_path("201")}
 
-ERRORS = {"AttributeError": AttributeError, "KeyError": KeyError}
+# The known defects, matched exactly so a different error fails instead of xfailing:
+# (exception, message, file and function that raised it).
+UNREGISTERED_SUBSCRIPTION = (
+    KeyError,
+    "'SUBSCRIPTION'",
+    "DomoEverywhere/lineage.py:entity_from_dict",
+)
+NO_CARD_IMMEDIATE_LINEAGE = (
+    AttributeError,
+    "'DomoLineage_Card' object has no attribute '_get_immediate_lineage'",
+    "DomoEverywhere/lineage.py:_get_content_item_lineage",
+)
 
 
-def run_scenario(scenario: str, *entry_modules: str) -> dict:
-    """Run one scenario in a child, re-raising the library's KeyError/AttributeError."""
+def run_scenario(scenario: str, *entry_modules: str, known_error=None) -> dict:
+    """Run one scenario in a child, re-raising only the ``known_error`` it names."""
     env = {**os.environ, "PYTHONPATH": str(SRC), "PYTHONUTF8": "1"}
     process = subprocess.run(
         [sys.executable, str(CHILD), scenario, *entry_modules],
@@ -84,16 +95,22 @@ def run_scenario(scenario: str, *entry_modules: str) -> dict:
 
     if process.returncode != 0:
         for line in process.stderr.splitlines():
-            if line.startswith("ERROR:"):
+            if known_error and line.startswith("ERROR:"):
                 error = json.loads(line.removeprefix("ERROR:"))
-                if error["type"] in ERRORS and not error["unfaked"]:
-                    raise ERRORS[error["type"]](error["message"])
+                exception, message, raised_in = known_error
+                seen = (error["type"], error["message"], error["raised_in"])
+                expected = (exception.__name__, message, raised_in)
+                if seen == expected and not error["unfaked"]:
+                    raise exception(message)
         pytest.fail(process.stderr)
 
     line = next(x for x in process.stdout.splitlines() if x.startswith("RESULT:"))
     result = json.loads(line.removeprefix("RESULT:"))
-    assert result["unfaked"] == []
-    assert Path(result["library"]).is_relative_to(SRC)
+    # pytest.fail, not assert: a harness fault must not satisfy an AssertionError xfail.
+    if result["unfaked"]:
+        pytest.fail(f"unfaked requests: {result['unfaked']}")
+    if not Path(result["library"]).is_relative_to(SRC):
+        pytest.fail(f"tested the wrong domolibrary: {result['library']}")
     return result
 
 
@@ -226,7 +243,9 @@ CARD_THROUGH_PAGE = [
     ),
 )
 def test_card_published_through_a_page_importing_only_the_card():
-    result = run_scenario("card_listed", CARD_CORE)
+    result = run_scenario(
+        "card_listed", CARD_CORE, known_error=UNREGISTERED_SUBSCRIPTION
+    )
 
     assert result["links"] == CARD_THROUGH_PAGE
 
@@ -295,7 +314,9 @@ def test_publication_lineage_over_a_page_and_a_dataset():
     ),
 )
 def test_publication_lineage_over_a_page_a_card_and_a_dataset():
-    result = run_scenario("publication_mixed", EVERYWHERE_CORE)
+    result = run_scenario(
+        "publication_mixed", EVERYWHERE_CORE, known_error=NO_CARD_IMMEDIATE_LINEAGE
+    )
 
     assert "DATA_SOURCE:pub-ds" in [x["key"] for x in result["links"]]
 
@@ -303,8 +324,8 @@ def test_publication_lineage_over_a_page_a_card_and_a_dataset():
 def test_subscription_lineage_for_a_subscriber_dataset():
     result = run_scenario("subscription_dataset", EVERYWHERE_CORE, DATASET_CORE)
 
-    # Current behaviour: pub-ds appears twice, and the first of the two (built
-    # from the publisher entity's whole lineage) depends on itself.
+    # Pins today's DEFECTIVE output: pub-ds appears twice, and the first of the
+    # two (built from the publisher entity's whole lineage) depends on itself.
     assert result["links"] == [
         link(
             "PUBLICATION:pub-1",
@@ -343,6 +364,8 @@ def test_subscription_lineage_for_a_subscriber_dataset():
 def test_subscription_lineage_for_a_card_on_a_published_page():
     result = run_scenario("subscription_card", EVERYWHERE_CORE, CARD_CORE)
 
+    # Pins today's DEFECTIVE output: CARD:911 appears twice and the first of the
+    # two depends on itself.
     # The card is matched by title on the published page. The publication depends
     # on that card, then on the page content's own graph (page, card, dataset);
     # PAGE:901 is a dependency only and is not in the returned list.
@@ -368,8 +391,8 @@ def test_subscription_lineage_for_a_card_on_a_published_page():
 def test_downstream_of_a_published_dataset_with_parent_auth():
     result = run_scenario("downstream", DATASET_CORE)
 
-    # Current behaviour: the association row found for this dataset is added as a
-    # subscriber-side dependent of itself, so sub-ds depends on sub-ds.
+    # Pins today's DEFECTIVE output: the association row found for this dataset is
+    # added as a subscriber-side dependent of itself, so sub-ds depends on sub-ds.
     assert result["links"] == [
         link(
             "DATA_SOURCE:sub-ds",
@@ -400,3 +423,48 @@ def test_downstream_of_a_published_dataset_with_parent_auth():
         | {dataset_path("sub-ds"), lineage_path("DATA_SOURCE/sub-ds"), SUMMARIES},
         pubco={ASSOCIATIONS, ONE_PUBLICATION},
     )
+
+
+@pytest.mark.parametrize(
+    ("scenario", "entry_modules"),
+    [
+        pytest.param(
+            "subscription_dataset",
+            (EVERYWHERE_CORE, DATASET_CORE),
+            id="subscription_dataset",
+            marks=pytest.mark.xfail(
+                strict=True,
+                raises=AssertionError,
+                reason="pub-ds is listed twice and one copy depends on itself.",
+            ),
+        ),
+        pytest.param(
+            "subscription_card",
+            (EVERYWHERE_CORE, CARD_CORE),
+            id="subscription_card",
+            marks=pytest.mark.xfail(
+                strict=True,
+                raises=AssertionError,
+                reason="CARD:911 is listed twice and one copy depends on itself.",
+            ),
+        ),
+        pytest.param(
+            "downstream",
+            (DATASET_CORE,),
+            id="downstream",
+            marks=pytest.mark.xfail(
+                strict=True,
+                raises=AssertionError,
+                reason="sub-ds is its own dependency and dependent.",
+            ),
+        ),
+    ],
+)
+def test_graph_has_unique_nodes_and_no_self_edges(scenario, entry_modules):
+    links = run_scenario(scenario, *entry_modules)["links"]
+
+    keys = [x["key"] for x in links]
+    self_edges = [
+        x["key"] for x in links if x["key"] in x["dependencies"] + x["dependents"]
+    ]
+    assert (len(keys), self_edges) == (len(set(keys)), [])
