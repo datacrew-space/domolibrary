@@ -54,6 +54,7 @@ class DomoLineageLink_Dataset(DomoLineage_Link):
             dataset_id=self.id,
             auth=self.auth,
             context=context,
+            is_get_account=False,
         )
 
 

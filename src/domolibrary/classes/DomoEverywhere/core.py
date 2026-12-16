@@ -233,6 +233,7 @@ class DomoPublication_Content:
             auth=self.auth,
             entity_id=self.entity_id,
             context=context,
+            **({"is_get_account": False} if self.entity_type == "DATASET" else {}),
         )
 
         return self.entity
@@ -587,8 +588,14 @@ class DomoPublication(DomoEntity_w_Lineage):
         if not match.publisher_id:
             return None
 
+        # lineage needs no connector account, and may not be allowed to read it
+        load_args = (
+            {"is_get_account": False}
+            if isinstance(subscriber_entity, dmds_core.DomoDataset_Default)
+            else {}
+        )
         return await subscriber_entity.get_entity_by_id(
-            entity_id=match.publisher_id, auth=self.auth
+            entity_id=match.publisher_id, auth=self.auth, **load_args
         )
 
     @classmethod
