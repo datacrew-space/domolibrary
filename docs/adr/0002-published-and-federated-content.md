@@ -54,4 +54,7 @@ Domo returned links a subscriber object to its publisher object.
 - On the one local page tried, which holds 32 delivered cards and 16 others,
   23 delivered cards were matched and none of the others. A card built by hand
   on published data under a published title would still match.
+- Downstream finds subscriber copies only for content that is itself marked
+  published. Asked about a publisher's own object, it lists local dependents and
+  no gap, because the object carries nothing that says it is published.
 - Not modelled: warehouse federation as distinct from Domo-to-Domo federation.

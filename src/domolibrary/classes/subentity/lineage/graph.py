@@ -211,35 +211,3 @@ class LineageGraph:
                         graph.add_edge(edge)
 
         return graph
-
-
-# # Commented out for now - may augment LineageEdge with additional properties later
-# @staticmethod
-# def _determine_relationship_type(
-#     from_entity: Any,
-#     to_entity: Any,
-# ) -> str:
-#     """Determine relationship type between two entities.
-#
-#     Args:
-#         from_entity: Source entity
-#         to_entity: Target entity
-#
-#     Returns:
-#         Relationship type string
-#     """
-#     from_type = getattr(from_entity, "entity_type", "UNKNOWN")
-#     to_type = getattr(to_entity, "entity_type", "UNKNOWN")
-#
-#     if from_type in ("CARD", "PAGE") and to_type == "DATA_SOURCE":
-#         return "USES_DATA_FROM"
-#
-#     if from_type == "DATA_SOURCE" and to_type == "DATA_SOURCE":
-#         if hasattr(to_entity, "is_federated") and to_entity.is_federated:
-#             return "IS_FEDERATED_FROM"
-#         return "IS_DERIVED_FROM"
-#
-#     if from_type == "DATAFLOW" and to_type == "DATA_SOURCE":
-#         return "IS_DERIVED_FROM"
-#
-#     return "USES_DATA_FROM"

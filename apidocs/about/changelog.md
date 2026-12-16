@@ -29,8 +29,8 @@ Breaking changes.
 - An app in a publication or a subscription's lineage no longer raises
   `ValueError`: it has a link class,
   `subentity.lineage.links.DomoLineageLink_AppStudio` (`DATA_APP`).
-- A trace sends each `GET` once and at most six requests at a time to one
-  instance (`domolibrary.client.trace_scope`). Nothing is kept after the call.
+- A trace sends each `GET` and each user search once, and at most six requests
+  at a time to one instance (`domolibrary.client.trace_scope`). Nothing is kept after the call.
   This covers `Lineage.get`, `get_downstream`, `get_federated_lineage`,
   `trace_publish_lineage`, `check_is_published`, `Layout.get_cards` and
   `get_by_id` of cards, datasets, pages and apps.
