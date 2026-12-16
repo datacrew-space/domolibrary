@@ -30,8 +30,8 @@ logger = get_colored_logger()
 class DomoLineage_Card(DomoLineage):
     """Lineage handler for card entities.
 
-    Overrides ``_resolve_publisher_entity`` to handle indirect publication:
-    cards that are published as part of a page rather than directly.
+    Overrides ``_resolve_publisher_entity`` to show the published page a card
+    was delivered on.
     """
 
     async def _get_immediate_lineage(
@@ -129,140 +129,44 @@ class DomoLineage_Card(DomoLineage):
         context: RouteContext | None = None,
         **context_kwargs,
     ) -> PublisherResolution:
-        """Resolve publisher card, including indirect publication via pages.
+        """Match the publisher card, and find the published page that holds it.
 
-        Resolution strategy:
-        1. Try direct content-detail match (card published directly).
-        2. Check if the publication contains PAGE entries.
-        3. If pages exist, find which page contains the resolved (or matching)
-           card and include it as an intermediate entity so the page appears
-           in the lineage chain between publication and card.
-        4. Match by card title when direct match is unavailable.
-        5. Fall back to single-card-page heuristic when title match fails.
+        The manifest lists cards delivered on a page as well as cards published
+        on their own, so the card is matched there. The page, when a published
+        page holds the matched card, sits between publication and card.
 
         Args:
             publication: DomoPublication from the publisher instance.
             publisher_auth: Auth for the publisher instance.
             subscriber_domain: Subscriber instance domain.
             context: Route context for API calls.
-
-        Returns:
-            PublisherResolution with the publisher card and any intermediate
-            page entity.
-
-        Raises:
-            NotImplementedError: If indirect resolution hits App Studio content.
         """
-        # --- 1. Try direct content-detail match ---
-        direct = await super()._resolve_publisher_entity(
+        resolution = await super()._resolve_publisher_entity(
             publication=publication,
             publisher_auth=publisher_auth,
             subscriber_domain=subscriber_domain,
             context=context,
             **context_kwargs,
         )
-        resolved_card = direct.entity
+        card = resolution.entity
+        if card is None:
+            return resolution
 
-        # --- 2. Check if publication is page-based ---
-        page_contents = [
-            c for c in (publication.content or []) if c.entity_type == "PAGE"
-        ]
-
-        if not page_contents:
-            # No pages in publication — return direct match as-is
-            if resolved_card is not None:
-                return direct
-
-            # Check for App Studio pages
-            app_contents = [
-                c
-                for c in (publication.content or [])
-                if c.entity_type in {"APP", "APP_STUDIO_APP"}
-            ]
-            if app_contents:
-                raise NotImplementedError(
-                    "Indirect publication resolution for App Studio cards "
-                    f"is not yet supported. Card: {self.parent.id}"
-                )
-            return PublisherResolution()
-
-        # --- 3. Publication has pages — find the containing page ---
-        subscriber_title = getattr(self.parent, "title", None)
-
-        await logger.debug(
-            f"Card {self.parent.id}: publication has {len(page_contents)} pages; "
-            f"looking for containing page "
-            f"(direct_match={'yes' if resolved_card else 'no'})"
-        )
-
-        for page_content in page_contents:
+        for page_content in publication.content or []:
+            if page_content.entity_type != "PAGE":
+                continue
             publisher_page = await DomoPage.get_by_id(
                 auth=publisher_auth,
                 page_id=page_content.entity_id,
                 context=context,
             )
-
-            publisher_cards = await publisher_page.Layout.get_cards(
-                context=context,
-            )
-
-            if not publisher_cards:
-                continue
-
+            publisher_cards = await publisher_page.Layout.get_cards(context=context)
             page_content.entity = publisher_page
+            if any(str(c.id) == str(card.id) for c in publisher_cards):
+                resolution.intermediate_entities = [publisher_page]
+                break
 
-            # If direct match already resolved the card, check if it's on this page
-            if resolved_card is not None:  # noqa: SIM102
-                if any(str(c.id) == str(resolved_card.id) for c in publisher_cards):
-                    await logger.debug(
-                        f"Direct-matched card {resolved_card.id} found on "
-                        f"page {publisher_page.id}"
-                    )
-                    return PublisherResolution(
-                        entity=resolved_card,
-                        intermediate_entities=[publisher_page],
-                    )
-
-            # Title match (covers both direct-miss and indirect scenarios)
-            if subscriber_title:
-                title_match = next(
-                    (c for c in publisher_cards if c.title == subscriber_title),
-                    None,
-                )
-                if title_match:
-                    await logger.debug(
-                        f"Title match: subscriber card '{subscriber_title}' "
-                        f"→ publisher card {title_match.id} on page {publisher_page.id}"
-                    )
-                    return PublisherResolution(
-                        entity=title_match,
-                        intermediate_entities=[publisher_page],
-                    )
-
-            # Fallback: single-card page heuristic
-            if len(publisher_cards) == 1:
-                await logger.debug(
-                    f"Single-card page heuristic: subscriber card {self.parent.id} "
-                    f"→ publisher card {publisher_cards[0].id} on page {publisher_page.id}"
-                )
-                return PublisherResolution(
-                    entity=publisher_cards[0],
-                    intermediate_entities=[publisher_page],
-                )
-
-        # Pages exist but couldn't locate the card on any page
-        if resolved_card is not None:
-            await logger.debug(
-                f"Direct-matched card {resolved_card.id} not found on any "
-                f"publication page; returning without page intermediate"
-            )
-            return PublisherResolution(entity=resolved_card)
-
-        await logger.warning(
-            f"Card {self.parent.id} could not be matched to any publisher card "
-            f"across {len(page_contents)} publication pages"
-        )
-        return PublisherResolution()
+        return resolution
 
     def validate_datasources(self) -> dict[str, Any]:
         """Validate that this card has at most one datasource.

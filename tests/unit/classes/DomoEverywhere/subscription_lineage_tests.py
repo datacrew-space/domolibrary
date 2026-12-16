@@ -17,6 +17,7 @@ import domolibrary.auth as dmda
 from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoEverywhere.core import DomoPublication
 from domolibrary.classes.DomoEverywhere.lineage import DomoLineage_Subscription
+from domolibrary.classes.subentity.lineage.publish_models import PublisherMatch
 from domolibrary.client.context import RouteContext
 
 publisher_auth = dmda_token.DomoTokenAuth(
@@ -42,6 +43,9 @@ def _publication(publisher_entity):
     publication.Lineage = types.SimpleNamespace(get=AsyncMock(return_value=[]), gaps=[])
     # create_autospec keeps the real signature on the method, so wrong kwargs raise.
     publication.get_publisher_entity_for_subscriber.return_value = publisher_entity
+    publication.match_publisher.return_value = PublisherMatch(
+        publisher_entity.id if publisher_entity else None, "name"
+    )
     return publication
 
 
@@ -103,7 +107,7 @@ async def test_lookup_uses_publication_method_signature():
     call = publication.get_publisher_entity_for_subscriber.await_args
     assert call.kwargs["subscriber_entity"] is subscriber_entity
     assert call.kwargs["subscriber_domain"] == "subscriber"
-    assert call.kwargs["include_indirect"] is True
+    assert call.kwargs["match"].publisher_id == "pub-ds"
     assert call.kwargs["context"] is not None
 
 

@@ -688,6 +688,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
                 },
             )
             probe = await cls.probe_is_published(
+                entity_name=obj.get("name"),
                 entity_id=dataset_id,
                 subscriber_auth=auth,
                 parent_auth_retrieval_fn=parent_auth_retrieval_fn,

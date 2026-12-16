@@ -110,7 +110,6 @@ def test_a_published_dataset_without_publisher_auth_says_so():
     ("scenario", "entry_modules"),
     [
         ("trace_card_local", (CARD_CORE,)),
-        ("trace_card_text", (CARD_CORE,)),
         ("trace_page_local", (PAGE_CORE, CARD_CORE)),
     ],
 )
@@ -130,7 +129,21 @@ def test_a_page_is_traced_to_its_publisher_page():
     assert result["gaps"] == []
 
 
-def test_a_locked_page_that_nothing_matches_says_so():
+def test_a_delivered_text_card_is_matched_by_title():
+    result = run_scenario("trace_card_text", CARD_CORE)
+
+    assert (result["origin"], result["gaps"]) == ("published", [])
+    assert "CARD:912" in [x["key"] for x in result["links"]]
+
+
+def test_a_locked_page_is_matched_by_title():
     result = run_scenario("trace_page", PAGE_CORE, CARD_CORE)
+
+    assert result["origin"] == "published"
+    assert "PAGE:901" in [x["key"] for x in result["links"]]
+
+
+def test_a_locked_page_that_nothing_matches_says_so():
+    result = run_scenario("trace_page_unsubscribed", PAGE_CORE, CARD_CORE)
 
     assert ["no_subscription", "PAGE", "201"] in result["gaps"]

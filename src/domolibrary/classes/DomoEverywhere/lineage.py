@@ -417,22 +417,30 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
         publisher_entity_link = None
 
         if subscriber_entity:
-            # Get the publisher entity that matches our subscriber entity.
-            # Direct (published dataset/page) and indirect (card on a published
-            # page) federation are both resolved by the publication itself.
-            publisher_entity = await publication.get_publisher_entity_for_subscriber(
+            match = await publication.match_publisher(
                 subscriber_entity=subscriber_entity,
                 subscriber_domain=self.parent.subscriber_domain,
-                include_indirect=True,
                 context=context,
             )
-
-            if not publisher_entity:
-                await self._record_gap(
-                    GapReason.NO_MATCH,
-                    f"no item of publication {publication.id} matches it",
-                    entity_type=subscriber_entity.entity_type,
-                    entity_id=subscriber_entity.id,
+            publisher_entity = None
+            if match.publisher_id:
+                publisher_entity = (
+                    await publication.get_publisher_entity_for_subscriber(
+                        subscriber_entity=subscriber_entity,
+                        subscriber_domain=self.parent.subscriber_domain,
+                        match=match,
+                        context=context,
+                    )
+                )
+            else:
+                await self._add_gaps(
+                    [
+                        match.gap(
+                            subscriber_entity.entity_type,
+                            subscriber_entity.id,
+                            publication.id,
+                        )
+                    ]
                 )
 
             if publisher_entity:

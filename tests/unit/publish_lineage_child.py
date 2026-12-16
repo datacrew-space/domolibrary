@@ -264,6 +264,8 @@ def world(scenario: str) -> dict:
         content, rows = PAGE_PUBLICATION, list(PAGE_ROWS)
     else:
         content, rows = DATASET_PUBLICATION, list(DATASET_ROWS)
+        if name == "dataset_ambiguous":
+            rows.append(association("DATA_SOURCE", "pub-twin", "other"))
 
     if not scenario.endswith("_filled"):
         rows = [{**row, "subscriberObjectId": ""} for row in rows]
@@ -273,8 +275,14 @@ def world(scenario: str) -> dict:
 class FakeDomo:
     def __init__(self, scenario: str):
         self.world = world(scenario)
-        self.unsubscribed = scenario == "dataset_unsubscribed"
+        self.unsubscribed = scenario.endswith("_unsubscribed")
         self.instances = {PUB: PUBLISHER, SUB: SUBSCRIBER}
+        if scenario == "dataset_ambiguous":
+            twin = dataset("pub-twin", "Sales")
+            self.instances[PUB] = {
+                **PUBLISHER,
+                "datasets": {**PUBLISHER["datasets"], "pub-twin": twin},
+            }
         transport = None
         if scenario.startswith(("dataset_not_federated", "trace_dataset_local")):
             transport = "CONNECTOR"

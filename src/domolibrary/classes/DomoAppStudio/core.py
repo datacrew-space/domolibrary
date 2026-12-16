@@ -135,6 +135,7 @@ class DomoAppStudio(DomoEntity_w_Lineage):
             is_published = await probe.check_if_published(
                 retrieve_parent_auth_fn=effective_retrieval_fn,
                 entity_type="DATA_APP",
+                entity_name=res.response.get("title"),
                 session=session,
                 debug_api=debug_api,
                 max_subscriptions_to_check=max_subscriptions_to_check,

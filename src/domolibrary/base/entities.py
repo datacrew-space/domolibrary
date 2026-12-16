@@ -570,8 +570,9 @@ class DomoEntity_w_Lineage(DomoEntity):
         debug_api: bool = False,
         max_subscriptions_to_check: int | None = None,
         context: RouteContext | None = None,
+        entity_name: str | None = None,
     ):
-        """Check if entity is published (federated) - works for all entity types.
+        """Check if entity is published - works for all entity types.
 
         Uses lineage type registry to determine entity type automatically.
 
@@ -584,6 +585,7 @@ class DomoEntity_w_Lineage(DomoEntity):
             debug_api: Enable debug logging
             max_subscriptions_to_check: Limit subscription checking
             context: Optional pre-built context
+            entity_name: Name to match by when Domo's IDs do not
 
         Returns:
             FederationContext with subscription info if published
@@ -634,6 +636,7 @@ class DomoEntity_w_Lineage(DomoEntity):
         is_published = await probe.check_if_published(
             retrieve_parent_auth_fn=effective_retrieval_fn,
             entity_type=entity_type,
+            entity_name=entity_name,
             context=context,
             max_subscriptions_to_check=max_subscriptions_to_check,
         )

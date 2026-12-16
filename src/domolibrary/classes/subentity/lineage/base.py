@@ -37,7 +37,14 @@ from .lineage_link import (
     _get_lineage_link_class,
     _map_entity_type,
 )
-from .publish_models import GapReason, LineageGap, Origin
+from .publish_models import (
+    GapReason,
+    LineageGap,
+    Origin,
+    PublisherMatch,
+    PublishManifest,
+    normalise_type,
+)
 
 logger = get_colored_logger()  # Get existing global logger
 
@@ -57,6 +64,7 @@ class PublisherResolution:
     """
 
     entity: Any | None = None
+    match: PublisherMatch | None = None
     intermediate_entities: list[Any] = field(default_factory=list)
 
 
@@ -931,27 +939,7 @@ class DomoLineage(DomoBase):
                             existing_dnt_keys.add(self._lineage_key(dnt))
         return list(lineage_map.values())
 
-    @staticmethod
-    def _extract_publisher_dataset_id(entity) -> str | None:
-        """Extract publisher dataset ID from a federated entity's raw metadata."""
-        raw = getattr(entity, "raw", None) or {}
-        # Direct field
-        pub_id = raw.get("federatedDatasetId")
-        if pub_id:
-            return str(pub_id)
-        # Nested in federation dict
-        fed = raw.get("federation") or {}
-        pub_id = fed.get("dataSourceId") or fed.get("datasetId")
-        if pub_id:
-            return str(pub_id)
-        # Nested in federationData dict
-        fed_data = raw.get("federationData") or {}
-        pub_id = fed_data.get("sourceDatasetId") or fed_data.get("dataSourceId")
-        if pub_id:
-            return str(pub_id)
-        return None
-
-    async def _connect_federated_entities(  # noqa: C901
+    async def _connect_federated_entities(
         self,
         lineage: list[DomoLineage_Link],
         *,
@@ -962,13 +950,7 @@ class DomoLineage(DomoBase):
         context: RouteContext | None = None,
         **context_kwargs,
     ) -> list[DomoLineage_Link]:
-        """Link federated entities to their publisher counterparts.
-
-        Connects subscriber → publisher for datasets, cards, and pages:
-        1. Datasets: walk DS → SUBSCRIPTION → PUBLICATION → DS
-        2. Cards: walk through subscription chain to find publisher card
-        3. Pages: walk through child cards' subscriptions to find publisher page
-        """
+        """Trace upstream datasets to their publisher, and link each match."""
         link_by_id: dict[str, DomoLineage_Link] = {
             str(link.id): link for link in lineage
         }
@@ -983,28 +965,20 @@ class DomoLineage(DomoBase):
                 lineage.append(root_link)
                 link_by_id[str(root_link.id)] = root_link
 
-        # --- Phase 1: Connect federated datasets ---
-        unresolved: list[DomoLineage_Link] = []
-
-        for link in lineage:
-            entity = link.entity
-            if entity is None or link.type != "DATA_SOURCE":
+        # Connect the parent, and each delivered upstream dataset, to the
+        # publisher object it matched
+        for link in list(lineage):
+            is_parent = bool(self.parent) and (
+                str(link.id) == str(self.parent.id) and link.type == self.parent_type
+            )
+            entity = self.parent if is_parent else link.entity
+            if entity is None or not (is_parent or link.type == "DATA_SOURCE"):
                 continue
             if entity.origin not in (Origin.PUBLISHED, Origin.UNKNOWN):
                 continue
 
-            pub_ds_id = self._extract_publisher_dataset_id(entity)
-            if not pub_ds_id:
-                pub_ds_id = self._trace_subscription_chain(link, "DATA_SOURCE")
-
-            if pub_ds_id and pub_ds_id in link_by_id:
-                self._add_direct_link(link, link_by_id[pub_ds_id])
-            else:
-                unresolved.append(link)
-
-        if unresolved and (parent_auth or parent_auth_retrieval_fn):
-            for link in unresolved:
-                entity = link.entity
+            # get() has already traced the parent, and recorded what it missed.
+            if not is_parent and (parent_auth or parent_auth_retrieval_fn):
                 entity_lineage = getattr(entity, "Lineage", None)
                 if entity_lineage is None:
                     await self._record_gap(
@@ -1014,10 +988,6 @@ class DomoLineage(DomoBase):
                         entity_id=link.id,
                     )
                     continue
-                # get() has already traced the parent, and recorded what it missed.
-                if self.parent and str(link.id) == str(self.parent.id):
-                    continue
-
                 try:
                     fed_links = await entity_lineage.get_federated_lineage(
                         parent_auth=parent_auth,
@@ -1037,116 +1007,23 @@ class DomoLineage(DomoBase):
                     continue
 
                 await self._add_gaps(list(entity_lineage.gaps))
-                if not fed_links:
-                    continue
-
                 lineage = self._merge_lineage_links(lineage, fed_links)
-                link_by_id = {str(lk.id): lk for lk in lineage}
 
-                pub_ds_id = self._trace_subscription_chain(link, "DATA_SOURCE")
-                if pub_ds_id and pub_ds_id in link_by_id:
-                    self._add_direct_link(link, link_by_id[pub_ds_id])
-                else:
-                    await self._record_gap(
-                        GapReason.NO_MATCH,
-                        "no publisher dataset found for it",
-                        entity_type=link.type,
-                        entity_id=link.id,
-                    )
-
-        # --- Phase 2: Connect federated cards and pages via subscription chains ---
-        # Rebuild link_by_id after phase 1 may have mutated lineage
-        link_by_id = {str(lk.id): lk for lk in lineage}
-        self._connect_cards_and_pages(lineage, link_by_id)
+            match = getattr(getattr(entity, "Federation", None), "match", None)
+            if match is None or not match.publisher_id:
+                continue
+            publisher_link = next(
+                (
+                    x
+                    for x in lineage
+                    if x.type == link.type and str(x.id) == match.publisher_id
+                ),
+                None,
+            )
+            if publisher_link:
+                self._add_direct_link(link, publisher_link)
 
         return lineage
-
-    def _connect_cards_and_pages(
-        self,
-        lineage: list[DomoLineage_Link],
-        link_by_id: dict[str, DomoLineage_Link],
-    ) -> None:
-        """Walk subscription chains to connect subscriber cards/pages to publisher counterparts."""
-
-        for link in lineage:
-            if link.type != "SUBSCRIPTION":
-                continue
-
-            pub_entities = self._collect_publication_entities(link)
-            if not pub_entities:
-                continue
-
-            sub_entities = self._collect_subscriber_entities(link, link_by_id)
-
-            # Connect cards: subscriber CARD → publisher CARD
-            for sub_card in sub_entities.get("CARD", []):
-                for pub_card in pub_entities.get("CARD", []):
-                    self._add_direct_link(sub_card, pub_card)
-
-            # Connect pages: subscriber PAGE → publisher PAGE
-            for sub_page in sub_entities.get("PAGE", []):
-                for pub_page in pub_entities.get("PAGE", []):
-                    self._add_direct_link(sub_page, pub_page)
-
-    def _collect_publication_entities(
-        self, subscription_link: DomoLineage_Link
-    ) -> dict[str, list[DomoLineage_Link]]:
-        """From a SUBSCRIPTION link, walk SUB → PUB and collect publisher entities by type.
-
-        For cards: walks PUB → PAGE → CARD since cards are published as part of pages.
-        """
-        result: dict[str, list[DomoLineage_Link]] = {}
-
-        for pub_dep in subscription_link.dependencies:
-            if pub_dep.type != "PUBLICATION":
-                continue
-
-            for entity_link in pub_dep.dependencies:
-                if entity_link.type == "PAGE":
-                    result.setdefault("PAGE", []).append(entity_link)
-                    # Cards live on the publisher page
-                    for page_child in entity_link.dependencies:
-                        if page_child.type == "CARD":
-                            result.setdefault("CARD", []).append(page_child)
-
-                elif entity_link.type == "DATA_SOURCE":
-                    result.setdefault("DATA_SOURCE", []).append(entity_link)
-
-                elif entity_link.type == "CARD":
-                    result.setdefault("CARD", []).append(entity_link)
-
-        return result
-
-    def _collect_subscriber_entities(
-        self,
-        subscription_link: DomoLineage_Link,
-        link_by_id: dict[str, DomoLineage_Link],
-    ) -> dict[str, list[DomoLineage_Link]]:
-        """Collect subscriber entities that depend on a SUBSCRIPTION, grouped by type.
-
-        For pages: scans all PAGE links to find those whose card dependencies
-        are subscriber cards (since card.dependents may not be populated).
-        """
-        result: dict[str, list[DomoLineage_Link]] = {}
-
-        for dependent in subscription_link.dependents:
-            if dependent.type in ("CARD", "DATA_SOURCE"):
-                result.setdefault(dependent.type, []).append(dependent)
-            if dependent.type == "PAGE":
-                result.setdefault("PAGE", []).append(dependent)
-
-        # Find subscriber pages whose dependencies include subscriber cards
-        sub_card_ids = {self._lineage_key(c) for c in result.get("CARD", [])}
-        if sub_card_ids:
-            for link in link_by_id.values():
-                if link.type != "PAGE":
-                    continue
-                for dep in link.dependencies:
-                    if self._lineage_key(dep) in sub_card_ids:
-                        result.setdefault("PAGE", []).append(link)
-                        break
-
-        return result
 
     def _add_direct_link(
         self,
@@ -1163,25 +1040,6 @@ class DomoLineage(DomoBase):
         sub_key = self._lineage_key(subscriber_link)
         if sub_key not in existing_dnt_keys:
             publisher_link.dependents.append(subscriber_link)
-
-    @staticmethod
-    def _trace_subscription_chain(
-        link: DomoLineage_Link, target_type: str = "DATA_SOURCE"
-    ) -> str | None:
-        """Walk entity → SUBSCRIPTION → PUBLICATION → target_type.
-
-        Returns the publisher entity id of the given type if the chain resolves.
-        """
-        for sub_dep in link.dependencies:
-            if sub_dep.type != "SUBSCRIPTION":
-                continue
-            for pub_dep in sub_dep.dependencies:
-                if pub_dep.type != "PUBLICATION":
-                    continue
-                for entity_dep in pub_dep.dependencies:
-                    if entity_dep.type == target_type:
-                        return str(entity_dep.id)
-        return None
 
     def _ensure_root_in_lineage(
         self,
@@ -1392,43 +1250,39 @@ class DomoLineage(DomoBase):
             )
             return lineage
 
-        # Match subscriber entities that correspond to self.parent
-        normalized_entity_type = (self.parent.entity_type or "").upper()
-        acceptable_content_types = {normalized_entity_type}
-        if normalized_entity_type in ("DATA_SOURCE", "DATASET"):
-            acceptable_content_types.update({"DATA_SOURCE", "DATASET"})
+        # The parent's copies are the rows that name it as the publisher object.
+        manifest = PublishManifest.from_rows(
+            publication.id, subscriber_domain, content_res.response or []
+        )
+        parent_id = str(self.parent.id)
+        parent_type = normalise_type(self.parent.entity_type)
 
         subscriber_entity_links: list[DomoLineage_Link] = []
         parent_is_subscriber = False
         unnamed_rows = 0
 
-        if hasattr(content_res, "response") and content_res.response:
-            for item in content_res.response:
-                content_type = (item.get("contentType") or "").upper()
-                subscriber_obj_id = item.get("subscriberObjectId")
+        for item in manifest.of_type(parent_type):
+            # The parent's own row: it is the subscriber's copy.
+            if item.subscriber_id == parent_id:
+                parent_is_subscriber = True
+                continue
+            if item.publisher_id != parent_id:
+                continue
+            if item.subscriber_id is None:
+                unnamed_rows += 1
+                continue
 
-                if content_type in acceptable_content_types and not subscriber_obj_id:
-                    unnamed_rows += 1
-
-                if content_type in acceptable_content_types and subscriber_obj_id:
-                    # The parent's own row: it is the subscriber's copy, so it
-                    # is not a dependent of itself.
-                    if str(subscriber_obj_id) == str(self.parent.id):
-                        parent_is_subscriber = True
-                        continue
-
-                    # Build a link for the subscriber entity
-                    link_type = _map_entity_type(content_type)
-                    link_cls = _get_lineage_link_class(link_type)
-                    sub_entity_link = link_cls(
-                        auth=self.auth,
-                        id=str(subscriber_obj_id),
-                        entity=None,  # Lazy — entity loaded on demand
-                        _type=link_type,
-                        dependencies=[],
-                        dependents=[],
-                    )
-                    subscriber_entity_links.append(sub_entity_link)
+            link_cls = _get_lineage_link_class(parent_type)
+            subscriber_entity_links.append(
+                link_cls(
+                    auth=self.auth,
+                    id=item.subscriber_id,
+                    entity=None,  # Lazy — entity loaded on demand
+                    _type=parent_type,
+                    dependencies=[],
+                    dependents=[],
+                )
+            )
 
         if unnamed_rows:
             await self._record_gap(
@@ -1523,7 +1377,10 @@ class DomoLineage(DomoBase):
         await self._add_gaps(list(federation.gaps))
         if not federation.subscription:
             # Without evidence, finding nothing says the content is not published.
-            if (
+            ambiguous = any(
+                x.reason is GapReason.AMBIGUOUS_MATCH for x in federation.gaps
+            )
+            if not ambiguous and (
                 self.parent.origin is Origin.PUBLISHED
                 or self.parent.has_publish_evidence
             ):
@@ -1559,13 +1416,9 @@ class DomoLineage(DomoBase):
     ) -> PublisherResolution:
         """Resolve the publisher-side entity that corresponds to self.parent.
 
-        Default implementation uses DomoPublication.get_publisher_entity_for_subscriber
-        which handles direct content-detail matching (works for pages, datasets,
-        app studio, and any entity whose subscriber-object-id appears directly in
-        the publication's content details).
-
-        Subclasses (e.g. DomoLineage_Card) can override this to handle indirect
-        publication — for example cards that are published as part of a page.
+        Matches within the publication's manifest. Subclasses can add the
+        entities between the publication and the match (DomoLineage_Card adds the
+        published page holding a card).
 
         Args:
             publication: The DomoPublication from the publisher instance.
@@ -1577,14 +1430,20 @@ class DomoLineage(DomoBase):
             PublisherResolution with the resolved entity and any intermediate
             entities (e.g., a page for indirect card publication).
         """
-        entity = await publication.get_publisher_entity_for_subscriber(
+        match = await publication.match_publisher(
             subscriber_entity=self.parent,
             subscriber_domain=subscriber_domain,
-            include_indirect=False,  # subclass handles indirect
             context=context,
-            **context_kwargs,
         )
-        return PublisherResolution(entity=entity)
+        entity = None
+        if match.publisher_id:
+            entity = await publication.get_publisher_entity_for_subscriber(
+                subscriber_entity=self.parent,
+                subscriber_domain=subscriber_domain,
+                match=match,
+                context=context,
+            )
+        return PublisherResolution(entity=entity, match=match)
 
     async def trace_publish_lineage(
         self,
@@ -1671,9 +1530,12 @@ class DomoLineage(DomoBase):
         publisher_entity = resolution.entity
         intermediate_entities = resolution.intermediate_entities
         if not publisher_entity:
-            await self._record_gap(
-                GapReason.NO_MATCH,
-                f"no item of publication {publication.id} matches it",
+            await self._add_gaps(
+                [
+                    resolution.match.gap(
+                        self.parent.entity_type, self.parent.id, publication.id
+                    )
+                ]
             )
 
         # --- 5. Fetch publisher entity lineage ---

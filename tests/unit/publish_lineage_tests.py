@@ -187,7 +187,7 @@ def test_non_federated_dataset_is_not_traced_to_the_publisher():
 
 
 CARD_THROUGH_PAGE = [
-    link("CARD:111", CARD, "subco", ["SUBSCRIPTION:sub-1"]),
+    link("CARD:111", CARD, "subco", ["SUBSCRIPTION:sub-1", "CARD:911"]),
     link(
         "SUBSCRIPTION:sub-1",
         SUBSCRIPTION,
@@ -399,25 +399,26 @@ def test_downstream_of_a_published_dataset_with_parent_auth():
     )
 
 
-NEEDS_MANIFEST_MATCHING = pytest.mark.xfail(
-    raises=AssertionError,
-    strict=True,
-    reason="no name matching yet: an empty subscriberObjectId matches nothing",
-)
-
-
-@NEEDS_MANIFEST_MATCHING
 def test_published_dataset_traces_when_the_rows_name_no_subscriber_object():
     result = run_scenario("dataset_trace", DATASET_CORE)
 
     assert "DATA_SOURCE:pub-ds" in [x["key"] for x in result["links"]]
+    links = {x["key"]: x for x in result["links"]}
+    assert "DATA_SOURCE:pub-ds" in links["DATA_SOURCE:sub-ds"]["dependencies"]
+    assert result["gaps"] == []
 
 
-@NEEDS_MANIFEST_MATCHING
 def test_card_traces_when_the_rows_name_no_subscriber_object():
     result = run_scenario("card_listed", CARD_CORE, EVERYWHERE_CORE)
 
     assert result["links"] == CARD_THROUGH_PAGE
+
+
+def test_two_published_datasets_of_one_name_are_no_match():
+    result = run_scenario("dataset_ambiguous", DATASET_CORE)
+
+    assert [x["key"] for x in result["links"] if x["instance"] == "pubco"] == []
+    assert ["ambiguous_match", "DATA_SOURCE", "sub-ds"] in result["gaps"]
 
 
 @pytest.mark.parametrize(
