@@ -349,7 +349,7 @@ def test_subscription_lineage_for_a_card_on_a_published_page():
             "PUBLICATION:pub-1",
             PUBLICATION,
             "pubco",
-            ["CARD:911", "PAGE:901", "CARD:911", "DATA_SOURCE:pub-ds"],
+            ["CARD:911", "PAGE:901", "DATA_SOURCE:pub-ds"],
         ),
         link("CARD:911", CARD, "pubco", ["DATA_SOURCE:pub-ds"]),
         link("DATA_SOURCE:pub-ds", DATASET, "pubco", dependents=["CARD:911"]),

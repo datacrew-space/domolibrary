@@ -508,10 +508,10 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
 
         # If we resolved a publisher entity, attach it to publication dependencies and lineage list
         if publisher_entity_link:
-            publication_link.dependencies = [
-                publisher_entity_link,
-                *list(publication_link.dependencies),
-            ]
+            # The publication's content can already include the publisher entity.
+            publication_link.dependencies = self._merge_lineage_links(
+                [publisher_entity_link], publication_link.dependencies
+            )
 
         # Return subscription → publication → publisher entity → publisher lineage
         # This represents the lineage CHAIN, not the federated children in subscriber
