@@ -42,6 +42,9 @@ Breaking changes.
 - `DomoSubscription.get_by_id` reads the subscription list instead of the
   single-subscription URL, which Domo answers with 405. An unknown ID raises
   `GET_Publish_Error`.
+- A publication holding a content type the library does not model (such as
+  `ORG_TEMPLATE`) now loads instead of raising `KeyError`. Its `entity` is
+  `None`, and lineage skips it.
 - Publish lineage fixes:
   - `DomoPublication.Lineage.get` no longer raises `AttributeError` when the
     publication contains a card directly.

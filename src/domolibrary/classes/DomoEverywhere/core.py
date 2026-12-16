@@ -175,7 +175,12 @@ class DomoPublication_Content:
             is_direct_content=obj.get("useDirectContent"),
             parent=parent,
             entity_type=entity_type,
-            entity=DomoPublication_Content_Enum[entity_type].value,
+            # None for a type the library does not model, such as ORG_TEMPLATE.
+            entity=(
+                DomoPublication_Content_Enum[entity_type].value
+                if entity_type in DomoPublication_Content_Enum.__members__
+                else None
+            ),
         )
 
     async def get_entity(
@@ -193,6 +198,10 @@ class DomoPublication_Content:
         Returns:
             The publisher-side entity (card, dataset, page, or data app).
         """
+        if self.entity_type not in DomoPublication_Content_Enum.__members__:
+            raise DomoPublication_UnexpectedContentType(
+                cls_instance=self, content_type=self.entity_type
+            )
         if not self.entity:
             self.entity = DomoPublication_Content_Enum[self.entity_type].value
 
@@ -486,6 +495,10 @@ class DomoPublication(DomoEntity_w_Lineage):
         - Indirect publication (cards on published pages)
         - Multi-page publications
         - App Studio caveats
+
+        Observed on one publisher/subscriber pair, unverified elsewhere: the
+        association rows came back with an empty ``subscriberObjectId``, so
+        matching on it finds nothing.
 
         Args:
             subscriber_entity: Subscriber-side entity

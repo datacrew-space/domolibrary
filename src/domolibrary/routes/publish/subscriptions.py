@@ -62,7 +62,12 @@ async def get_subscription_by_id(
     context: RouteContext | None = None,
     **context_kwargs,
 ) -> rgd.ResponseGetData:
-    """Retrieves a subscription by its ID"""
+    """Retrieves a subscription by its ID.
+
+    Observed on one publisher/subscriber pair, unverified elsewhere: Domo
+    answers this GET with 405. ``DomoSubscription.get_by_id`` reads the
+    summaries list instead.
+    """
 
     url = f"https://{auth.domo_instance}.domo.com/api/publish/v2/subscription/{subscription_id}"
 

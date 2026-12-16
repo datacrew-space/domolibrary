@@ -235,7 +235,8 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
                     context=context,
                 )
                 for pc in self.parent.content
-                if pc
+                # A type with no entity class has no lineage to follow.
+                if pc and pc.entity is not None
             ],
             n=10,
         )
