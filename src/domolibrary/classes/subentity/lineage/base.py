@@ -1703,29 +1703,6 @@ class DomoLineage(DomoBase):
 
         return chain
 
-    async def get_publish_lineage(
-        self,
-        *,
-        publish_helper=None,
-        parent_auth: DomoAuth | None = None,
-        parent_auth_retrieval_fn: Callable | None = None,
-        context: RouteContext | None = None,
-        **context_kwargs,
-    ) -> list[DomoLineage_Link]:
-        """Build lineage chain for published entities.
-
-        .. deprecated::
-            Use [`trace_publish_lineage`][] instead.  This thin wrapper
-            exists only for backward compatibility.
-        """
-        return await self.trace_publish_lineage(
-            publish_helper=publish_helper,
-            parent_auth=parent_auth,
-            parent_auth_retrieval_fn=parent_auth_retrieval_fn,
-            context=context,
-            **context_kwargs,
-        )
-
     async def check_is_published(
         self,
         *,

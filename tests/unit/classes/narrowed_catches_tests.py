@@ -18,11 +18,9 @@ from domolibrary.classes.DomoDataflow.core import MagicETL_Dataflow
 from domolibrary.classes.DomoDataset.manager_formulas import DomoDataset_FormulasManager
 from domolibrary.classes.DomoJupyter.Jupyter import DomoJupyterWorkspace
 from domolibrary.classes.DomoWorkflow.core import DomoWorkflow
+from domolibrary.classes.subentity.lineage.base import DomoLineage
 from domolibrary.classes.subentity.lineage.column_lineage import (
     DomoLineage_ColumnMixin,
-)
-from domolibrary.classes.subentity.lineage.federation import (
-    DomoLineage_FederationMixin,
 )
 from domolibrary.classes.subentity.lineage.publish_resolver import PublishResolver
 from domolibrary.client.context import RouteContext
@@ -261,7 +259,7 @@ async def test_federated_dataset_trace(error):
     mixin._trace_subscription_chain.return_value = None
 
     await _expect(
-        lambda: DomoLineage_FederationMixin._connect_federated_entities(
+        lambda: DomoLineage._connect_federated_entities(
             mixin, [link], parent_auth=MagicMock()
         ),
         error,

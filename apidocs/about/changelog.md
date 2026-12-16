@@ -1274,6 +1274,16 @@ they were before the change.
 | `from domolibrary.utils.logging import log_call` | `from domolibrary.utils.logging.colored_logger import log_call` |
 | `from domolibrary.utils.logging import set_domolibrary_logger` | `from domolibrary.utils.logging.colored_logger import set_domolibrary_logger` |
 
+### Removed: duplicate lineage modules
+
+`DomoLineage` never inherited these; the live code is in `lineage.base`.
+
+- `classes.subentity.lineage.federation` (`DomoLineage_FederationMixin`)
+- `classes.subentity.lineage.publish_lineage` (`DomoLineage_PublishMixin`)
+- `classes.subentity.lineage.registry`; import `PublisherResolution` and
+  `FederatedLineageAuthRequiredError` from `lineage.base`
+- `DomoLineage.get_publish_lineage()`; use `trace_publish_lineage()`
+
 ## 5.0.0
 
 A rewrite with breaking changes from 4.x.
