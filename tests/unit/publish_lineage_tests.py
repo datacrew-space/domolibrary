@@ -73,11 +73,6 @@ UNREGISTERED_SUBSCRIPTION = (
     "'SUBSCRIPTION'",
     "DomoEverywhere/lineage.py:entity_from_dict",
 )
-NO_CARD_IMMEDIATE_LINEAGE = (
-    AttributeError,
-    "'DomoLineage_Card' object has no attribute '_get_immediate_lineage'",
-    "DomoEverywhere/lineage.py:_get_content_item_lineage",
-)
 
 
 def run_scenario(scenario: str, *entry_modules: str, known_error=None) -> dict:
@@ -305,18 +300,8 @@ def test_publication_lineage_over_a_page_and_a_dataset():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AttributeError,
-    reason=(
-        "DomoLineage_Publication calls _get_immediate_lineage on each content "
-        "item, and DomoLineage_Card does not define it."
-    ),
-)
 def test_publication_lineage_over_a_page_a_card_and_a_dataset():
-    result = run_scenario(
-        "publication_mixed", EVERYWHERE_CORE, known_error=NO_CARD_IMMEDIATE_LINEAGE
-    )
+    result = run_scenario("publication_mixed", EVERYWHERE_CORE)
 
     assert "DATA_SOURCE:pub-ds" in [x["key"] for x in result["links"]]
 

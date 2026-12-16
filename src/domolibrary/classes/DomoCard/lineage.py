@@ -11,11 +11,14 @@ import httpx
 
 from ...auth.base import DomoAuth
 from ...client.context import RouteContext
+from ...routes.datacenter import core as datacenter_routes_core
+from ...utils import chunk_execution as dmce
 from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoPage.core import DomoPage
 from ..subentity.lineage.base import DomoLineage, PublisherResolution, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
+    _get_lineage_link_class,
     register_lineage_link,
 )
 
@@ -30,6 +33,54 @@ class DomoLineage_Card(DomoLineage):
     Overrides ``_resolve_publisher_entity`` to handle indirect publication:
     cards that are published as part of a page rather than directly.
     """
+
+    async def _get_immediate_lineage(
+        self,
+        session: httpx.AsyncClient = None,
+        debug_api: bool = False,
+        return_raw: bool = False,
+        max_depth: int | None = None,
+        *,
+        context: RouteContext | None = None,
+        **context_kwargs,
+    ) -> list[DomoLineage_Link]:
+        """Get the card's immediate upstream dependencies (its datasets)."""
+        context = RouteContext.build_context(
+            context=context,
+            session=session,
+            debug_api=debug_api,
+            **context_kwargs,
+        )
+
+        res = await datacenter_routes_core.get_lineage_upstream(
+            auth=self.parent.auth,
+            entity_type=self.parent_type,
+            entity_id=self.parent.id,
+            max_depth=max_depth,
+            traverse_up=True,
+            traverse_down=False,
+            context=context,
+        )
+
+        if return_raw:
+            return res
+
+        async def _get_entity_from_dict(obj):
+            link_cls = _get_lineage_link_class(obj["type"])
+            link = link_cls.from_dict(lineage_api_obj=obj, auth=self.auth)
+            link.entity = await link.get_entity(context=context)
+            return link
+
+        return list(
+            await dmce.gather_with_concurrency(
+                *[
+                    _get_entity_from_dict(obj)
+                    for obj in res.response.values()
+                    if str(obj["id"]) != str(self.parent.id)
+                ],
+                n=10,
+            )
+        )
 
     async def _get_immediate_dependents(
         self,
