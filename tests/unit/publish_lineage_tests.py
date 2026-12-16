@@ -309,18 +309,10 @@ def test_publication_lineage_over_a_page_a_card_and_a_dataset():
 def test_subscription_lineage_for_a_subscriber_dataset():
     result = run_scenario("subscription_dataset", EVERYWHERE_CORE, DATASET_CORE)
 
-    # Pins today's DEFECTIVE output: pub-ds appears twice, and the first of the
-    # two (built from the publisher entity's whole lineage) depends on itself.
     assert result["links"] == [
         link(
             "PUBLICATION:pub-1",
             PUBLICATION,
-            "pubco",
-            ["DATA_SOURCE:pub-ds", "DATA_SOURCE:pub-src"],
-        ),
-        link(
-            "DATA_SOURCE:pub-ds",
-            DATASET,
             "pubco",
             ["DATA_SOURCE:pub-ds", "DATA_SOURCE:pub-src"],
         ),
@@ -349,8 +341,6 @@ def test_subscription_lineage_for_a_subscriber_dataset():
 def test_subscription_lineage_for_a_card_on_a_published_page():
     result = run_scenario("subscription_card", EVERYWHERE_CORE, CARD_CORE)
 
-    # Pins today's DEFECTIVE output: CARD:911 appears twice and the first of the
-    # two depends on itself.
     # The card is matched by title on the published page. The publication depends
     # on that card, then on the page content's own graph (page, card, dataset);
     # PAGE:901 is a dependency only and is not in the returned list.
@@ -361,7 +351,6 @@ def test_subscription_lineage_for_a_card_on_a_published_page():
             "pubco",
             ["CARD:911", "PAGE:901", "CARD:911", "DATA_SOURCE:pub-ds"],
         ),
-        link("CARD:911", CARD, "pubco", ["CARD:911", "DATA_SOURCE:pub-ds"]),
         link("CARD:911", CARD, "pubco", ["DATA_SOURCE:pub-ds"]),
         link("DATA_SOURCE:pub-ds", DATASET, "pubco", dependents=["CARD:911"]),
     ]
@@ -417,21 +406,11 @@ def test_downstream_of_a_published_dataset_with_parent_auth():
             "subscription_dataset",
             (EVERYWHERE_CORE, DATASET_CORE),
             id="subscription_dataset",
-            marks=pytest.mark.xfail(
-                strict=True,
-                raises=AssertionError,
-                reason="pub-ds is listed twice and one copy depends on itself.",
-            ),
         ),
         pytest.param(
             "subscription_card",
             (EVERYWHERE_CORE, CARD_CORE),
             id="subscription_card",
-            marks=pytest.mark.xfail(
-                strict=True,
-                raises=AssertionError,
-                reason="CARD:911 is listed twice and one copy depends on itself.",
-            ),
         ),
         pytest.param(
             "downstream",

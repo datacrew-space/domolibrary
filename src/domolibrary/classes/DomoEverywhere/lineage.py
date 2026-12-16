@@ -483,15 +483,28 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
                 )
 
                 link_type = _map_entity_type(publisher_entity.entity_type)
-                link_cls = _get_lineage_link_class(link_type)
-                publisher_entity_link = link_cls(
-                    auth=publisher_auth,
-                    id=str(publisher_entity.id),
-                    entity=publisher_entity,
-                    _type=None,
-                    dependencies=list(target_card_lineage),
-                    dependents=[],
+
+                # The entity's lineage already holds its own node, wired to its
+                # direct dependencies. Build one only if the API omitted it.
+                publisher_entity_link = next(
+                    (
+                        link
+                        for link in target_card_lineage
+                        if str(link.id) == str(publisher_entity.id)
+                        and link.type == link_type
+                    ),
+                    None,
                 )
+                if publisher_entity_link is None:
+                    link_cls = _get_lineage_link_class(link_type)
+                    publisher_entity_link = link_cls(
+                        auth=publisher_auth,
+                        id=str(publisher_entity.id),
+                        entity=publisher_entity,
+                        _type=None,
+                        dependencies=[],
+                        dependents=[],
+                    )
 
         # If we resolved a publisher entity, attach it to publication dependencies and lineage list
         if publisher_entity_link:
@@ -503,10 +516,11 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
         # Return subscription → publication → publisher entity → publisher lineage
         # This represents the lineage CHAIN, not the federated children in subscriber
         # Federated entities are DOWNSTREAM (created by subscription) and not included here
-        self.lineage = [publication_link]
-        if publisher_entity_link:
-            self.lineage.append(publisher_entity_link)
-        self.lineage.extend(list(target_card_lineage))
+        self.lineage = self._merge_lineage_links(
+            [publication_link],
+            [publisher_entity_link] if publisher_entity_link else [],
+            target_card_lineage,
+        )
 
         # Properties (datasets, cards, pages) filter self.lineage by type automatically
         return list(self.lineage)
