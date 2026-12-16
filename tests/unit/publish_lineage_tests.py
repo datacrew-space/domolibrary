@@ -338,6 +338,12 @@ def test_subscription_lineage_for_a_subscriber_dataset():
     assert_retrieved_publisher_domain(result)
 
 
+def test_a_card_matched_by_a_subscription_trace_is_published():
+    result = run_scenario("subscription_card", EVERYWHERE_CORE, CARD_CORE)
+
+    assert result["origin"] == "published"
+
+
 def test_subscription_lineage_for_a_card_on_a_published_page():
     result = run_scenario("subscription_card_filled", EVERYWHERE_CORE, CARD_CORE)
 

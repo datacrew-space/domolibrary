@@ -111,6 +111,7 @@ def test_a_published_dataset_without_publisher_auth_says_so():
     [
         ("trace_card_local", (CARD_CORE,)),
         ("trace_page_local", (PAGE_CORE, CARD_CORE)),
+        ("trace_card_note", (CARD_CORE,)),
     ],
 )
 def test_local_content_gains_no_gaps_from_publisher_auth(scenario, entry_modules):

@@ -45,6 +45,7 @@ Breaking changes.
     title alone outside the manifest, or by `federatedDatasetId` metadata. A
     publication's pages and cards are no longer all linked to each subscriber
     page and card.
+  - a match marks the subscriber entity `PUBLISHED`.
   - `FederationContext.check_if_published` takes `entity_name`, and
     `FederationContext.match` records how it matched.
 - A publication content's `customerId` is sent back as read

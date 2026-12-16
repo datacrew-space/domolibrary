@@ -205,6 +205,7 @@ SUBSCRIBER = {
         ),
         "112": card("112", "Notes"),
         "113": card("113", "Local only", datasources=(datasource("local-ds", "api"),)),
+        "114": card("114", "Local note"),
     },
     "pages": {
         "201": page("201", "111", locked=True),
@@ -215,6 +216,7 @@ SUBSCRIBER = {
         "CARD/111": lineage(node("CARD", "111")),
         "CARD/112": lineage(node("CARD", "112")),
         "CARD/113": lineage(node("CARD", "113")),
+        "CARD/114": lineage(node("CARD", "114")),
         "DATA_SOURCE/local-ds": lineage(node("DATA_SOURCE", "local-ds")),
     },
     "downstream": {
@@ -410,7 +412,9 @@ async def origin_trace(modules, scenario: str) -> dict:
         if scenario == "trace_dataset_noauth":
             auth_fn = None
     elif scenario.startswith("trace_card"):
-        card_id = "112" if scenario == "trace_card_text" else "113"
+        card_id = {"trace_card_text": "112", "trace_card_note": "114"}.get(
+            scenario, "113"
+        )
         entity = await modules["DomoCard"].DomoCard.get_by_id(
             auth=SUB_AUTH, card_id=card_id
         )
@@ -469,7 +473,7 @@ async def subscription_trace(modules, scenario: str) -> dict:
     links = await subscription.Lineage.get(
         parent_auth_retrieval_fn=retrieve_publisher_auth
     )
-    return {"links": graph(links)}
+    return {"origin": entity.origin.value, "links": graph(links)}
 
 
 async def downstream_trace(modules) -> dict:

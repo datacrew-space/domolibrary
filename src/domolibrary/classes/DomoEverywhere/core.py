@@ -540,7 +540,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         context = _build_route_context(self, context, context_kwargs)
         manifest = await self.get_manifest(subscriber_domain, context=context)
 
-        return await match_in_manifest(
+        match = await match_in_manifest(
             manifest,
             entity_type=subscriber_entity.entity_type,
             subscriber_id=str(subscriber_entity.id),
@@ -553,6 +553,9 @@ class DomoPublication(DomoEntity_w_Lineage):
             publisher_auth=self.auth,
             context=context,
         )
+        if match.publisher_id:
+            subscriber_entity.mark_published()
+        return match
 
     async def get_publisher_entity_for_subscriber(
         self,

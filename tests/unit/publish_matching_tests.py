@@ -183,5 +183,5 @@ def test_content_is_sent_back_with_its_own_customer_id():
     assert (body["customerId"], body["domain"]) == ("cust-1", "pubco.domo.com")
 
 
-def test_content_without_a_customer_id_sends_none():
+def test_content_without_a_customer_id_leaves_the_key_out():
     assert "customerId" not in publication_content().to_api_json()
