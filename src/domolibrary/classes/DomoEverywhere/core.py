@@ -128,6 +128,13 @@ class DomoPublication_Content_Enum(DomoEnumMixin, Enum):
     PAGE = dmpg_core.DomoPage
 
 
+def _name_to_match(entity: Any) -> str | None:
+    """Cards, pages and apps are matched by title, datasets by name."""
+    if not entity.matches_by_name:
+        return None
+    return entity.title if hasattr(entity, "title") else entity.name
+
+
 @dataclass
 class DomoPublication_Content:
     """A piece of publisher content (card, dataset, page, data app) in a publication."""
@@ -544,12 +551,7 @@ class DomoPublication(DomoEntity_w_Lineage):
             manifest,
             entity_type=subscriber_entity.entity_type,
             subscriber_id=str(subscriber_entity.id),
-            # Cards, pages and apps are matched by title, datasets by name.
-            subscriber_name=(
-                subscriber_entity.title
-                if hasattr(subscriber_entity, "title")
-                else subscriber_entity.name
-            ),
+            subscriber_name=_name_to_match(subscriber_entity),
             publisher_auth=self.auth,
             context=context,
         )

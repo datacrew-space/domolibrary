@@ -133,9 +133,10 @@ class FederationContext(DomoBase):
 
     def _parent_name(self) -> str | None:
         """The name to match by; None for content publish cannot have delivered."""
-        if self.parent is None or self.parent.origin in (
-            Origin.LOCAL,
-            Origin.FEDERATED,
+        if (
+            self.parent is None
+            or self.parent.origin in (Origin.LOCAL, Origin.FEDERATED)
+            or not self.parent.matches_by_name
         ):
             return None
         # Cards and pages have a title; a page's `name` is made up when it has none.

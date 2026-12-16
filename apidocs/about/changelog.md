@@ -49,6 +49,9 @@ Breaking changes.
     publication's pages and cards are no longer all linked to each subscriber
     page and card.
   - a match marks the subscriber entity `PUBLISHED`.
+  - `matches_by_name`: a card on local datasets only is never matched by title,
+    nor is a page whose loaded cards show no delivered data and which is not
+    locked. Domo ID matches are unaffected.
   - `FederationContext.check_if_published` takes `entity_name`, and
     `FederationContext.match` records how it matched.
 - A publication content's `customerId` is sent back as read

@@ -117,6 +117,19 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         if _init_owners is not None:
             self.Owners.owners = list(_init_owners)
 
+    @staticmethod
+    def _title_can_match(obj: dict[str, Any] | None) -> bool:
+        """A card built on local datasets only was not delivered, whatever its title.
+
+        A text card has no datasource, so its title is all there is.
+        """
+        datasources = (obj or {}).get("datasources") or []
+        return not datasources or any(is_delivered_type(x) for x in datasources)
+
+    @property
+    def matches_by_name(self) -> bool:
+        return self._title_can_match(self.raw)
+
     @property
     def reads_published_data(self) -> bool:
         """Whether a datasource of this card has a federated type.
@@ -413,7 +426,11 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             is_published = await probe.check_if_published(
                 retrieve_parent_auth_fn=effective_retrieval_fn,
                 entity_type="CARD",
-                entity_name=res.response.get("title"),
+                entity_name=(
+                    res.response.get("title")
+                    if cls._title_can_match(res.response)
+                    else None
+                ),
                 session=session,
                 debug_api=debug_api,
                 max_subscriptions_to_check=max_subscriptions_to_check,

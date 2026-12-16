@@ -456,6 +456,11 @@ class DomoEntity_w_Lineage(DomoEntity):
         self._publish_proven = True
 
     @property
+    def matches_by_name(self) -> bool:
+        """False when a publisher item of the same name cannot be its source."""
+        return True
+
+    @property
     def has_publish_evidence(self) -> bool:
         """Whether something suggests publish delivered this, short of proof."""
         return False

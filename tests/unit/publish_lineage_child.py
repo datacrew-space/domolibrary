@@ -207,10 +207,13 @@ SUBSCRIBER = {
         "112": card("112", "Notes"),
         "113": card("113", "Local only", datasources=(datasource("local-ds", "api"),)),
         "114": card("114", "Local note"),
+        # Built here, with the title of the card the publisher delivers.
+        "115": card("115", "Revenue", datasources=(datasource("local-ds", "api"),)),
     },
     "pages": {
         "201": page("201", "111", locked=True),
         "202": page("202", "113", title="Local page"),
+        "203": page("203", "115"),
     },
     "upstream": {
         "DATA_SOURCE/sub-ds": lineage(node("DATA_SOURCE", "sub-ds")),
@@ -218,6 +221,7 @@ SUBSCRIBER = {
         "CARD/112": lineage(node("CARD", "112")),
         "CARD/113": lineage(node("CARD", "113")),
         "CARD/114": lineage(node("CARD", "114")),
+        "CARD/115": lineage(node("CARD", "115")),
         "DATA_SOURCE/local-ds": lineage(node("DATA_SOURCE", "local-ds")),
     },
     "downstream": {
@@ -266,7 +270,9 @@ def world(scenario: str) -> dict:
     row. A ``_filled`` scenario is an instance that does fill it.
     """
     name = scenario.removesuffix("_filled")
-    if name.startswith(("card_", "trace_card", "trace_page")):
+    if name.startswith(
+        ("card_", "trace_card", "trace_page", "probe_card", "match_card")
+    ):
         content, rows = PAGE_PUBLICATION, list(PAGE_ROWS)
         if name == "card_unlisted":
             rows = [row for row in rows if row["publisherObjectId"] != "911"]
@@ -442,14 +448,18 @@ async def origin_trace(modules, scenario: str) -> dict:
         if scenario == "trace_dataset_noauth":
             auth_fn = None
     elif scenario.startswith("trace_card"):
-        card_id = {"trace_card_text": "112", "trace_card_note": "114"}.get(
-            scenario, "113"
-        )
+        card_id = {
+            "trace_card_text": "112",
+            "trace_card_note": "114",
+            "trace_card_twin": "115",
+        }.get(scenario, "113")
         entity = await modules["DomoCard"].DomoCard.get_by_id(
             auth=SUB_AUTH, card_id=card_id
         )
     else:
-        page_id = "202" if scenario == "trace_page_local" else "201"
+        page_id = {"trace_page_local": "202", "trace_page_twin": "203"}.get(
+            scenario, "201"
+        )
         entity = await modules["DomoPage"].DomoPage.get_by_id(
             auth=SUB_AUTH, page_id=page_id
         )
@@ -459,6 +469,25 @@ async def origin_trace(modules, scenario: str) -> dict:
         "gaps": describe_gaps(entity.Lineage),
         "links": graph(links),
     }
+
+
+async def probe_local_twin(modules) -> dict:
+    """The publish probe inside ``get_by_id``."""
+    card = await modules["DomoCard"].DomoCard.get_by_id(
+        auth=SUB_AUTH,
+        card_id="115",
+        parent_auth_retrieval_fn=retrieve_publisher_auth,
+    )
+    return {"origin": card.origin.value, "gaps": describe_gaps(card.Lineage)}
+
+
+async def match_local_twin(modules) -> dict:
+    card = await modules["DomoCard"].DomoCard.get_by_id(auth=SUB_AUTH, card_id="115")
+    pub = await modules["DomoEverywhere"].DomoPublication.get_by_id(
+        publication_id="pub-1", auth=PUB_AUTH
+    )
+    match = await pub.match_publisher(card, "subco.domo.com")
+    return {"origin": card.origin.value, "publisher_id": match.publisher_id}
 
 
 async def card_trace(modules) -> dict:
@@ -536,6 +565,10 @@ async def run(scenario: str, entry_modules: list[str]) -> dict:
 
     if scenario.startswith("trace_"):
         return await origin_trace(modules, scenario)
+    if scenario.startswith("probe_card"):
+        return await probe_local_twin(modules)
+    if scenario.startswith("match_card"):
+        return await match_local_twin(modules)
     if scenario.startswith("dataset_"):
         return await dataset_trace(modules)
     if scenario.startswith("card_"):

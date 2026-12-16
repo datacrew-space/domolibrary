@@ -26,6 +26,7 @@ SRC = Path(__file__).resolve().parents[2] / "src"
 DATASET_CORE = "domolibrary.classes.DomoDataset.core"
 CARD_CORE = "domolibrary.classes.DomoCard.core"
 APP_CORE = "domolibrary.classes.DomoAppStudio.core"
+PAGE_CORE = "domolibrary.classes.DomoPage.core"
 EVERYWHERE_CORE = "domolibrary.classes.DomoEverywhere.core"
 
 DATASET = "DomoDataset.core.DomoDataset"
@@ -479,3 +480,22 @@ def test_an_app_whose_upstream_is_refused_is_a_gap():
 
     assert "DATA_APP:1101" in keys(result)
     assert result["gaps"] == [["request_refused", "DATA_APP", "1101"]]
+
+
+@pytest.mark.parametrize(
+    ("scenario", "entry_modules"),
+    [
+        ("trace_card_twin", (CARD_CORE,)),
+        ("probe_card_twin", (CARD_CORE,)),
+        ("match_card_twin", (EVERYWHERE_CORE, CARD_CORE)),
+        ("trace_page_twin", (PAGE_CORE, CARD_CORE)),
+    ],
+)
+def test_local_content_is_not_matched_by_title(scenario, entry_modules):
+    result = run_scenario(scenario, *entry_modules)
+
+    assert result.get("origin") == "unknown"
+    assert result.get("gaps", []) == []
+    assert result.get("publisher_id") is None
+    assert ["pubco", "/api/content/v1/cards"] not in result["calls"]
+    assert ["pubco", "/api/content/v3/stacks/901/cards"] not in result["calls"]

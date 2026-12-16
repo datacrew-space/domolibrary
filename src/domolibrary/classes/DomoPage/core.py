@@ -69,6 +69,18 @@ class DomoPage_Default(DomoEntity_w_Lineage):
         self.Layout = DomoPageLayout.from_parent(parent=self)
 
     @property
+    def matches_by_name(self) -> bool:
+        """Once the cards are loaded, require a lock or a card on delivered data.
+
+        Before that there is no evidence without further requests, so the
+        title may match.
+        """
+        cards = getattr(self.Lineage, "cards", None)
+        if cards is None or self.is_locked:
+            return True
+        return any(card.reads_published_data for card in cards)
+
+    @property
     def has_publish_evidence(self) -> bool:
         # Observed, unverified elsewhere: the one page delivered by publish was
         # locked. A local page can be locked too.
