@@ -170,7 +170,7 @@ DomoStream(id='...', provider='snowflake',
 
 >>> repr(sheets_stream)
 DomoStream(id='...', provider='google-sheets',
-           spreadsheet='1A2B3C4D5E')
+           spreadsheet='1A2B3C4D5E6F7G8H9I')
 # ✅ Shows: spreadsheet
 # ❌ Missing: all SQL properties (not applicable)
 ```
