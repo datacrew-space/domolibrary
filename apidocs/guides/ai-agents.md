@@ -35,7 +35,27 @@ Rules:
   deletes something in Domo, show me what it will do and wait for my yes.
 - If a route, class or argument is not in the docs or source, say so. Do not
   guess a name.
+- Bugs: if domolibrary itself is wrong, or is missing something I need, offer to
+  report it. Follow these steps, and ask me before you post anything:
+  https://raw.githubusercontent.com/datacrew-space/domolibrary/main/.agents/skills/report-a-bug/SKILL.md
 ```
+
+## Let your agent report bugs
+
+When a call fails and your script is not the cause, ask your agent:
+
+```text
+Report this domolibrary bug. Follow
+https://raw.githubusercontent.com/datacrew-space/domolibrary/main/.agents/skills/report-a-bug/SKILL.md
+```
+
+It checks your version, cuts the problem down to a few lines, looks for an
+existing issue and writes the report. Issues are public, so it takes out your
+instance name, ids and credentials, and shows you the text before it posts from
+your GitHub account.
+
+To write one yourself, use the
+[issue forms](https://github.com/datacrew-space/domolibrary/issues/new/choose).
 
 ## What an agent cannot do for you
 

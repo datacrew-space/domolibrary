@@ -1,0 +1,47 @@
+# The headings match .agents/skills/report-a-bug/SKILL.md. Change both together.
+name: Bug
+description: A call fails, or returns something wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Take out tokens, passwords, your Domo instance name, ids, email addresses and data. domolibrary's error text includes the instance name.
+
+        Using an AI agent? Ask it to follow [report-a-bug](https://github.com/datacrew-space/domolibrary/blob/main/.agents/skills/report-a-bug/SKILL.md).
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code that reproduces it
+      description: The fewest lines that still fail.
+      render: python
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: domolibrary, Python and operating system.
+      placeholder: domolibrary 5.0.0, Python 3.13, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: cause
+    attributes:
+      label: Where the cause might be
+      description: Optional. File and line, if you or your agent looked.
