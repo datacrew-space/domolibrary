@@ -45,11 +45,11 @@ jobs:
   # Chooses the runner the same way ci.yml does; it runs only when the review does.
   runner:
     if: ${{ vars.CI_CODE_REVIEWER_ENABLED != 'false' && (github.event.action != 'edited' || github.event.changes.base != null) }}
-    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@17eac7e8d11c67015077bc0fb72b06518010612b
     permissions:
       contents: read
     with:
-      tooling-ref: 07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+      tooling-ref: 17eac7e8d11c67015077bc0fb72b06518010612b
       select-runs-on: ${{ vars.CI_RUNS_ON }}
       trusted-runs-on: ${{ vars.CI_RUNS_ON }}
       trusted-actors: ${{ vars.CI_TRUSTED_ACTORS || '[]' }}
@@ -59,9 +59,9 @@ jobs:
     # On by default once this file is merged: set the secrets and variables first (see set-up-ci-flows in
     # datacrew-space/ci-workflows). The repository variable CI_CODE_REVIEWER_ENABLED=false turns the reviewer off.
     if: ${{ vars.CI_CODE_REVIEWER_ENABLED != 'false' && (github.event.action != 'edited' || github.event.changes.base != null) }}
-    uses: datacrew-space/ci-workflows/.github/workflows/claude-code-review.yml@07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+    uses: datacrew-space/ci-workflows/.github/workflows/claude-code-review.yml@17eac7e8d11c67015077bc0fb72b06518010612b
     with:
-      tooling-ref: 07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+      tooling-ref: 17eac7e8d11c67015077bc0fb72b06518010612b
       infisical-domain: ${{ vars.INFISICAL_DOMAIN }}
       infisical-project-slug: ${{ vars.INFISICAL_PROJECT_SLUG }}
       runs-on: ${{ needs.runner.outputs.runs-on }}

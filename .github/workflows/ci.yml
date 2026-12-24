@@ -22,23 +22,23 @@ jobs:
   # Picks the runner for every job below with the shared selector (ci-workflows docs/select-runner.md):
   # the label in the repository variable CI_RUNS_ON for accounts in CI_TRUSTED_ACTORS, else GitHub-hosted.
   runner:
-    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@17eac7e8d11c67015077bc0fb72b06518010612b
     permissions:
       contents: read
     with:
-      tooling-ref: 07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+      tooling-ref: 17eac7e8d11c67015077bc0fb72b06518010612b
       select-runs-on: ${{ vars.CI_RUNS_ON }}
       trusted-runs-on: ${{ vars.CI_RUNS_ON }}
       trusted-actors: ${{ vars.CI_TRUSTED_ACTORS || '[]' }}
 
   python:
     needs: runner
-    uses: datacrew-space/ci-workflows/.github/workflows/python-ci.yml@07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+    uses: datacrew-space/ci-workflows/.github/workflows/python-ci.yml@17eac7e8d11c67015077bc0fb72b06518010612b
     with:
       runs-on: ${{ needs.runner.outputs.runs-on }}
       sync-args: --locked --extra mcp --extra analysis
       pytest-args: tests -m "not integration" -q
-      tooling-ref: 07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+      tooling-ref: 17eac7e8d11c67015077bc0fb72b06518010612b
 
   # The shared workflow has no build step, so the package build is a local job.
   build:
