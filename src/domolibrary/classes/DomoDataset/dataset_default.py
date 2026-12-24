@@ -18,16 +18,17 @@ from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...client.response import ResponseGetData
+from ...client.trace_scope import within_trace
 from ...routes.dataset import core as dataset_routes_core
 from ...routes.dataset import sharing as dataset_routes_sharing
 from ...routes.dataset.sharing import ShareDataset_AccessLevelEnum
 from ...routes.dataset.stream import Stream_CRUD_Error, create_stream, execute_stream
 from ...utils import convert as dmcv
-from ...utils.federation_utils import is_federated_dataset
 from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoGroup.core import DomoGroup
 from ..subentity import certification as dmdc
 from ..subentity import tags as dmtg
+from ..subentity.lineage.publish_models import Origin, is_delivered_type
 from ..subentity.schedule import DomoSchedule_Base
 from . import ai_readiness as dmdai
 from . import lineage
@@ -105,11 +106,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             return self.Stream.Account
         return None
 
-    @staticmethod
-    def _is_federated(obj: dict[str, Any]) -> bool:
-        """Heuristic: decide if a dataset JSON represents a federated (proxy) dataset."""
-        return is_federated_dataset(obj)
-
     @property
     def transport_type(self) -> str | None:
         """Get the transport type of the dataset if available.
@@ -127,11 +123,29 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         # Return None instead of raising to allow safe serialization
         return None
 
-    @property
-    def is_federated(self) -> bool:
-        """Heuristic: decide if a dataset JSON represents a federated (proxy) dataset."""
+    @staticmethod
+    def _transport_origin(obj: dict[str, Any]) -> Origin | None:
+        """The origin ``transportType`` decides, or None if the payload has none."""
+        transport = (obj.get("transportType") or "").upper()
+        if not transport:
+            return None
+        return {"PUBLISH": Origin.PUBLISHED, "FEDERATED": Origin.FEDERATED}.get(
+            transport, Origin.LOCAL
+        )
 
-        return self._is_federated(self.raw)
+    @property
+    def origin(self) -> Origin:
+        """Decided by ``transportType``.
+
+        Observed, unverified elsewhere: ``PUBLISH`` on a subscriber's copy of a
+        published dataset, ``FEDERATED`` on a federated one. A payload without a
+        transport type is ``UNKNOWN`` until a match proves it ``PUBLISHED``.
+        """
+        return self._transport_origin(self.raw or {}) or super().origin
+
+    @property
+    def has_publish_evidence(self) -> bool:
+        return is_delivered_type(self.raw or {})
 
     @staticmethod
     def _is_view(obj: dict[str, Any]) -> bool:
@@ -580,6 +594,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
     ) -> "DomoDataset_Default": ...
 
     @classmethod
+    @within_trace
     async def get_by_id(
         cls,
         auth: DomoAuth,
@@ -652,7 +667,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         subscription = None
         if (
             check_if_published
-            and cls._is_federated(obj)
+            and cls._transport_origin(obj) in (None, Origin.PUBLISHED)
             and (parent_auth_retrieval_fn or parent_auth)
         ):
             # TODO: Future enhancement - use lineage-based class selection
@@ -663,19 +678,19 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             # 3. Use FederationContext on the returned DomoDataset for published/federated behavior
             # For now, keep existing probe pattern
             await logger.info(
-                f"Lineage publish probe: Testing for published state on federated entity {dataset_id} "
+                f"Lineage publish probe: testing for published state on {dataset_id} "
                 f"with parent_auth={'set' if parent_auth else 'unset'}, "
                 f"parent_auth_retrieval_fn={'set' if parent_auth_retrieval_fn else 'unset'}"
             )
             await logger.debug(
-                f"Checking if federated dataset {dataset_id} is published",
+                f"Checking if dataset {dataset_id} is published",
                 extra={
                     "dataset_id": dataset_id,
-                    "is_federated": True,
                     "check_if_published": check_if_published,
                 },
             )
             probe = await cls.probe_is_published(
+                entity_name=obj.get("name"),
                 entity_id=dataset_id,
                 subscriber_auth=auth,
                 parent_auth_retrieval_fn=parent_auth_retrieval_fn,
@@ -738,7 +753,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
                     f"⚠️ Lineage is None, cannot assign Federation for dataset {dataset_id}",
                     extra={"dataset_id": dataset_id},
                 )
-        elif check_if_published and cls._is_federated(obj):
+        elif check_if_published:
             await logger.debug(
                 f"Skipping publish helper hydration: is_published={is_published}, has_subscription={subscription is not None}",
                 extra={

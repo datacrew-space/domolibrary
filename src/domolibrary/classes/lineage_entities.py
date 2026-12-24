@@ -7,6 +7,7 @@ without a cycle, so the package root imports this module once. Nothing below the
 root may import it.
 """
 
+from .DomoAppStudio import core as appstudio_core
 from .DomoCard import core as card_core
 from .DomoDataflow import core as dataflow_core
 from .DomoDataset import core as dataset_core
@@ -15,6 +16,7 @@ from .DomoPage import core as page_core
 
 # Importing a module registers its classes; the tuple names what that covers.
 LINEAGE_ENTITY_MODULES = (
+    appstudio_core,
     card_core,
     dataflow_core,
     dataset_core,

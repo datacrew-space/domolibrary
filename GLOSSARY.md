@@ -69,8 +69,16 @@ _Avoid_: "secret store", "credential loader", "vault".
 
 ## Domo concepts
 
-**Federated**: an entity whose data or definition lives in another Domo instance or a cloud warehouse; handled by
-the `.Federation` helper, not a separate entity type.
+**Origin**: where an entity comes from: local, published, federated or unknown.
+
+**Published**: a subscriber's copy of content that a publisher delivered through a publication.
+_Avoid_: "federated" for published content.
+
+**Federated**: a dataset that reads data held elsewhere without copying it, outside of any publication.
+
+**Manifest**: everything one publication delivers, including items nested inside its pages and apps.
+
+**Gap**: something a lineage trace had to leave out, and why.
 
 **Lineage**: upstream/downstream relationships between entities. `Lineage.get()` uses Domo's datacenter API;
 federated traversal is a separate, explicit path.

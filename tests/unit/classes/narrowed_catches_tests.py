@@ -22,6 +22,7 @@ from domolibrary.classes.subentity.lineage.base import DomoLineage
 from domolibrary.classes.subentity.lineage.column_lineage import (
     DomoLineage_ColumnMixin,
 )
+from domolibrary.classes.subentity.lineage.publish_models import Origin
 from domolibrary.classes.subentity.lineage.publish_resolver import PublishResolver
 from domolibrary.client.context import RouteContext
 from domolibrary.mcp_server import factory
@@ -249,14 +250,13 @@ async def test_column_lineage_action_errors_propagate():
 
 async def test_federated_dataset_trace(error):
     entity = SimpleNamespace(
-        is_federated=True,
+        origin=Origin.PUBLISHED,
         Lineage=SimpleNamespace(get_federated_lineage=AsyncMock(side_effect=error)),
     )
     link = SimpleNamespace(entity=entity, type="DATA_SOURCE", id="d1")
     mixin = MagicMock()
     mixin.parent = None
-    mixin._extract_publisher_dataset_id.return_value = None
-    mixin._trace_subscription_chain.return_value = None
+    mixin._record_gap = AsyncMock()
 
     await _expect(
         lambda: DomoLineage._connect_federated_entities(

@@ -26,8 +26,18 @@ from ...utils import chunk_execution as dmce
 from ..DomoAppStudio import core as dmas_core
 from ..DomoCard import core as dmac_core
 from ..DomoDataset import core as dmds_core
+from ..DomoDataset.dataset_default import DomoDataset_Default
 from ..DomoPage import core as dmpg_core
-from ..DomoPage.core import DomoPage
+from ..subentity.lineage.publish_matching import (
+    fetch_manifest,
+    match_in_manifest,
+    subscriber_host,
+)
+from ..subentity.lineage.publish_models import (
+    PublisherMatch,
+    PublishManifest,
+    normalise_type,
+)
 from .lineage import DomoLineage_Publication
 
 __all__ = [
@@ -119,6 +129,13 @@ class DomoPublication_Content_Enum(DomoEnumMixin, Enum):
     PAGE = dmpg_core.DomoPage
 
 
+def _name_to_match(entity: Any) -> str | None:
+    """Cards, pages and apps are matched by title, datasets by name."""
+    if not entity.matches_by_name:
+        return None
+    return entity.title if hasattr(entity, "title") else entity.name
+
+
 @dataclass
 class DomoPublication_Content:
     """A piece of publisher content (card, dataset, page, data app) in a publication."""
@@ -137,6 +154,7 @@ class DomoPublication_Content:
 
     subscriber_content_id: str = None
     subscriber_insance: str = None
+    customer_id: str | None = None
 
     entity: Any = field(repr=False, default=None)
     parent: Any = field(repr=False, default=None)
@@ -161,6 +179,7 @@ class DomoPublication_Content:
             content_id=obj["id"],
             entity_id=obj.get("content").get("domoObjectId"),
             entity_domain=obj.get("content").get("domain"),
+            customer_id=obj.get("content").get("customerId"),
             is_v2=obj.get("isV2"),
             created_dt=(
                 dt.datetime.fromtimestamp(obj["created"] / 1000)
@@ -215,6 +234,7 @@ class DomoPublication_Content:
             auth=self.auth,
             entity_id=self.entity_id,
             context=context,
+            **({"is_get_account": False} if self.entity_type == "DATASET" else {}),
         )
 
         return self.entity
@@ -222,15 +242,20 @@ class DomoPublication_Content:
     def to_api_json(self) -> dict[str, Any]:
         """Serialize this content for a publish create/update request body.
 
+        Observed, unverified elsewhere: a publication's content carries its own
+        ``customerId``, distinct from ``domain``. It is left out when unknown.
+
         Returns:
             The content descriptor expected by the publish API.
         """
-        return {
+        body = {
             "domain": self.entity_domain,
             "domoObjectId": self.entity_id,
-            "customerId": self.entity_domain,
             "type": self.entity_type,
         }
+        if self.customer_id:
+            body["customerId"] = self.customer_id
+        return body
 
 
 class DomoPublication_UnexpectedContentType(dmde.ClassError):
@@ -441,8 +466,7 @@ class DomoPublication(DomoEntity_w_Lineage):
         Returns:
             The content-details response.
         """
-        if not subscriber_domain.lower().endswith(".domo.com"):
-            subscriber_domain = f"{subscriber_domain}.domo.com"
+        subscriber_domain = subscriber_host(subscriber_domain)
 
         context = RouteContext.build_context(
             context=context,
@@ -459,7 +483,7 @@ class DomoPublication(DomoEntity_w_Lineage):
             context=context,
         )
 
-        publication_content = self.content
+        publication_content = self.content or []
 
         for content in publication_content:
             subscriber_obj = next(
@@ -467,7 +491,8 @@ class DomoPublication(DomoEntity_w_Lineage):
                     subscriber_obj
                     for subscriber_obj in res.response
                     if subscriber_obj["publisherObjectId"] == content.entity_id
-                    and subscriber_obj["contentType"] == content.entity_type
+                    and normalise_type(subscriber_obj["contentType"])
+                    == normalise_type(content.entity_type)
                 ),
                 None,
             )
@@ -479,218 +504,100 @@ class DomoPublication(DomoEntity_w_Lineage):
 
         return res
 
-    async def get_publisher_entity_for_subscriber(  # noqa: C901
+    async def get_manifest(
         self,
-        subscriber_entity: Any,  # DomoEntity_w_Lineage
         subscriber_domain: str,
         *,
-        include_indirect: bool = True,
         context: RouteContext | None = None,
-        **context_kwargs,
-    ) -> Any:  # DomoCard, DomoDataset, DomoPage
-        """Get publisher entity with automatic direct/indirect resolution.
-
-        Handles:
-        - Direct publication (entity in publication content)
-        - Indirect publication (cards on published pages)
-        - Multi-page publications
-        - App Studio caveats
-
-        Observed on one publisher/subscriber pair, unverified elsewhere: the
-        association rows came back with an empty ``subscriberObjectId``, so
-        matching on it finds nothing.
+        **context_kwargs: Any,
+    ) -> PublishManifest:
+        """Everything this publication delivers to one subscriber.
 
         Args:
-            subscriber_entity: Subscriber-side entity
-            subscriber_domain: Subscriber instance domain
-            include_indirect: Enable indirect resolution (cards on pages)
-            context: Route context
-            **context_kwargs: Additional context args
-
-        Returns:
-            Publisher entity or None if not found
-
-        Raises:
-            NotImplementedError: If App Studio indirect resolution attempted
+            subscriber_domain: Subscriber instance; ``.domo.com`` is appended if missing.
+            context: Optional pre-built route context.
+            **context_kwargs: Extra context overrides.
         """
-        context = RouteContext.build_context(context=context, **context_kwargs)
+        context = _build_route_context(self, context, context_kwargs)
 
-        # Check cache first
-        cache_key = f"{subscriber_entity.entity_type}:{subscriber_entity.id}"
-        cache = self.raw.setdefault("_indirect_resolution_cache", {})
-
-        if cache_key in cache:
-            return cache[cache_key]
-
-        # Get content mapping
-        res = await self.get_content_details(
+        return await fetch_manifest(
+            publisher_auth=self.auth,
+            publication_id=self.id,
             subscriber_domain=subscriber_domain,
             context=context,
         )
 
-        # Try direct match (normalize dataset content type aliases)
-        normalized_entity_type = (subscriber_entity.entity_type or "").upper()
-        acceptable_content_types = {normalized_entity_type}
-        # entity_type is now consistently "DATA_SOURCE" (not "DATASET"),
-        # but the API may return either value, so accept both aliases
-        if normalized_entity_type in ("DATA_SOURCE", "DATASET"):
-            acceptable_content_types.update({"DATA_SOURCE", "DATASET"})
+    async def match_publisher(
+        self,
+        subscriber_entity: Any,
+        subscriber_domain: str,
+        *,
+        context: RouteContext | None = None,
+        **context_kwargs: Any,
+    ) -> PublisherMatch:
+        """Which of this publication's objects a subscriber object is a copy of.
 
-        direct_match = next(
-            (
-                row
-                for row in res.response
-                if str(row["subscriberObjectId"]) == str(subscriber_entity.id)
-                and (row.get("contentType") or "").upper() in acceptable_content_types
-            ),
-            None,
+        Args:
+            subscriber_entity: Subscriber-side dataset, card, page or app.
+            subscriber_domain: Subscriber instance domain.
+            context: Optional pre-built route context.
+            **context_kwargs: Extra context overrides.
+
+        Returns:
+            The match; ``publisher_id`` is None when none is proven.
+        """
+        context = _build_route_context(self, context, context_kwargs)
+        manifest = await self.get_manifest(subscriber_domain, context=context)
+
+        match = await match_in_manifest(
+            manifest,
+            entity_type=subscriber_entity.entity_type,
+            subscriber_id=str(subscriber_entity.id),
+            subscriber_name=_name_to_match(subscriber_entity),
+            publisher_auth=self.auth,
+            context=context,
         )
+        if match.publisher_id:
+            subscriber_entity.mark_published()
+        return match
 
-        if direct_match:
-            # Direct publication - simple case
-            publisher_obj_id = direct_match["publisherObjectId"]
+    async def get_publisher_entity_for_subscriber(
+        self,
+        subscriber_entity: Any,
+        subscriber_domain: str,
+        *,
+        match: PublisherMatch | None = None,
+        context: RouteContext | None = None,
+        **context_kwargs: Any,
+    ) -> Any:
+        """The publisher's object a subscriber object is a copy of.
 
-            publisher_entity = await subscriber_entity.get_entity_by_id(
-                entity_id=publisher_obj_id, auth=self.auth
-            )
+        Args:
+            subscriber_entity: Subscriber-side dataset, card, page or app.
+            subscriber_domain: Subscriber instance domain.
+            match: A result of ``match_publisher``, to avoid matching again.
+            context: Optional pre-built route context.
+            **context_kwargs: Extra context overrides.
 
-            cache[cache_key] = publisher_entity
-            return publisher_entity
-
-        # No direct match - try indirect resolution if enabled
-        if not include_indirect:
+        Returns:
+            The publisher-side entity, or None if no match is proven.
+        """
+        context = _build_route_context(self, context, context_kwargs)
+        match = match or await self.match_publisher(
+            subscriber_entity, subscriber_domain, context=context
+        )
+        if not match.publisher_id:
             return None
 
-        if subscriber_entity.entity_type != "CARD":
-            # Only cards can be indirectly published (via pages)
-            return None
-
-        # Find PAGE entries in publication
-        page_contents = [c for c in self.content if c.entity_type == "PAGE"]
-
-        if not page_contents:
-            # Check for App Studio content
-            app_contents = [
-                c for c in self.content if c.entity_type in {"APP", "APP_STUDIO_APP"}
-            ]
-            if app_contents:
-                # TODO(#XXX): Implement App Studio card resolution
-                raise NotImplementedError(
-                    f"Indirect publication resolution for App Studio cards is not yet supported.\n"
-                    f"Card: {subscriber_entity.id}\n"
-                    f"App Studio content: {[f'{c.entity_type}:{c.entity_id}' for c in app_contents]}\n"
-                    f"See GitHub issue for tracking."
-                )
-            return None
-
-        # Prefer mapping by subscriber page IDs when resolving cards
-        subscriber_page_ids: list[str] = []
-        if subscriber_entity.Lineage:
-            try:
-                dependents = await subscriber_entity.Lineage._get_immediate_dependents(
-                    context=context
-                )
-                for link in dependents:
-                    if link.type != "PAGE":
-                        continue
-                    if link.entity is None:
-                        link.entity = await link.get_entity(context=context)
-                    if link.entity:
-                        subscriber_page_ids.append(str(link.entity.id))
-            except dmde.DomoError:
-                subscriber_page_ids = []
-
-        # If we know subscriber pages, narrow to matching published pages
-        page_mappings = []
-        if subscriber_page_ids:
-            page_mappings = [
-                row
-                for row in res.response
-                if row.get("contentType") == "PAGE"
-                and str(row.get("subscriberObjectId")) in subscriber_page_ids
-            ]
-
-        if page_mappings:
-            for row in page_mappings:
-                publisher_page = await DomoPage.get_by_id(
-                    auth=self.auth,
-                    page_id=row.get("publisherObjectId"),
-                    context=context,
-                )
-
-                publisher_cards = await publisher_page.Layout.get_cards(context=context)
-
-                if not publisher_cards:
-                    continue
-
-                # Store cards on page for graph building (enables Page→Card edges)
-                if publisher_page.Layout:
-                    publisher_page.Layout.cards = publisher_cards
-
-                # Store page entity in content for graph building
-                page_content_match = next(
-                    (
-                        c
-                        for c in page_contents
-                        if str(c.entity_id) == str(row.get("publisherObjectId"))
-                    ),
-                    None,
-                )
-                if page_content_match:
-                    page_content_match.entity = publisher_page
-
-                # Match by title (reliable for cards)
-                matching_card = next(
-                    (c for c in publisher_cards if c.title == subscriber_entity.title),
-                    None,
-                )
-
-                if matching_card:
-                    cache[cache_key] = matching_card
-                    return matching_card
-
-                # Fallback: single-card page heuristic
-                if len(publisher_cards) == 1:
-                    cache[cache_key] = publisher_cards[0]
-                    return publisher_cards[0]
-
-        # Fallback: Search each published page for the card (legacy heuristic)
-        for page_content in page_contents:
-            publisher_page = await DomoPage.get_by_id(
-                auth=self.auth,
-                page_id=page_content.entity_id,
-                context=context,
-            )
-
-            publisher_cards = await publisher_page.Layout.get_cards(context=context)
-
-            if not publisher_cards:
-                continue
-
-            # Store cards on page for graph building (enables Page→Card edges)
-            if publisher_page.Layout:
-                publisher_page.Layout.cards = publisher_cards
-
-            # Store page entity in content for graph building
-            page_content.entity = publisher_page
-
-            # Match by title (reliable for cards)
-            matching_card = next(
-                (c for c in publisher_cards if c.title == subscriber_entity.title),
-                None,
-            )
-
-            if matching_card:
-                cache[cache_key] = matching_card
-                return matching_card
-
-            # Fallback: single-card page heuristic
-            if len(publisher_cards) == 1:
-                cache[cache_key] = publisher_cards[0]
-                return publisher_cards[0]
-
-        # No matching card found
-        return None
+        # lineage needs no connector account, and may not be allowed to read it
+        load_args = (
+            {"is_get_account": False}
+            if isinstance(subscriber_entity, DomoDataset_Default)
+            else {}
+        )
+        return await subscriber_entity.get_entity_by_id(
+            entity_id=match.publisher_id, auth=self.auth, **load_args
+        )
 
     @classmethod
     async def create_publication(
@@ -1808,6 +1715,50 @@ class DomoSubscription(DomoEntity_w_Lineage):
         return "Subscription"
 
     @property
+    def status(self) -> str | None:
+        """Domo's status for this subscription, as the summary reports it."""
+        return (self.raw or {}).get("status")
+
+    @property
+    def content_counts(self) -> dict[str, int]:
+        """How many objects of each kind the summary says were delivered.
+
+        Observed, unverified elsewhere: the summary carries counts per content
+        type (``cards``, ``datasets``, ``pages``, ``dataApps`` and more) and no
+        object IDs. They need not equal the publisher's own counts.
+        """
+        not_counts = {"id", "subscriptionId", "publicationId", "created", "updated"}
+        return {
+            key: value
+            for key, value in (self.raw or {}).items()
+            if type(value) is int and key not in not_counts
+        }
+
+    async def get_manifest(
+        self,
+        parent_auth: DomoAuth | None = None,
+        parent_auth_retrieval_fn: Callable | None = None,
+        *,
+        context: RouteContext | None = None,
+        **context_kwargs: Any,
+    ) -> PublishManifest:
+        """Everything the publication delivers to this subscription.
+
+        Args:
+            parent_auth: Publisher auth.
+            parent_auth_retrieval_fn: Callable(publisher_domain) returning it.
+            context: Optional pre-built route context.
+            **context_kwargs: Extra context overrides.
+        """
+        context = _build_route_context(self, context, context_kwargs)
+        publication = await self.get_parent_publication(
+            parent_auth=parent_auth,
+            parent_auth_retrieval_fn=parent_auth_retrieval_fn,
+            context=context,
+        )
+        return await publication.get_manifest(self.subscriber_domain, context=context)
+
+    @property
     def display_url(self) -> str:
         """URL of the subscriptions page in the Domo admin UI."""
         return f"https://{self.auth.domo_instance}.domo.com/admin/domo-everywhere/subscriptions"
@@ -1966,7 +1917,8 @@ class DomoSubscription(DomoEntity_w_Lineage):
                     subscriber_obj
                     for subscriber_obj in res.response
                     if subscriber_obj["publisherObjectId"] == content.entity_id
-                    and subscriber_obj["contentType"] == content.entity_type
+                    and normalise_type(subscriber_obj["contentType"])
+                    == normalise_type(content.entity_type)
                 ),
                 None,
             )

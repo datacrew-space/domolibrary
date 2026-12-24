@@ -12,6 +12,7 @@ from ...auth.base import DomoAuth
 from ...base import exceptions as dmex
 from ...base.entities import DomoEntity_w_Lineage, DomoManager
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...routes.page import core as page_routes_core
 from ...routes.page import crud as page_routes_crud
 from ...utils import (
@@ -68,21 +69,23 @@ class DomoPage_Default(DomoEntity_w_Lineage):
         self.Access = DomoPageAccessController.from_parent(parent=self)
         self.Layout = DomoPageLayout.from_parent(parent=self)
 
-    @staticmethod
-    def _is_federated(obj: dict[str, Any]) -> bool:
-        """Check if a page is federated based on API metadata.
+    @property
+    def matches_by_name(self) -> bool:
+        """Once the cards are loaded, require a lock or a card on delivered data.
 
-        Checks the explicit 'isFederated' flag set by the Domo API on
-        published/subscribed pages.
+        Before that there is no evidence without further requests, so the
+        title may match.
         """
-        if not obj:
-            return False
-        return obj.get("isFederated") is True
+        cards = getattr(self.Lineage, "cards", None)
+        if cards is None or self.is_locked:
+            return True
+        return any(card.reads_published_data for card in cards)
 
     @property
-    def is_federated(self) -> bool:
-        """Check if this page is federated (published/subscribed)."""
-        return self._is_federated(self.raw)
+    def has_publish_evidence(self) -> bool:
+        # Observed, unverified elsewhere: the one page delivered by publish was
+        # locked. A local page can be locked too.
+        return bool(self.is_locked)
 
     @property
     def name(self) -> str:
@@ -215,6 +218,7 @@ class DomoPage_Default(DomoEntity_w_Lineage):
             raw=page_obj,
             parent_page_id=int(dd.page.parentPageId) if dd.page.parentPageId else None,
             collections=dd.collections,
+            is_locked=getattr(dd, "locked", None),
             auth=auth,
         )
 
@@ -496,6 +500,7 @@ class DomoPage(DomoPage_Default, force_register=True):
     """DomoPage entity with federation support via FederationContext."""
 
     @classmethod
+    @within_trace
     async def get_by_id(
         cls,
         page_id: str,

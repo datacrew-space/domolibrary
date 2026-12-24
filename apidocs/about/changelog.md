@@ -15,6 +15,60 @@ uv run python -c "import importlib.metadata as m; print(m.version('domolibrary')
 
 Breaking changes.
 
+- Published and federated content are told apart. `entity.origin` is
+  `Origin.LOCAL`, `PUBLISHED`, `FEDERATED` or `UNKNOWN` (`Origin` is in
+  `domolibrary.classes.subentity.lineage.publish_models`). Removed with no
+  alias:
+  - `is_federated` on datasets, cards, pages and apps, and `_is_federated`. Use
+    `origin`; cards also have `reads_published_data`.
+  - the module `domolibrary.utils.federation_utils` and its
+    `is_federated_dataset`. Use `is_delivered_type(obj)` in `publish_models`,
+    which is true for both published and federated datasets.
+  - `Lineage.check_is_federated`. Use `origin`, or `Lineage.check_is_published`.
+  - Serialized entities, mermaid diagrams and Neo4j nodes follow `origin`.
+- An app in a publication or a subscription's lineage no longer raises
+  `ValueError`: it has a link class,
+  `subentity.lineage.links.DomoLineageLink_AppStudio` (`DATA_APP`).
+- A trace sends each `GET` and each user search once, and at most six requests
+  at a time to one instance (`domolibrary.client.trace_scope`). Nothing is kept after the call.
+  This covers `Lineage.get`, `get_downstream`, `get_federated_lineage`,
+  `trace_publish_lineage`, `check_is_published`, `Layout.get_cards` and
+  `get_by_id` of cards, datasets, pages and apps.
+- A page trace traces each card once, and no longer loads each card's datasets
+  (`card.datasets`) on the way. Use `card.Datasets.get()`.
+- A lineage trace lists what it skipped: `Lineage.gaps` (`LineageGap`,
+  `GapReason`) and `Lineage.is_complete`. A dictionary passed to
+  `Lineage.get(lineage_cache=...)` now holds `(links, gaps)`.
+- `Lineage.get` traces to the publisher when the origin is `PUBLISHED`, or
+  `UNKNOWN` and publisher auth is given.
+- Publication lineage holds the published items, each with its upstream.
+- Subscriber objects are matched only within the publication's manifest, by
+  Domo ID or by name, and never guessed:
+  - new: `DomoPublication.get_manifest` and `match_publisher`,
+    `DomoSubscription.status`, `content_counts` and `get_manifest`,
+    `PublishManifest`, `ManifestItem`, `PublisherMatch`, and the module
+    `subentity.lineage.publish_matching`.
+  - `DomoPublication.get_publisher_entity_for_subscriber` loses
+    `include_indirect` and takes `match`. It returns `None` when no match is
+    proven.
+  - cards, pages and datasets are no longer paired by a single candidate, by
+    title alone outside the manifest, or by `federatedDatasetId` metadata. A
+    publication's pages and cards are no longer all linked to each subscriber
+    page and card.
+  - a match marks the subscriber entity `PUBLISHED`.
+  - `matches_by_name`: a card on local datasets only is never matched by title,
+    nor is a page whose loaded cards show no delivered data and which is not
+    locked. Domo ID matches are unaffected.
+  - `FederationContext.check_if_published` takes `entity_name`, and
+    `FederationContext.match` records how it matched.
+- A publication content's `customerId` is sent back as read
+  (`DomoPublication_Content.customer_id`), no longer set to the domain, and
+  left out when unknown.
+- Content details join a `DATASET` item to its `DATA_SOURCE` row, and a page
+  read by ID carries `is_locked`.
+- A lineage trace loads datasets without their connector account, and
+  `DomoStream.refresh(is_get_account=False)` no longer reads the account anyway.
+
 - Lineage link classes moved to
   `domolibrary.classes.subentity.lineage.links`. The old names are gone:
 

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from ...base.exceptions import ClassError
+from ...base.exceptions import ClassError, DomoError
 from ...client.context import RouteContext
 from ...routes import appstudio as appstudio_routes
 from ..subentity.lineage.base import DomoLineage, register_lineage
@@ -16,6 +16,7 @@ from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
     _get_lineage_link_class,
 )
+from ..subentity.lineage.publish_models import GapReason
 
 
 @register_lineage("DomoAppStudio")
@@ -26,6 +27,19 @@ class DomoLineage_AppStudio(DomoLineage):
     AppStudio apps contain views (pages/stacks). Each view may contain
     cards. This lineage handler returns the views as immediate dependencies.
     """
+
+    async def get_datacenter_lineage(self, *args, **kwargs) -> list[DomoLineage_Link]:
+        """The app's upstream; a refusal is listed as a gap.
+
+        Observed, unverified elsewhere: whether the lineage API answers for a
+        ``DATA_APP``.
+        """
+        try:
+            return await super().get_datacenter_lineage(*args, **kwargs)
+        except DomoError as exc:
+            await self._record_gap(GapReason.REQUEST_REFUSED, str(exc))
+            self.lineage = []
+            return []
 
     async def _get_immediate_lineage(
         self,

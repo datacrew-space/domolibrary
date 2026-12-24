@@ -21,6 +21,7 @@ from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...routes import card as card_routes
 from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import files as dmfi
@@ -36,6 +37,7 @@ from ..subentity.lineage.links import (
     DomoLineageLink_Dataset,
     DomoLineageLink_Page,
 )
+from ..subentity.lineage.publish_models import is_delivered_type
 from . import lineage
 from .access_controller import DomoCardAccessController
 from .manager_beastmodes import DomoCard_BeastModesManager
@@ -116,10 +118,35 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         if _init_owners is not None:
             self.Owners.owners = list(_init_owners)
 
+    @staticmethod
+    def _title_can_match(obj: dict[str, Any] | None) -> bool:
+        """A card built on local datasets only was not delivered, whatever its title.
+
+        A text card has no datasource, so its title is all there is.
+        """
+        datasources = (obj or {}).get("datasources") or []
+        return not datasources or any(is_delivered_type(x) for x in datasources)
+
     @property
-    def is_federated(self) -> bool:
-        """Check if this card is federated"""
-        return self._is_federated(self.raw)
+    def matches_by_name(self) -> bool:
+        return self._title_can_match(self.raw)
+
+    @property
+    def reads_published_data(self) -> bool:
+        """Whether a datasource of this card has a federated type.
+
+        Observed, unverified elsewhere: a card carries no publish marker of its
+        own, only its datasources' type, which federated datasets share. A text
+        card has no datasource.
+        """
+        return any(
+            is_delivered_type(datasource)
+            for datasource in (self.raw or {}).get("datasources") or []
+        )
+
+    @property
+    def has_publish_evidence(self) -> bool:
+        return self.reads_published_data
 
     @property
     def owners(self) -> list[Any]:
@@ -185,43 +212,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             ]
 
         return result
-
-    @staticmethod
-    def _is_federated(obj: dict[str, Any]) -> bool:
-        """
-        Returns True if the card metadata indicates federation.
-
-        Checks for an explicit 'isFederated' flag, then scans all datasources for federation indicators
-        in 'displayType', 'dataType', or 'providerType'.
-
-        See docs/domo_concepts/federated_and_published_entities.md for details.
-        """
-        # First check explicit flag
-        if obj.get("isFederated") is True:
-            return True
-
-        # Then check datasources for federation indicators
-        datasources = obj.get("datasources", [])
-        if not datasources:
-            return False
-
-        for ds in datasources:
-            display_type = (ds.get("displayType") or "").upper()
-            data_type = (ds.get("dataType") or "").upper()
-            provider_type = (ds.get("providerType") or "").upper()
-
-            has_federate = any(
-                [
-                    "FEDERAT" in display_type,
-                    "FEDERAT" in data_type,
-                    "FEDERAT" in provider_type,
-                ]
-            )
-
-            if has_federate:
-                return True
-
-        return False
 
     @classmethod
     def from_dict(
@@ -337,6 +327,7 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         level_name="entity",
         config=LogDecoratorConfig(result_processor=DomoEntityObjectProcessor()),
     )
+    @within_trace
     async def get_by_id(  # noqa: C901
         cls,
         auth: DomoAuth,
@@ -420,11 +411,7 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         # Check if published (if federated and check enabled)
         is_published = False
         subscription = None
-        if (
-            check_if_published
-            and cls._is_federated(res.response)
-            and (parent_auth_retrieval_fn or parent_auth)
-        ):
+        if check_if_published and (parent_auth_retrieval_fn or parent_auth):
             # Create a retrieval function from parent_auth if only parent_auth was provided
             def parent_auth_for(_domain, **_kwargs):
                 return parent_auth
@@ -441,6 +428,11 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             is_published = await probe.check_if_published(
                 retrieve_parent_auth_fn=effective_retrieval_fn,
                 entity_type="CARD",
+                entity_name=(
+                    res.response.get("title")
+                    if cls._title_can_match(res.response)
+                    else None
+                ),
                 session=session,
                 debug_api=debug_api,
                 max_subscriptions_to_check=max_subscriptions_to_check,

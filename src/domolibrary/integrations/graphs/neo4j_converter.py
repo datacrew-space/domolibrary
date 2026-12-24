@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ...classes.subentity.lineage.graph import LineageEdge, LineageGraph, LineageNode
+from ...classes.subentity.lineage.publish_models import Origin
 from .converter import GraphConverter
 
 __all__ = ["Neo4jConverter"]
@@ -63,8 +64,9 @@ class Neo4jConverter(GraphConverter):
         if node.entity and getattr(node.entity, "auth", None):
             props["domo_instance"] = node.entity.auth.domo_instance
 
-        if node.entity and getattr(node.entity, "is_federated", False):
-            props["is_federated"] = True
+        origin = getattr(node.entity, "origin", None)
+        if origin in (Origin.PUBLISHED, Origin.FEDERATED):
+            props["origin"] = origin.value
 
         # Format as Cypher map
         prop_strs = []

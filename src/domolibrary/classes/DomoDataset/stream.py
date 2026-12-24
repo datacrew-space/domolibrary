@@ -672,8 +672,10 @@ class DomoStream(DomoEntity):
                 is_suppress_no_account_config=is_suppress_no_account_config,
             )
 
+        # the account was handled above; the reload must not read it again
         await super().refresh(
             context=context,
+            is_get_account=False,
             is_suppress_no_account_config=is_suppress_no_account_config,
         )
 

@@ -23,6 +23,7 @@ import httpx
 from ..auth.base import DomoAuth
 from ..classes.subentity.lineage.base import _LINEAGE_TYPE_REGISTRY, DomoLineage
 from ..classes.subentity.lineage.federation_context import FederationContext
+from ..classes.subentity.lineage.publish_models import Origin
 from ..client.context import RouteContext
 from ..utils.logging.colored_logger import get_colored_logger, log_call
 from .base import DomoBase, DomoEnumMixin
@@ -439,6 +440,30 @@ class DomoEntity_w_Lineage(DomoEntity):
     Federation: Any | None = field(
         repr=False, init=False, default=None
     )  # DomoFederationContext
+    _publish_proven: bool = field(repr=False, init=False, default=False)
+
+    @property
+    def origin(self) -> Origin:
+        """Where this content comes from.
+
+        Domo puts no marker on most content, so it is ``UNKNOWN`` until a match
+        with a publication proves it ``PUBLISHED``.
+        """
+        return Origin.PUBLISHED if self._publish_proven else Origin.UNKNOWN
+
+    def mark_published(self) -> None:
+        """Record that a subscription was found to deliver this entity."""
+        self._publish_proven = True
+
+    @property
+    def matches_by_name(self) -> bool:
+        """False when a publisher item of the same name cannot be its source."""
+        return True
+
+    @property
+    def has_publish_evidence(self) -> bool:
+        """Whether something suggests publish delivered this, short of proof."""
+        return False
 
     @property
     def name(self) -> str:
@@ -550,8 +575,9 @@ class DomoEntity_w_Lineage(DomoEntity):
         debug_api: bool = False,
         max_subscriptions_to_check: int | None = None,
         context: RouteContext | None = None,
+        entity_name: str | None = None,
     ):
-        """Check if entity is published (federated) - works for all entity types.
+        """Check if entity is published - works for all entity types.
 
         Uses lineage type registry to determine entity type automatically.
 
@@ -564,6 +590,7 @@ class DomoEntity_w_Lineage(DomoEntity):
             debug_api: Enable debug logging
             max_subscriptions_to_check: Limit subscription checking
             context: Optional pre-built context
+            entity_name: Name to match by when Domo's IDs do not
 
         Returns:
             FederationContext with subscription info if published
@@ -614,6 +641,7 @@ class DomoEntity_w_Lineage(DomoEntity):
         is_published = await probe.check_if_published(
             retrieve_parent_auth_fn=effective_retrieval_fn,
             entity_type=entity_type,
+            entity_name=entity_name,
             context=context,
             max_subscriptions_to_check=max_subscriptions_to_check,
         )

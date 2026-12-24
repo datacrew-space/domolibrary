@@ -22,6 +22,7 @@ from .protocols import (
     DomoPublicationProtocol,
     DomoSubscriptionProtocol,
 )
+from .publish_models import LineageGap, Origin, PublisherMatch
 from .publish_resolver import PublishResolver, call_auth_retrieval_fn
 
 logger = get_colored_logger()
@@ -50,6 +51,10 @@ class FederationContext(DomoBase):
     _content_type: str | None = field(repr=False, default=None)
     _entity_id: str | None = field(repr=False, default=None)
     _auth: DomoAuth | None = field(repr=False, default=None)
+    gaps: list[LineageGap] = field(repr=False, default_factory=list)
+    """What the last subscription search could not read."""
+    match: PublisherMatch | None = field(repr=False, default=None)
+    """How the last subscription search matched the entity."""
 
     @property
     def auth(self) -> DomoAuth:
@@ -120,10 +125,28 @@ class FederationContext(DomoBase):
             entity_id: The entity identifier
         """
         self.subscription = subscription
+        self._mark_parent_published()
         self._parent_auth_fn = parent_auth_retrieval_fn
         self._parent_auth = parent_auth
         self._content_type = content_type
         self._entity_id = entity_id
+
+    def _parent_name(self) -> str | None:
+        """The name to match by; None for content publish cannot have delivered."""
+        if (
+            self.parent is None
+            or self.parent.origin in (Origin.LOCAL, Origin.FEDERATED)
+            or not self.parent.matches_by_name
+        ):
+            return None
+        # Cards and pages have a title; a page's `name` is made up when it has none.
+        if hasattr(self.parent, "title"):
+            return self.parent.title
+        return self.parent.name
+
+    def _mark_parent_published(self) -> None:
+        if self.parent is not None and self.subscription is not None:
+            self.parent.mark_published()
 
     @property
     def is_published(self) -> bool:
@@ -135,6 +158,7 @@ class FederationContext(DomoBase):
         retrieve_parent_auth_fn: Callable[[str], DomoAuth | Awaitable[DomoAuth]],
         entity_type: str,
         entity_id: str | None = None,
+        entity_name: str | None = None,
         context: RouteContext | None = None,
         session: httpx.AsyncClient | None = None,
         debug_api: bool = False,
@@ -188,6 +212,7 @@ class FederationContext(DomoBase):
             subscription_data = await resolver.get_subscription_for_entity(
                 entity_type=entity_type,
                 subscriber_entity_id=target_id,
+                entity_name=entity_name or self._parent_name(),
             )
 
             self.subscription = subscription_link.entity_from_dict(
@@ -215,6 +240,9 @@ class FederationContext(DomoBase):
             )
             self.subscription = None
 
+        self.match = resolver.match
+        self.gaps = list(resolver.gaps)
+        self._mark_parent_published()
         return self.is_published
 
     async def ensure_subscription(
@@ -437,13 +465,6 @@ class FederationContext(DomoBase):
                 "attach to a parent entity first."
             )
 
-        # Check cache first
-        cache_key = f"{self.parent.entity_type}:{self.parent.id}"
-        cache = self.parent.raw.setdefault("_indirect_resolution_cache", {})
-
-        if cache_key in cache:
-            return cache[cache_key]
-
         publication = await self.get_parent_publication(
             parent_auth=parent_auth, context=context
         )
@@ -451,13 +472,8 @@ class FederationContext(DomoBase):
         self.publisher_entity = await publication.get_publisher_entity_for_subscriber(
             subscriber_entity=self.parent,
             subscriber_domain=self.auth.domo_instance,
-            include_indirect=True,
             context=context,
             **context_kwargs,
         )
-
-        # Cache the result
-        if self.publisher_entity:
-            cache[cache_key] = self.publisher_entity
 
         return self.publisher_entity

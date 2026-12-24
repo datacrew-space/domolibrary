@@ -11,6 +11,7 @@ from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
+from ...client.trace_scope import within_trace
 from ...routes import appstudio as appstudio_routes
 from ...utils import (
     DictDot as util_dd,
@@ -79,6 +80,7 @@ class DomoAppStudio(DomoEntity_w_Lineage):
         return aps
 
     @classmethod
+    @within_trace
     async def get_by_id(
         cls,
         appstudio_id: str,
@@ -135,6 +137,7 @@ class DomoAppStudio(DomoEntity_w_Lineage):
             is_published = await probe.check_if_published(
                 retrieve_parent_auth_fn=effective_retrieval_fn,
                 entity_type="DATA_APP",
+                entity_name=res.response.get("title"),
                 session=session,
                 debug_api=debug_api,
                 max_subscriptions_to_check=max_subscriptions_to_check,
@@ -172,6 +175,10 @@ class DomoAppStudio(DomoEntity_w_Lineage):
     @classmethod
     async def get_entity_by_id(cls, entity_id: str, auth: DomoAuth, **kwargs):
         return await cls.get_by_id(auth=auth, appstudio_id=entity_id, **kwargs)
+
+    @property
+    def has_publish_evidence(self) -> bool:
+        return bool(self.is_locked)
 
     @property
     def display_url(self):

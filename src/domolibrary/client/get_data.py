@@ -82,6 +82,7 @@ from . import response as rgd
 from .cached_transport import CachedAsyncHTTPTransport
 from .context import RouteContext
 from .protocols import AuthProtocol
+from .trace_scope import send_request
 
 __all__ = [
     "LooperError",
@@ -707,7 +708,7 @@ async def get_data(  # noqa: C901
             request_kwargs["content"] = body
 
         try:
-            response = await session.request(**request_kwargs)
+            response = await send_request(session, request_kwargs)
         except httpx.HTTPError as e:
             await _log_transport_failure(method, request_metadata, e)
             raise TransportError(

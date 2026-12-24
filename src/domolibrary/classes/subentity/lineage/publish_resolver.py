@@ -3,17 +3,17 @@
 This module centralizes the common pattern used by published entities:
 
 1. On a **subscriber** instance, retrieve subscription summaries.
-2. For each subscription, call the PUBLISH associations API on the **publisher**
-   instance to fetch subscriber content details.
-3. Match a given subscriber-side entity (card, dataset, page, app) to the
-   corresponding subscription based on content type and subscriber object id.
+2. For each subscription, read the publication's manifest from the
+   **publisher** instance.
+3. Match a given subscriber-side entity (card, dataset, page, app) within the
+   manifests; see ``publish_matching``.
 """
 
 from __future__ import annotations
 
 import inspect
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
@@ -21,9 +21,10 @@ import httpx
 from ....auth.base import DomoAuth
 from ....base.exceptions import DomoError
 from ....client.context import RouteContext
-from ....routes.publish import content as publish_routes_content
 from ....routes.publish import subscriptions as publish_routes_subscriptions
 from ....utils.logging.colored_logger import get_colored_logger
+from .publish_matching import fetch_manifest, match_in_manifest
+from .publish_models import GapReason, LineageGap, PublisherMatch
 
 ContentType = str  # e.g. "CARD", "DATA_SOURCE", "PAGE", "DATA_APP"
 
@@ -56,6 +57,10 @@ class PublishResolver:
     session: httpx.AsyncClient | None = None
     debug_api: bool = False
     max_subscriptions_to_check: int | None = None
+    gaps: list[LineageGap] = field(default_factory=list, init=False)
+    """What the last search could not read."""
+    match: PublisherMatch | None = field(default=None, init=False)
+    """How the last search matched the entity, if it did."""
 
     async def _get_publisher_auth(
         self, publisher_domain: str, context: RouteContext, **context_kwargs: Any
@@ -84,10 +89,15 @@ class PublishResolver:
         *,
         entity_type: ContentType,
         subscriber_entity_id: str,
+        entity_name: str | None = None,
         context: RouteContext | None = None,
         **context_kwargs: Any,
     ) -> dict[str, Any]:
-        """Find the subscription that contains the given subscriber entity.
+        """Find the subscription that delivered the given subscriber entity.
+
+        A match by Domo ID returns at once. A match by name is returned only
+        when one publisher object matches across every subscription read.
+        Without ``entity_name`` only Domo IDs are matched.
 
         Returns:
             Raw subscription summary dict from the API. Callers should hydrate
@@ -98,6 +108,17 @@ class PublishResolver:
                 "parent_auth_retrieval_fn is required to resolve subscriptions. "
                 "This function should accept a publisher_domain and return DomoAuth "
                 "for that instance (sync or async)."
+            )
+
+        self.gaps = []
+        self.match = None
+        by_name: dict[tuple[str, str], dict[str, Any]] = {}
+        unproven: PublisherMatch | None = None
+        unproven_publication = ""
+
+        def skipped(reason: GapReason, detail: str) -> None:
+            self.gaps.append(
+                LineageGap(reason, entity_type, str(subscriber_entity_id), detail)
             )
 
         context = RouteContext.build_context(
@@ -122,12 +143,6 @@ class PublishResolver:
         subscriptions_checked = 0
         total_subscriptions = len(summaries_res.response)
         target_id = str(subscriber_entity_id)
-        normalized_entity_type = (entity_type or "").upper()
-        acceptable_content_types = {normalized_entity_type}
-        # entity_type is now consistently "DATA_SOURCE" (not "DATASET"),
-        # but the API may return either value, so accept both aliases
-        if normalized_entity_type in ("DATA_SOURCE", "DATASET"):
-            acceptable_content_types.update({"DATA_SOURCE", "DATASET"})
 
         await logger.debug(
             f"Found {total_subscriptions} subscriptions",
@@ -148,19 +163,28 @@ class PublishResolver:
                     f"Reached max subscriptions limit ({self.max_subscriptions_to_check}), stopping search",
                     extra={"max_subscriptions": self.max_subscriptions_to_check},
                 )
+                skipped(
+                    GapReason.SEARCH_LIMIT,
+                    f"stopped after {subscriptions_checked} of "
+                    f"{total_subscriptions} subscriptions",
+                )
                 break
 
             subscription_id = summary.get("subscriptionId")
             publication_id = summary.get("publicationId")
-            subscriber_domain = summary.get("subscriberDomain")
+            # A summary describes this instance's own subscription.
+            subscriber_domain = (
+                summary.get("subscriberDomain")
+                or f"{self.subscriber_auth.domo_instance}.domo.com"
+            )
             publisher_domain = summary.get("publisherDomain")
 
-            if (
-                not subscription_id
-                or not publication_id
-                or not subscriber_domain
-                or not publisher_domain
-            ):
+            if not subscription_id or not publication_id or not publisher_domain:
+                skipped(
+                    GapReason.INCOMPLETE_RESPONSE,
+                    f"subscription summary {subscription_id or publication_id} "
+                    "lacks an ID or a domain",
+                )
                 continue
 
             subscriptions_checked += 1
@@ -195,6 +219,10 @@ class PublishResolver:
                         "error_type": type(exc).__name__,
                     },
                 )
+                skipped(
+                    GapReason.NO_PUBLISHER_AUTH,
+                    f"subscription {subscription_id}: {exc}",
+                )
                 continue
             except (
                 ValueError,
@@ -209,22 +237,36 @@ class PublishResolver:
                         "error_type": type(exc).__name__,
                     },
                 )
+                skipped(
+                    GapReason.NO_PUBLISHER_AUTH,
+                    f"subscription {subscription_id}: {exc}",
+                )
                 continue
 
             if not publisher_auth:
+                skipped(
+                    GapReason.NO_PUBLISHER_AUTH,
+                    f"no auth for {publisher_domain} (subscription {subscription_id})",
+                )
                 continue
 
+            found_summary = {**summary, "subscriberDomain": subscriber_domain}
             try:
-                content_res = (
-                    await publish_routes_content.get_subscriber_content_details(
-                        auth=publisher_auth,
-                        publication_id=publication_id,
-                        subscriber_instance=subscriber_domain,
-                        context=context,
-                    )
+                manifest = await fetch_manifest(
+                    publisher_auth=publisher_auth,
+                    publication_id=publication_id,
+                    subscriber_domain=subscriber_domain,
+                    context=context,
                 )
-
-            except DomoError as exc:  # pragma: no cover - best effort logging
+                match = await match_in_manifest(
+                    manifest,
+                    entity_type=entity_type,
+                    subscriber_id=target_id,
+                    subscriber_name=entity_name,
+                    publisher_auth=publisher_auth,
+                    context=context,
+                )
+            except DomoError as exc:
                 await logger.warning(
                     f"Unable to fetch subscriber content details for {subscription_id}: {exc}",
                     extra={
@@ -233,32 +275,38 @@ class PublishResolver:
                         "error_type": type(exc).__name__,
                     },
                 )
-                continue
-
-            if not (content_res.is_success and content_res.response):
-                await logger.debug(
-                    f"No subscriber content details for subscription {subscription_id}",
-                    extra={"subscription_id": subscription_id},
+                skipped(
+                    GapReason.REQUEST_REFUSED,
+                    f"association rows of subscription {subscription_id}: {exc}",
                 )
                 continue
 
-            for item in content_res.response:
-                content_type = (item.get("contentType") or "").upper()
-                if (
-                    content_type in acceptable_content_types
-                    and str(item.get("subscriberObjectId")) == target_id
-                ):
-                    await logger.info(
-                        f"✅ Found {normalized_entity_type} {target_id} in subscription {subscription_id}",
-                        extra={
-                            "entity_type": normalized_entity_type,
-                            "entity_id": target_id,
-                            "subscription_id": subscription_id,
-                            "publisher_domain": publisher_domain,
-                        },
-                    )
-                    # Return raw dict - caller hydrates into DomoSubscription
-                    return summary
+            if match.method == "domo_id" and match.publisher_id:
+                return await self._found(entity_type, target_id, found_summary, match)
+
+            if match.method == "name":
+                for candidate in match.candidates:
+                    by_name.setdefault((publisher_domain, candidate), found_summary)
+            if match.unread or (match.method == "domo_id"):
+                unproven, unproven_publication = match, publication_id
+
+        if len(by_name) == 1 and unproven is None:
+            (_, publisher_id), found_summary = next(iter(by_name.items()))
+            return await self._found(
+                entity_type,
+                target_id,
+                found_summary,
+                PublisherMatch(publisher_id, "name", (publisher_id,)),
+            )
+        if len(by_name) > 1:
+            skipped(
+                GapReason.AMBIGUOUS_MATCH,
+                "publisher objects "
+                + ", ".join(sorted(x for _, x in by_name))
+                + " all match it",
+            )
+        elif unproven is not None:
+            self.gaps.append(unproven.gap(entity_type, target_id, unproven_publication))
 
         # No subscription found
         if self.max_subscriptions_to_check:
@@ -273,3 +321,17 @@ class PublishResolver:
             f"Entity {subscriber_entity_id} (type {entity_type}) is not part of any "
             f"subscription after checking all {subscriptions_checked} subscriptions."
         )
+
+    async def _found(
+        self,
+        entity_type: ContentType,
+        entity_id: str,
+        summary: dict[str, Any],
+        match: PublisherMatch,
+    ) -> dict[str, Any]:
+        self.match = match
+        await logger.info(
+            f"Found {entity_type} {entity_id} in subscription "
+            f"{summary['subscriptionId']} by {match.method}"
+        )
+        return summary

@@ -32,7 +32,7 @@ async def test_card_factory():
     assert isinstance(card, dmdc_core.DomoCard), "Regular card should be DomoCard"
     assert card.id == "card-123"
     assert card.title == "Regular Card"
-    assert not card.is_federated, "Regular card should not be federated"
+    assert not card.reads_published_data
     # Federation helper is initialized for all cards but only used for federated ones
     assert card.Federation is not None, "Federation helper initialized in __post_init__"
     print(f"✓ Regular card: {type(card).__name__}")
@@ -42,14 +42,14 @@ async def test_card_factory():
         "id": "card-456",
         "title": "Federated Card",
         "type": "kpi",
-        "isFederated": True,
+        "datasources": [{"dataSourceId": "d", "dataType": "domo-federateddata"}],
     }
 
     fed_card = dmdc_core.DomoCard.from_dict(auth=mock_auth, obj=federated_card_data)
     assert isinstance(fed_card, dmdc_core.DomoCard), "Federated card should be DomoCard"
     assert fed_card.id == "card-456"
     assert fed_card.title == "Federated Card"
-    assert fed_card.is_federated, "Card should be marked as federated"
+    assert fed_card.reads_published_data
     assert fed_card.Federation is not None, (
         "Federated card should have Federation helper"
     )
@@ -59,11 +59,6 @@ async def test_card_factory():
     print(
         f"✓ Federated card uses composition: {type(fed_card).__name__} with .Federation"
     )
-
-    # Test 3: Check _is_federated method
-    assert not dmdc_core.DomoCard._is_federated(regular_card_data)
-    assert dmdc_core.DomoCard._is_federated(federated_card_data)
-    print("✓ _is_federated() method works correctly")
 
     print("\n" + "=" * 80)
     print("✓ All factory tests passed!")

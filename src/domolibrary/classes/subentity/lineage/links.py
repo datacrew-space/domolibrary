@@ -18,6 +18,7 @@ from ....client.context import RouteContext
 from .lineage_link import DomoLineage_Link, register_lineage_link
 
 __all__ = [
+    "DomoLineageLink_AppStudio",
     "DomoLineageLink_Card",
     "DomoLineageLink_Dataflow",
     "DomoLineageLink_Dataset",
@@ -53,6 +54,7 @@ class DomoLineageLink_Dataset(DomoLineage_Link):
             dataset_id=self.id,
             auth=self.auth,
             context=context,
+            is_get_account=False,
         )
 
 
@@ -127,6 +129,30 @@ class DomoLineageLink_Page(DomoLineage_Link):
 
         return await DomoEntity._entity_dispatch_registry["PAGE"].get_by_id(
             page_id=self.id,
+            auth=self.auth,
+            context=context,
+        )
+
+
+@register_lineage_link("DATA_APP")
+@dataclass
+class DomoLineageLink_AppStudio(DomoLineage_Link):
+    async def get_entity(
+        self,
+        debug_api: bool = False,
+        session: httpx.AsyncClient | None = None,
+        *,
+        context=None,
+    ):
+        """Get the entity associated with this lineage link."""
+        if context is None:
+            context = RouteContext(
+                session=session,
+                debug_api=debug_api,
+            )
+
+        return await DomoEntity._entity_dispatch_registry["DATA_APP"].get_by_id(
+            appstudio_id=self.id,
             auth=self.auth,
             context=context,
         )

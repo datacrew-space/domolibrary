@@ -45,12 +45,20 @@ class DomoPublicationProtocol(Protocol):
         **context_kwargs,
     ) -> Any: ...
 
+    async def match_publisher(
+        self,
+        *,
+        subscriber_entity: DomoEntityLineageProtocol,
+        subscriber_domain: str,
+        context: Any | None = None,
+    ) -> Any: ...
+
     async def get_publisher_entity_for_subscriber(
         self,
         *,
         subscriber_entity: DomoEntityLineageProtocol,
         subscriber_domain: str,
-        include_indirect: bool = True,
+        match: Any | None = None,
         context: Any | None = None,
         **context_kwargs,
     ) -> DomoEntityLineageProtocol: ...

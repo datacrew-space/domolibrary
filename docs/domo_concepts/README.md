@@ -10,28 +10,8 @@ This directory contains conceptual documentation about Domo features and how dom
 
 **[federated_and_published_entities.md](federated_and_published_entities.md)**
 
-Comprehensive guide to understanding cross-instance data sharing in Domo:
-
-- **What you'll learn:**
-  - Difference between federated (generic) and published (subscription-based) entities
-  - Entity class hierarchy and factory patterns
-  - Working with subscriptions and publications
-  - Lineage tracking across instances
-  - Complete API reference
-
-- **Who should read this:**
-  - Anyone working with Domo Everywhere
-  - Developers building cross-instance integrations
-  - Users tracing data lineage across federated entities
-
-- **Key topics:**
-  - `FederationContext`: federation as a composed helper, not a subclass
-  - Subscription discovery and management
-  - Parent entity retrieval across instances
-  - Schema validation for federated datasets
-  - Best practices and troubleshooting
-
-- **Size:** ~47KB comprehensive guide with code examples and diagrams
+How published and federated content differ, how a trace reaches the publisher,
+and how it reports what it could not follow.
 
 ### ✅ Understanding Domo Streams and Connectors
 

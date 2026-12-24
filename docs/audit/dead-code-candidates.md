@@ -338,10 +338,6 @@ names it, so it was kept under the "a doc names it" rule.
 - `get_relationship_summary` (method, line 264, 60%)
 - `get_all_relationship_summaries` (method, line 277, 60%)
 
-### `src/domolibrary/classes/subentity/lineage/base.py`
-
-- `check_is_federated` (method, line 1775, 60%)
-
 ### `src/domolibrary/classes/subentity/lineage/publish_lineage.py`
 
 - `DomoLineage_PublishMixin` (class, line 29, 60%)
