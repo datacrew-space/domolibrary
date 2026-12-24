@@ -76,8 +76,8 @@ jobs:
       # reviewer-agent: .agents/agents/code-reviewer.md   # read from the BASE branch, not the PR; if it is
       # responder-agent: .agents/agents/review-responder.md # not there yet, the generic template is used (warning)
       # push-runs-on: '"ubuntu-latest"'       # JSON; unset disables the responder's push
-      # Bots that open or ready PRs here, so their PRs are reviewed: the dispatcher's App and the ready-when-green
-      # App (dispatch-ready-issues.yml, ready-when-green.yml). Logins only, never `*`.
+      # The shared default list of bots whose PRs are reviewed. Neither bot runs here: this repository has no
+      # issue dispatcher and no ready-when-green caller. Logins only, never `*`.
       allowed-bots: ci-implementer,ci-review-orchestrator
     secrets:
       INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
