@@ -56,4 +56,5 @@ asyncio.run(main())
 ## Where to ask
 
 Stuck, or want to see something added?
-[Open an issue](https://github.com/datacrew-space/domolibrary/issues).
+[Open an issue](https://github.com/datacrew-space/domolibrary/issues/new/choose),
+or [let your AI agent report it](guides/ai-agents.md#let-your-agent-report-bugs).
