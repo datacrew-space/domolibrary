@@ -11,7 +11,7 @@ from typing import Any
 
 import httpx
 
-# Avoid direct imports from cl in library code
+# Avoid direct imports from crew_logger in library code
 
 
 @dataclass
@@ -47,7 +47,7 @@ class RouteContext:
     session: httpx.AsyncClient | None = None
     debug_num_stacks_to_drop: int = 1  # Explicit default
     parent_class: str | None = None
-    # Use string log level to avoid tight coupling to cl types.
+    # Use string log level to avoid tight coupling to crew_logger types.
     # Conversion to enums should be handled within logging wrappers/decorators.
     log_level: str | None = None
     debug_api: bool = False  # Explicit default
@@ -70,7 +70,7 @@ class RouteContext:
     # Optional per-request logger sink (ColoredLoggerProtocol-shaped: async
     # info/warning/debug/error). When set, MCP tool calls route domolibrary logs
     # to the calling client instead of only the global logger. Typed Any to
-    # avoid importing the logging package (and pulling in cl) into the client.
+    # avoid importing the logging package (and pulling in crew_logger) into the client.
     logger: Any = None
 
     # Per-layer logging: when False, suppress log_call output for that layer.

@@ -143,10 +143,10 @@ masked and response bodies are never logged.
 
 To see these log lines, turn DEBUG on first with
 `set_domolibrary_logger(min_level="DEBUG")` (from `domolibrary.utils.logging`). The
-log lines are held back and printed when the `async with DomoTokenAuth(...)` block
-ends, so a short script prints them before it exits. If your script does not use
-`async with`, end it with `await flush_logs()` (also from
-`domolibrary.utils.logging`), which prints any log lines still being held back.
+log lines are printed as the call runs. If you add a handler that sends logs over
+the network, its records are queued. They are sent when the
+`async with DomoTokenAuth(...)` block ends, when you call `await flush_logs()`
+(also from `domolibrary.utils.logging`), and when the script exits.
 
 Check any ids or names in the log before you paste it into a bug report.
 

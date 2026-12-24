@@ -9,8 +9,8 @@ import json
 import re
 from typing import Any
 
-from cl.client.extractors import EntityExtractor, ResultProcessor
-from cl.client.models import (
+from crew_logger.client.extractors import EntityExtractor, ResultProcessor
+from crew_logger.client.models import (
     HTTPDetails,
     LogEntity,
 )

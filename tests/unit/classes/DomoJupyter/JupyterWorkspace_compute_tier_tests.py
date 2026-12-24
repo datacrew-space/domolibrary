@@ -9,10 +9,10 @@ import os
 from pathlib import Path
 from unittest.mock import MagicMock
 
-# Writable log path so cl does not try to create /logs
-if "CL_DEFAULT_LOG_PATH" not in os.environ:
-    os.environ["CL_DEFAULT_LOG_PATH"] = str(
-        Path(__file__).resolve().parent / "_logs" / "cl.log"
+# Writable log path so crew_logger does not try to create /logs
+if "CREW_LOGGER_DEFAULT_LOG_PATH" not in os.environ:
+    os.environ["CREW_LOGGER_DEFAULT_LOG_PATH"] = str(
+        Path(__file__).resolve().parent / "_logs" / "crew_logger.log"
     )
 
 import datetime as dt

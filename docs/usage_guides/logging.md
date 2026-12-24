@@ -1,6 +1,6 @@
 # Logging
 
-domolibrary logs through one async, colored logger. Entry points live in `domolibrary.utils.logging`. Two things are lint errors in `src/`: importing `cl`
+domolibrary logs through one async, colored logger. Entry points live in `domolibrary.utils.logging`. Two things are lint errors in `src/`: importing `crew_logger`
 directly (ruff `TID251`) and `print` (ruff `T201`; use the logger, or `warnings.warn` in sync code).
 
 ## Get a logger

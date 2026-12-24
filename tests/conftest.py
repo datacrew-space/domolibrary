@@ -44,7 +44,7 @@ _DUMMY_ENV = {
     "DOMO_PASSWORD": "test-password",  # pragma: allowlist secret
     "FEDERATED_DS_ID": "00000000-0000-0000-0000-000000000000",
     "TESTING": "true",
-    "CL_DEFAULT_LOG_PATH": "/tmp/domolibrary_tests.log",
+    "CREW_LOGGER_DEFAULT_LOG_PATH": "/tmp/domolibrary_tests.log",
 }
 for _k, _v in _DUMMY_ENV.items():
     os.environ.setdefault(_k, _v)

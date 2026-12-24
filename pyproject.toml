@@ -15,14 +15,13 @@ classifiers = [
     "Intended Audience :: Developers",
     "Natural Language :: English",
     "Programming Language :: Python :: 3.13"]
-# `cl` is https://github.com/datacrew-space/crew-logger, installed from git (see
-# [tool.uv.sources]). The `cl` on PyPI is an unrelated project.
+# crew-logger is https://github.com/datacrew-space/crew-logger (import `crew_logger`).
 
 dependencies = [
     "pandas",
     "numpy",
     "httpx>=0.27.0",
-    "cl>=1.5.0",
+    "crew-logger>=1.7.0",
     "requests",
     "orjson",
     "python-dotenv",
@@ -61,7 +60,8 @@ include = ["domolibrary*"]
 "domolibrary.classes.DomoDataflow.action" = ["*.yaml"]
 
 [tool.uv.sources]
-cl = { git = "https://github.com/datacrew-space/crew-logger", rev = "85291f8713ac6881b35c950020ef504f276d28f7" }  # pragma: allowlist secret
+# Remove this source once crew-logger is on PyPI.
+crew-logger = { git = "https://github.com/datacrew-space/crew-logger", rev = "71e9825ba7bb48764c68df2972069a667c089394" }  # pragma: allowlist secret
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
