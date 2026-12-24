@@ -49,6 +49,9 @@ analysis = [
 ]
 
 [project.urls]
+Homepage = "https://datacrew.space/projects/domolibrary"
+Documentation = "https://domolibrary.datacrew.space"
+Changelog = "https://domolibrary.datacrew.space/about/changelog/"
 Repository = "https://github.com/datacrew-space/domolibrary"
 Issues = "https://github.com/datacrew-space/domolibrary/issues"
 

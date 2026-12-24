@@ -2,6 +2,7 @@
 #   uv sync --group docs --extra mcp --extra analysis && uv run mkdocs serve
 # The reference/ tree is generated in memory by scripts/gen_ref_pages.py.
 site_name: domolibrary
+site_url: https://domolibrary.datacrew.space/
 site_description: Async Python SDK for the Domo REST APIs
 repo_url: https://github.com/datacrew-space/domolibrary
 repo_name: datacrew-space/domolibrary

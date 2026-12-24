@@ -11,9 +11,101 @@ description: What changed in domolibrary releases, and how to see which version 
 uv run python -c "import importlib.metadata as m; print(m.version('domolibrary'))"
 ```
 
-## 6.0.0 (unreleased)
+## 5.0.0
 
-Breaking changes.
+domolibrary 5 is a rewrite of the library. It keeps the name. Code written for
+4.x needs changes before it runs on 5.
+
+### What domolibrary is now
+
+An async Python SDK for the Domo platform APIs: DataSets and streams, pages and
+cards, dataflows, accounts, groups, users, CodeEngine packages, App Studio apps,
+sandboxes, publications, Buzz, Jupyter workspaces, Workflows and semantic
+models. It is a community library, not an official Domo product, and it calls
+many APIs that Domo does not document.
+
+### Highlights
+
+- Three layers: `domolibrary.auth` for credentials, `domolibrary.routes` for one
+  function per Domo API call, and `domolibrary.classes` for typed objects built
+  on the routes.
+- Auth classes for access tokens, username and password, OAuth client
+  credentials and Jupyter workspaces.
+- Failures raise errors derived from `DomoError`
+  (`domolibrary.base.exceptions`).
+- Lineage tracing across DataSets, dataflows, cards, pages and publications.
+- A local [MCP server](mcp-server.md), in the `mcp` extra.
+- A script analyzer that recommends Magic ETL steps for a Python script, in the
+  `analysis` extra.
+
+### What breaks, and how to move from 4.x
+
+There is no compatibility layer. Plan on porting each script.
+
+#### Python 3.13 or newer
+
+4.x ran on Python 3.9 and newer. 5 requires 3.13 or newer. On an older Python,
+`pip install domolibrary` installs the last 4.x release without an error.
+
+#### Package layout and imports
+
+The `domolibrary.client` auth module is now the `domolibrary.auth` package. Many
+class and route modules are now packages. Import each name from the module that
+defines it.
+
+| 4.x | 5.0 |
+|---|---|
+| `from domolibrary.client.DomoAuth import DomoTokenAuth` | `from domolibrary.auth.token import DomoTokenAuth` |
+| `from domolibrary.client.DomoAuth import DomoFullAuth` | `from domolibrary.auth.full import DomoFullAuth` |
+| `from domolibrary.client.DomoAuth import DomoDeveloperAuth` | `from domolibrary.auth.developer import DomoDeveloperAuth` |
+| `from domolibrary.classes.DomoDataset import DomoDataset` | `from domolibrary.classes.DomoDataset.core import DomoDataset` |
+| `from domolibrary.routes import dataset` | `from domolibrary.routes.dataset import core` |
+
+The [API reference](../reference/domolibrary/index.md) lists every module.
+
+#### Calls that changed
+
+Class names, function names and signatures differ. Some changes do not show up
+as import errors. For example, `get_by_id` on DataSets, users and cards took the
+ID first in 4.x and takes `auth` first in 5:
+
+```python
+# 4.x
+ds = await DomoDataset.get_by_id(dataset_id, auth)
+# 5.0
+ds = await DomoDataset.get_by_id(auth, dataset_id)
+```
+
+The order is not the same on every class, so pass both by keyword. Check each
+call against the API reference.
+
+#### Logging
+
+`domolibrary.client.Logger` is gone. domolibrary now logs through
+[crew-logger](https://github.com/datacrew-space/crew-logger), which is installed
+with it. Get the logger with
+`from domolibrary.utils.logging.colored_logger import get_colored_logger`.
+
+By default, log lines go to the console and to `/logs/crew_logger.log`. If that
+file cannot be opened, crew-logger says so on stderr and carries on. Set
+`CREW_LOGGER_DEFAULT_LOG_PATH` before the import to move the file. Set
+`DOMOLIBRARY_LOG_STREAM` to `stderr` or a file path to move library logs off
+stdout.
+
+### Staying on 4.x
+
+If your scripts depend on 4.x, keep the pin below 5 until you have ported them:
+
+```bash
+pip install "domolibrary<5"
+uv add "domolibrary<5"
+```
+
+### Detailed changes
+
+These entries record changes made while 5.0.0 was being built. Some of them
+describe names that existed only in pre-release versions. If you are coming from
+4.x, you never had those names.
 
 - Published and federated content are told apart. `entity.origin` is
   `Origin.LOCAL`, `PUBLISHED`, `FEDERATED` or `UNKNOWN` (`Origin` is in
@@ -203,13 +295,13 @@ Breaking changes.
   `DomoWorkflow.design`. Importing only a registry's own module, for example
   `DomoWorkflow.tile.base`, does not load the others.
 
-### Package-level imports and where they moved
+#### Package-level imports and where they moved
 
-Each row is an import that worked in 5.x through a package `__init__.py`, and the
-import that replaces it. This table is generated from the package exports as
+Each row is an import that worked in a pre-release 5.x build through a package
+`__init__.py`, and the import that replaces it. This table is generated from the package exports as
 they were before the change.
 
-#### `domolibrary.auth`
+##### `domolibrary.auth`
 
 | Old import | Import now |
 | --- | --- |
@@ -231,7 +323,7 @@ they were before the change.
 | `from domolibrary.auth import test_is_full_auth` | `from domolibrary.auth.utils import test_is_full_auth` |
 | `from domolibrary.auth import test_is_jupyter_auth` | `from domolibrary.auth.utils import test_is_jupyter_auth` |
 
-#### `domolibrary.base`
+##### `domolibrary.base`
 
 | Old import | Import now |
 | --- | --- |
@@ -250,7 +342,7 @@ they were before the change.
 | `from domolibrary.base import FederationContextProtocol` | `from domolibrary.classes.subentity.lineage.protocols import FederationContextProtocol` |
 | `from domolibrary.base import PublishResolver` | `from domolibrary.classes.subentity.lineage.publish_resolver import PublishResolver` |
 
-#### `domolibrary.classes`
+##### `domolibrary.classes`
 
 | Old import | Import now |
 | --- | --- |
@@ -269,7 +361,7 @@ they were before the change.
 | `from domolibrary.classes import DomoUser` | `from domolibrary.classes import DomoUser` |
 | `from domolibrary.classes import DomoWorkflow` | `from domolibrary.classes import DomoWorkflow` |
 
-#### `domolibrary.classes.DomoAccount`
+##### `domolibrary.classes.DomoAccount`
 
 | Old import | Import now |
 | --- | --- |
@@ -285,14 +377,14 @@ they were before the change.
 | `from domolibrary.classes.DomoAccount import DomoAccounts` | `from domolibrary.classes.DomoAccount.core import DomoAccounts` |
 | `from domolibrary.classes.DomoAccount import DomoAccounts_NoAccount` | `from domolibrary.classes.DomoAccount.core import DomoAccounts_NoAccount` |
 
-#### `domolibrary.classes.DomoAccount.account_configs`
+##### `domolibrary.classes.DomoAccount.account_configs`
 
 | Old import | Import now |
 | --- | --- |
 | `from domolibrary.classes.DomoAccount.account_configs import AccountConfig_SerializationMismatchError` | `from domolibrary.classes.DomoAccount.account_configs._base import AccountConfig_SerializationMismatchError` |
 | `from domolibrary.classes.DomoAccount.account_configs import DomoAccount_Config` | `from domolibrary.classes.DomoAccount.account_configs._base import DomoAccount_Config` |
 
-#### `domolibrary.classes.DomoAppStudio`
+##### `domolibrary.classes.DomoAppStudio`
 
 | Old import | Import now |
 | --- | --- |
@@ -311,7 +403,7 @@ they were before the change.
 | `from domolibrary.classes.DomoAppStudio import get_preset_by_name` | `from domolibrary.classes.DomoAppStudio.style_presets import get_preset_by_name` |
 | `from domolibrary.classes.DomoAppStudio import optimize_app` | `from domolibrary.classes.DomoAppStudio.styling_optimizer import optimize_app` |
 
-#### `domolibrary.classes.DomoApplication`
+##### `domolibrary.classes.DomoApplication`
 
 | Old import | Import now |
 | --- | --- |
@@ -324,7 +416,7 @@ they were before the change.
 | `from domolibrary.classes.DomoApplication import DomoTrigger` | `from domolibrary.classes.DomoApplication.Job_Base import DomoTrigger` |
 | `from domolibrary.classes.DomoApplication import DomoTrigger_Schedule` | `from domolibrary.classes.DomoApplication.Job_Base import DomoTrigger_Schedule` |
 
-#### `domolibrary.classes.DomoBeastMode`
+##### `domolibrary.classes.DomoBeastMode`
 
 | Old import | Import now |
 | --- | --- |
@@ -333,7 +425,7 @@ they were before the change.
 | `from domolibrary.classes.DomoBeastMode import DomoBeastMode_TemplateManager` | `from domolibrary.classes.DomoBeastMode.core import DomoBeastMode_TemplateManager` |
 | `from domolibrary.classes.DomoBeastMode import DomoBeastModes` | `from domolibrary.classes.DomoBeastMode.manager import DomoBeastModes` |
 
-#### `domolibrary.classes.DomoCard`
+##### `domolibrary.classes.DomoCard`
 
 | Old import | Import now |
 | --- | --- |
@@ -383,7 +475,7 @@ they were before the change.
 | `from domolibrary.classes.DomoCard import get_registered_card_types` | `from domolibrary.classes.DomoCard.kpi_builder import get_registered_card_types` |
 | `from domolibrary.classes.DomoCard import register_card_type` | `from domolibrary.classes.DomoCard.kpi_builder import register_card_type` |
 
-#### `domolibrary.classes.DomoCodeEngine`
+##### `domolibrary.classes.DomoCodeEngine`
 
 | Old import | Import now |
 | --- | --- |
@@ -399,7 +491,7 @@ they were before the change.
 | `from domolibrary.classes.DomoCodeEngine import ExportExtension` | `from domolibrary.classes.DomoCodeEngine.CodeEngine import ExportExtension` |
 | `from domolibrary.classes.DomoCodeEngine import SearchCodeEngineNotFoundError` | `from domolibrary.classes.DomoCodeEngine.CodeEngine import SearchCodeEngineNotFoundError` |
 
-#### `domolibrary.classes.DomoDataflow`
+##### `domolibrary.classes.DomoDataflow`
 
 | Old import | Import now |
 | --- | --- |
@@ -414,7 +506,7 @@ they were before the change.
 | `from domolibrary.classes.DomoDataflow import DomoLineage_Dataflow` | `from domolibrary.classes.DomoDataflow.lineage import DomoLineage_Dataflow` |
 | `from domolibrary.classes.DomoDataflow import MagicETL_Dataflow` | `from domolibrary.classes.DomoDataflow.core import MagicETL_Dataflow` |
 
-#### `domolibrary.classes.DomoDataflow.action`
+##### `domolibrary.classes.DomoDataflow.action`
 
 | Old import | Import now |
 | --- | --- |
@@ -455,7 +547,7 @@ they were before the change.
 | `from domolibrary.classes.DomoDataflow.action import DomoDataflow_Actions` | `from domolibrary.classes.DomoDataflow.action.manager import DomoDataflow_Actions` |
 | `from domolibrary.classes.DomoDataflow.action import register_action_type` | `from domolibrary.classes.DomoDataflow.action.base import register_action_type` |
 
-#### `domolibrary.classes.DomoDataset`
+##### `domolibrary.classes.DomoDataset`
 
 | Old import | Import now |
 | --- | --- |
@@ -503,7 +595,7 @@ they were before the change.
 | `from domolibrary.classes.DomoDataset import generate_lineage_report` | `from domolibrary.classes.DomoDataset.ai_readiness_lineage import generate_lineage_report` |
 | `from domolibrary.classes.DomoDataset import validate_relationships` | `from domolibrary.classes.DomoDataset.join_validator import validate_relationships` |
 
-#### `domolibrary.classes.DomoDataset.stream_configs`
+##### `domolibrary.classes.DomoDataset.stream_configs`
 
 | Old import | Import now |
 | --- | --- |
@@ -533,7 +625,7 @@ they were before the change.
 | `from domolibrary.classes.DomoDataset.stream_configs import get_missing_mappings` | `from domolibrary.classes.DomoDataset.stream_configs._repr import get_missing_mappings` |
 | `from domolibrary.classes.DomoDataset.stream_configs import register_stream_config` | `from domolibrary.classes.DomoDataset.stream_configs._base import register_stream_config` |
 
-#### `domolibrary.classes.DomoEverywhere`
+##### `domolibrary.classes.DomoEverywhere`
 
 | Old import | Import now |
 | --- | --- |
@@ -550,7 +642,7 @@ they were before the change.
 | `from domolibrary.classes.DomoEverywhere import DomoSubscription_NoParent` | `from domolibrary.classes.DomoEverywhere.core import DomoSubscription_NoParent` |
 | `from domolibrary.classes.DomoEverywhere import DomoSubscription_NoParentAuth` | `from domolibrary.classes.DomoEverywhere.core import DomoSubscription_NoParentAuth` |
 
-#### `domolibrary.classes.DomoGroup`
+##### `domolibrary.classes.DomoGroup`
 
 | Old import | Import now |
 | --- | --- |
@@ -558,7 +650,7 @@ they were before the change.
 | `from domolibrary.classes.DomoGroup import DomoGroupError` | `from domolibrary.classes.DomoGroup.exceptions import DomoGroupError` |
 | `from domolibrary.classes.DomoGroup import DomoGroups` | `from domolibrary.classes.DomoGroup.core import DomoGroups` |
 
-#### `domolibrary.classes.DomoInstanceConfig`
+##### `domolibrary.classes.DomoInstanceConfig`
 
 | Old import | Import now |
 | --- | --- |
@@ -579,7 +671,7 @@ they were before the change.
 | `from domolibrary.classes.DomoInstanceConfig import toggle` | `from domolibrary.classes.DomoInstanceConfig import toggle` |
 | `from domolibrary.classes.DomoInstanceConfig import user_attributes` | `from domolibrary.classes.DomoInstanceConfig import user_attributes` |
 
-#### `domolibrary.classes.DomoJupyter`
+##### `domolibrary.classes.DomoJupyter`
 
 | Old import | Import now |
 | --- | --- |
@@ -592,7 +684,7 @@ they were before the change.
 | `from domolibrary.classes.DomoJupyter import DomoJupyter_DataSource` | `from domolibrary.classes.DomoJupyter.DataSource import DomoJupyter_DataSource` |
 | `from domolibrary.classes.DomoJupyter import JupyterNotebook` | `from domolibrary.classes.DomoJupyter.Content import JupyterNotebook` |
 
-#### `domolibrary.classes.DomoObjective`
+##### `domolibrary.classes.DomoObjective`
 
 | Old import | Import now |
 | --- | --- |
@@ -604,7 +696,7 @@ they were before the change.
 | `from domolibrary.classes.DomoObjective import DomoObjective_NoMatchError` | `from domolibrary.classes.DomoObjective.core import DomoObjective_NoMatchError` |
 | `from domolibrary.classes.DomoObjective import DomoObjectives` | `from domolibrary.classes.DomoObjective.core import DomoObjectives` |
 
-#### `domolibrary.classes.DomoPage`
+##### `domolibrary.classes.DomoPage`
 
 | Old import | Import now |
 | --- | --- |
@@ -618,7 +710,7 @@ they were before the change.
 | `from domolibrary.classes.DomoPage import DomoPages` | `from domolibrary.classes.DomoPage.core import DomoPages` |
 | `from domolibrary.classes.DomoPage import Page_NoAccess` | `from domolibrary.classes.DomoPage.exceptions import Page_NoAccess` |
 
-#### `domolibrary.classes.DomoSandbox`
+##### `domolibrary.classes.DomoSandbox`
 
 | Old import | Import now |
 | --- | --- |
@@ -627,14 +719,14 @@ they were before the change.
 | `from domolibrary.classes.DomoSandbox import Sandbox_CRUD_Error` | `from domolibrary.routes.sandbox import Sandbox_CRUD_Error` |
 | `from domolibrary.classes.DomoSandbox import Sandbox_GET_Error` | `from domolibrary.routes.sandbox import Sandbox_GET_Error` |
 
-#### `domolibrary.classes.DomoVariable`
+##### `domolibrary.classes.DomoVariable`
 
 | Old import | Import now |
 | --- | --- |
 | `from domolibrary.classes.DomoVariable import DomoVariable` | `from domolibrary.classes.DomoVariable.core import DomoVariable` |
 | `from domolibrary.classes.DomoVariable import DomoVariables` | `from domolibrary.classes.DomoVariable.core import DomoVariables` |
 
-#### `domolibrary.classes.DomoWorkflow`
+##### `domolibrary.classes.DomoWorkflow`
 
 | Old import | Import now |
 | --- | --- |
@@ -656,7 +748,7 @@ they were before the change.
 | `from domolibrary.classes.DomoWorkflow import DomoWorkflow_Versions` | `from domolibrary.classes.DomoWorkflow.version import DomoWorkflow_Versions` |
 | `from domolibrary.classes.DomoWorkflow import DomoWorkflows` | `from domolibrary.classes.DomoWorkflow.core import DomoWorkflows` |
 
-#### `domolibrary.classes.DomoWorkflow.tile`
+##### `domolibrary.classes.DomoWorkflow.tile`
 
 | Old import | Import now |
 | --- | --- |
@@ -675,7 +767,7 @@ they were before the change.
 | `from domolibrary.classes.DomoWorkflow.tile import DomoWorkflow_Tile_UserTask` | `from domolibrary.classes.DomoWorkflow.tile.misc import DomoWorkflow_Tile_UserTask` |
 | `from domolibrary.classes.DomoWorkflow.tile import register_tile_type` | `from domolibrary.classes.DomoWorkflow.tile.base import register_tile_type` |
 
-#### `domolibrary.classes.subentity`
+##### `domolibrary.classes.subentity`
 
 | Old import | Import now |
 | --- | --- |
@@ -710,7 +802,7 @@ they were before the change.
 | `from domolibrary.classes.subentity import register_lineage_link` | `from domolibrary.classes.subentity.lineage.lineage_link import register_lineage_link` |
 | `from domolibrary.classes.subentity import register_lineage_type` | `from domolibrary.classes.subentity.lineage.base import register_lineage_type` |
 
-#### `domolibrary.classes.subentity.lineage`
+##### `domolibrary.classes.subentity.lineage`
 
 | Old import | Import now |
 | --- | --- |
@@ -732,13 +824,13 @@ they were before the change.
 | `from domolibrary.classes.subentity.lineage import register_lineage_link` | `from domolibrary.classes.subentity.lineage.lineage_link import register_lineage_link` |
 | `from domolibrary.classes.subentity.lineage import register_lineage_type` | `from domolibrary.classes.subentity.lineage.base import register_lineage_type` |
 
-#### `domolibrary.client`
+##### `domolibrary.client`
 
 | Old import | Import now |
 | --- | --- |
 | `from domolibrary.client import RouteContext` | `from domolibrary.client.context import RouteContext` |
 
-#### `domolibrary.integrations`
+##### `domolibrary.integrations`
 
 | Old import | Import now |
 | --- | --- |
@@ -759,7 +851,7 @@ they were before the change.
 | `from domolibrary.integrations import get_auth_with_providers` | `from domolibrary.integrations.auth.core import get_auth_with_providers` |
 | `from domolibrary.integrations import shortcut_fn` | `from domolibrary.integrations import shortcut_fn` |
 
-#### `domolibrary.integrations.auth`
+##### `domolibrary.integrations.auth`
 
 | Old import | Import now |
 | --- | --- |
@@ -771,7 +863,7 @@ they were before the change.
 | `from domolibrary.integrations.auth import OnePasswordAuthProvider` | `from domolibrary.integrations.auth.providers import OnePasswordAuthProvider` |
 | `from domolibrary.integrations.auth import get_auth_with_providers` | `from domolibrary.integrations.auth.core import get_auth_with_providers` |
 
-#### `domolibrary.integrations.graphs`
+##### `domolibrary.integrations.graphs`
 
 | Old import | Import now |
 | --- | --- |
@@ -785,7 +877,7 @@ they were before the change.
 | `from domolibrary.integrations.graphs import MermaidRelationship` | `from domolibrary.integrations.graphs.mermaid.mermaid_relationship import MermaidRelationship` |
 | `from domolibrary.integrations.graphs import Neo4jConverter` | `from domolibrary.integrations.graphs.neo4j_converter import Neo4jConverter` |
 
-#### `domolibrary.integrations.graphs.mermaid`
+##### `domolibrary.integrations.graphs.mermaid`
 
 | Old import | Import now |
 | --- | --- |
@@ -800,7 +892,7 @@ they were before the change.
 | `from domolibrary.integrations.graphs.mermaid import MermaidRelationship` | `from domolibrary.integrations.graphs.mermaid.mermaid_relationship import MermaidRelationship` |
 | `from domolibrary.integrations.graphs.mermaid import _resolve_entity_name` | `from domolibrary.integrations.graphs.mermaid.mermaid_node import _resolve_entity_name` |
 
-#### `domolibrary.integrations.osi`
+##### `domolibrary.integrations.osi`
 
 | Old import | Import now |
 | --- | --- |
@@ -816,7 +908,7 @@ they were before the change.
 | `from domolibrary.integrations.osi import UnresolvedBeastModeReferenceError` | `from domolibrary.integrations.osi.base_converter import UnresolvedBeastModeReferenceError` |
 | `from domolibrary.integrations.osi import from_domo_semantic_model` | `from domolibrary.integrations.osi.from_domo import from_domo_semantic_model` |
 
-#### `domolibrary.models`
+##### `domolibrary.models`
 
 | Old import | Import now |
 | --- | --- |
@@ -846,7 +938,7 @@ they were before the change.
 | `from domolibrary.models import UserResponse` | `from domolibrary.models.user import UserResponse` |
 | `from domolibrary.models import WorkflowResponse` | `from domolibrary.models.workflow import WorkflowResponse` |
 
-#### `domolibrary.routes.account`
+##### `domolibrary.routes.account`
 
 | Old import | Import now |
 | --- | --- |
@@ -886,7 +978,7 @@ they were before the change.
 | `from domolibrary.routes.account import update_oauth_account_config` | `from domolibrary.routes.account.config import update_oauth_account_config` |
 | `from domolibrary.routes.account import update_oauth_account_name` | `from domolibrary.routes.account.crud import update_oauth_account_name` |
 
-#### `domolibrary.routes.alerts`
+##### `domolibrary.routes.alerts`
 
 | Old import | Import now |
 | --- | --- |
@@ -905,7 +997,7 @@ they were before the change.
 | `from domolibrary.routes.alerts import update_alert_owner` | `from domolibrary.routes.alerts.ownership import update_alert_owner` |
 | `from domolibrary.routes.alerts import update_alert_rules` | `from domolibrary.routes.alerts.crud import update_alert_rules` |
 
-#### `domolibrary.routes.appdb`
+##### `domolibrary.routes.appdb`
 
 | Old import | Import now |
 | --- | --- |
@@ -945,7 +1037,7 @@ they were before the change.
 | `from domolibrary.routes.appdb import upsert_documents_bulk` | `from domolibrary.routes.appdb.documents import upsert_documents_bulk` |
 | `from domolibrary.routes.appdb import validate_collection` | `from domolibrary.routes.appdb.collections import validate_collection` |
 
-#### `domolibrary.routes.cloud_amplifier`
+##### `domolibrary.routes.cloud_amplifier`
 
 | Old import | Import now |
 | --- | --- |
@@ -969,7 +1061,7 @@ they were before the change.
 | `from domolibrary.routes.cloud_amplifier import update_integration` | `from domolibrary.routes.cloud_amplifier.core import update_integration` |
 | `from domolibrary.routes.cloud_amplifier import update_integration_warehouses` | `from domolibrary.routes.cloud_amplifier.core import update_integration_warehouses` |
 
-#### `domolibrary.routes.codeengine`
+##### `domolibrary.routes.codeengine`
 
 | Old import | Import now |
 | --- | --- |
@@ -1004,7 +1096,7 @@ they were before the change.
 | `from domolibrary.routes.codeengine import upsert_codeengine_package_version` | `from domolibrary.routes.codeengine.crud import upsert_codeengine_package_version` |
 | `from domolibrary.routes.codeengine import upsert_package` | `from domolibrary.routes.codeengine.crud import upsert_package` |
 
-#### `domolibrary.routes.datacenter`
+##### `domolibrary.routes.datacenter`
 
 | Old import | Import now |
 | --- | --- |
@@ -1031,7 +1123,7 @@ they were before the change.
 | `from domolibrary.routes.datacenter import search_semantic_models` | `from domolibrary.routes.datacenter.core import search_semantic_models` |
 | `from domolibrary.routes.datacenter import share_resource` | `from domolibrary.routes.datacenter.core import share_resource` |
 
-#### `domolibrary.routes.dataflow`
+##### `domolibrary.routes.dataflow`
 
 | Old import | Import now |
 | --- | --- |
@@ -1054,7 +1146,7 @@ they were before the change.
 | `from domolibrary.routes.dataflow import search_dataflows_to_jupyter_workspaces` | `from domolibrary.routes.dataflow.jupyter import search_dataflows_to_jupyter_workspaces` |
 | `from domolibrary.routes.dataflow import update_dataflow_definition` | `from domolibrary.routes.dataflow.core import update_dataflow_definition` |
 
-#### `domolibrary.routes.dataset`
+##### `domolibrary.routes.dataset`
 
 | Old import | Import now |
 | --- | --- |
@@ -1103,7 +1195,7 @@ they were before the change.
 | `from domolibrary.routes.dataset import upload_dataset_stage_2_file` | `from domolibrary.routes.dataset.upload import upload_dataset_stage_2_file` |
 | `from domolibrary.routes.dataset import upload_dataset_stage_3` | `from domolibrary.routes.dataset.upload import upload_dataset_stage_3` |
 
-#### `domolibrary.routes.instance_config`
+##### `domolibrary.routes.instance_config`
 
 | Old import | Import now |
 | --- | --- |
@@ -1118,7 +1210,7 @@ they were before the change.
 | `from domolibrary.routes.instance_config import sso` | `from domolibrary.routes.instance_config import sso` |
 | `from domolibrary.routes.instance_config import toggle` | `from domolibrary.routes.instance_config import toggle` |
 
-#### `domolibrary.routes.jupyter`
+##### `domolibrary.routes.jupyter`
 
 | Old import | Import now |
 | --- | --- |
@@ -1155,7 +1247,7 @@ they were before the change.
 | `from domolibrary.routes.jupyter import update_jupyter_workspace_config` | `from domolibrary.routes.jupyter.config import update_jupyter_workspace_config` |
 | `from domolibrary.routes.jupyter import update_notebook_dataflow` | `from domolibrary.routes.jupyter.content import update_notebook_dataflow` |
 
-#### `domolibrary.routes.objectives`
+##### `domolibrary.routes.objectives`
 
 | Old import | Import now |
 | --- | --- |
@@ -1196,7 +1288,7 @@ they were before the change.
 | `from domolibrary.routes.objectives import update_objective` | `from domolibrary.routes.objectives.crud import update_objective` |
 | `from domolibrary.routes.objectives import update_tag` | `from domolibrary.routes.objectives.tags import update_tag` |
 
-#### `domolibrary.routes.page`
+##### `domolibrary.routes.page`
 
 | Old import | Import now |
 | --- | --- |
@@ -1221,7 +1313,7 @@ they were before the change.
 | `from domolibrary.routes.page import update_page` | `from domolibrary.routes.page.crud import update_page` |
 | `from domolibrary.routes.page import update_page_layout` | `from domolibrary.routes.page.crud import update_page_layout` |
 
-#### `domolibrary.routes.pdp`
+##### `domolibrary.routes.pdp`
 
 | Old import | Import now |
 | --- | --- |
@@ -1237,7 +1329,7 @@ they were before the change.
 | `from domolibrary.routes.pdp import toggle_pdp` | `from domolibrary.routes.pdp.crud import toggle_pdp` |
 | `from domolibrary.routes.pdp import update_policy` | `from domolibrary.routes.pdp.crud import update_policy` |
 
-#### `domolibrary.routes.publish`
+##### `domolibrary.routes.publish`
 
 | Old import | Import now |
 | --- | --- |
@@ -1307,7 +1399,7 @@ they were before the change.
 | `from domolibrary.routes.publish import search_publications` | `from domolibrary.routes.publish.publications import search_publications` |
 | `from domolibrary.routes.publish import update_publish_job` | `from domolibrary.routes.publish.publications import update_publish_job` |
 
-#### `domolibrary.routes.user`
+##### `domolibrary.routes.user`
 
 | Old import | Import now |
 | --- | --- |
@@ -1349,7 +1441,7 @@ they were before the change.
 | `from domolibrary.routes.user import upload_avatar` | `from domolibrary.routes.user.properties import upload_avatar` |
 | `from domolibrary.routes.user import user_is_allowed_direct_signon` | `from domolibrary.routes.user.properties import user_is_allowed_direct_signon` |
 
-#### `domolibrary.utils`
+##### `domolibrary.utils`
 
 | Old import | Import now |
 | --- | --- |
@@ -1370,7 +1462,7 @@ they were before the change.
 | `from domolibrary.utils import read_creds_from_dotenv` | `from domolibrary.utils import read_creds_from_dotenv` |
 | `from domolibrary.utils import xkcd_password` | `from domolibrary.utils import xkcd_password` |
 
-#### `domolibrary.utils.logging`
+##### `domolibrary.utils.logging`
 
 | Old import | Import now |
 | --- | --- |
@@ -1390,7 +1482,7 @@ they were before the change.
 | `from domolibrary.utils.logging import log_call` | `from domolibrary.utils.logging.colored_logger import log_call` |
 | `from domolibrary.utils.logging import set_domolibrary_logger` | `from domolibrary.utils.logging.colored_logger import set_domolibrary_logger` |
 
-### Removed: duplicate lineage modules
+#### Removed: duplicate lineage modules
 
 `DomoLineage` never inherited these; the live code is in `lineage.base`.
 
@@ -1399,14 +1491,3 @@ they were before the change.
 - `classes.subentity.lineage.registry`; import `PublisherResolution` and
   `FederatedLineageAuthRequiredError` from `lineage.base`
 - `DomoLineage.get_publish_lineage()`; use `trace_publish_lineage()`
-
-## 5.0.0
-
-A rewrite with breaking changes from 4.x.
-
-- Python 3.13 or newer.
-- New package layout: `domolibrary.auth`, `domolibrary.routes`,
-  `domolibrary.classes`, `domolibrary.integrations`.
-- Module paths, class names and signatures differ from 4.x. There is no
-  compatibility layer.
-- Logging goes through [crew-logger](https://github.com/datacrew-space/crew-logger).

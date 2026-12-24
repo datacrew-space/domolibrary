@@ -28,6 +28,6 @@ class MissingExtraError(ImportError):
         self.package = package
         super().__init__(
             f"{package} is not installed; the script analyzer needs the optional "
-            f"'{extra}' extra: install 'domolibrary[{extra}]' from the private index "
-            f'(see https://github.com/datacrew-space/domolibrary "Optional extras")'
+            f"'{extra}' extra: install 'domolibrary[{extra}]' "
+            f"(see https://domolibrary.datacrew.space/getting-started/install/)"
         )

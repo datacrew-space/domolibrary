@@ -17,13 +17,13 @@ library (https://github.com/datacrew-space/domolibrary), version 5. Version 5 is
 a rewrite: do not use 4.x examples you may remember.
 
 Rules:
-- Install: follow apidocs/getting-started/install.md in that repository. It needs
-  Python 3.13 or newer and uv. The `cl` dependency comes from GitHub, never PyPI.
+- Install: `uv add domolibrary`. It needs Python 3.13 or newer. Details:
+  https://domolibrary.datacrew.space/getting-started/install/
 - Credentials: read them from a .env file or environment variables
   (DOMO_INSTANCE, DOMO_ACCESS_TOKEN), loaded with python-dotenv. Never write a
   token, password or client secret into code, into a command, or into this chat.
   If a value is missing, tell me which variable to set and stop.
-- Auth: use DomoTokenAuth from domolibrary.auth for scripts. Before anything
+- Auth: use DomoTokenAuth from domolibrary.auth.token for scripts. Before anything
   bigger, run auth.who_am_i() once to confirm the credential works.
 - Routes first: prefer the route functions in domolibrary.routes, such as
   get_dataset_by_id(dataset_id, auth), over the classes in domolibrary.classes.
