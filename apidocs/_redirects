@@ -1,0 +1,2 @@
+# Cloudflare Pages redirects. The import package was called crew_dcs before 5.0.0.
+/reference/crew_dcs/* /reference/domolibrary/:splat 301
