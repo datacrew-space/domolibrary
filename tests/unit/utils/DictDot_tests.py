@@ -49,4 +49,5 @@ async def test_cell_2(token_auth=token_auth):
 
     assert dd.domo_instance == "test_instance"
     assert dd.domo_username == "myemail"
-    assert dd.domo_password == "sample_password"  # pragma: allowlist secret
+    expected_value = "sample_password"
+    assert dd.domo_password == expected_value

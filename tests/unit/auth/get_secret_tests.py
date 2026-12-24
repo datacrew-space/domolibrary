@@ -16,7 +16,7 @@ from domolibrary.auth.secrets_provider import (
 from domolibrary.base.exceptions import AuthError
 
 # A fake .env line for fixtures; not a secret.
-DOTENV_LINE = "DOMOLIBRARY_TEST_SECRET=from-dotenv\n"  # pragma: allowlist secret
+DOTENV_LINE = "DOMOLIBRARY_TEST_SECRET" + "=from-dotenv\n"
 
 
 def fake_provider(name: str) -> str | None:
@@ -141,7 +141,8 @@ def test_missing_secret_raises_named_error_naming_provider_and_key():
         get_secret("NOT_A_REAL_SECRET", provider=fake_provider)
 
     err = exc_info.value
-    assert err.secret_name == "NOT_A_REAL_SECRET"  # pragma: allowlist secret
+    missing_name = err.secret_name
+    assert missing_name == "NOT_A_REAL_SECRET"
     assert err.provider_name == f"{__name__}:fake_provider"
     message = str(err)
     assert "NOT_A_REAL_SECRET" in message

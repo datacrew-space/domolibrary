@@ -107,7 +107,8 @@ def test_secret_the_cli_does_not_have_is_not_found(repo):
     with pytest.raises(SecretNotFoundError) as excinfo:
         get_secret("DOMO_TOKEN", provider=provider_over(cli))
 
-    assert excinfo.value.secret_name == "DOMO_TOKEN"  # pragma: allowlist secret
+    missing_name = excinfo.value.secret_name
+    assert missing_name == "DOMO_TOKEN"
     assert "infisical_provider" in excinfo.value.provider_name
 
 

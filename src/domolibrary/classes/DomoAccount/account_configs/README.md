@@ -74,7 +74,7 @@ class DomoAccount_Config_MyConnector(DomoAccount_Config):
 ```python
 config = DomoAccount_Config_MyConnector.from_dict(api_response)
 # config.username == "user@example.com"
-# config.password == "<example-password>"  # pragma: allowlist secret
+# config.password == "<example-password>"
 
 api_dict = config.to_dict()
 # Returns: {"username": "user@example.com", "password": "<example-password>",
@@ -332,13 +332,13 @@ api_response = {
 }
 
 config = DomoAccount_Config_MyConnector.from_dict(api_response)
-assert config.access_key == "<example-access-key>"  # pragma: allowlist secret
-assert config.secret_key == "<example-secret-key>"  # pragma: allowlist secret
+assert config.access_key == "<example-access-key>"
+assert config.secret_key == "<example-secret-key>"
 
 # Test serialization
 output = config.to_dict()
-assert output["accessKey"] == "<example-access-key>"  # pragma: allowlist secret
-assert output["secretKey"] == "<example-secret-key>"  # pragma: allowlist secret
+assert output["accessKey"] == "<example-access-key>"
+assert output["secretKey"] == "<example-secret-key>"
 assert output["allowExternalUse"] is True
 ```
 
