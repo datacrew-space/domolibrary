@@ -16,6 +16,7 @@ The documentation is at [domolibrary.datacrew.space](https://domolibrary.datacre
 - [Install](https://domolibrary.datacrew.space/getting-started/install/)
 - [Authenticating to Domo](https://domolibrary.datacrew.space/guides/authenticating-to-domo/)
 - [Changelog](https://domolibrary.datacrew.space/about/changelog/)
+- [Using an AI agent and reporting bugs](https://domolibrary.datacrew.space/guides/ai-agents/)
 
 ## 5.0.0 is a rewrite
 

@@ -66,6 +66,45 @@ plugins:
   - literate-nav:
       nav_file: SUMMARY.md
   - section-index
+  # Writes /llms.txt, /llms-full.txt and a Markdown copy of each listed page (`<page>/index.md`) at the end of
+  # the build, converted from the rendered HTML. Only the pages named here are included: the reference has
+  # hundreds of module pages, so it contributes its three entry points, not every module.
+  - llmstxt:
+      full_output: llms-full.txt
+      markdown_description: >-
+        domolibrary calls the Domo APIs from Python. Every call is async. Start with
+        the route functions in `domolibrary.routes` (one Domo API call each), build
+        credentials with `domolibrary.auth`, and use `domolibrary.classes` after that.
+        Install it with `uv add domolibrary`; it needs Python 3.13 or newer. Read
+        credentials from a `.env` file; never put a token in code or in chat.
+      sections:
+        Get started:
+          - index.md: What domolibrary is and a first script that prints one DataSet's name
+          - getting-started/install.md: Install Python, uv and domolibrary
+          - guides/authenticating-to-domo.md: Choose a credential, put it in .env, check it with who_am_i()
+          - getting-started/first-script.md: List DataSets and fetch one by id
+        Concepts:
+          - concepts/how-it-is-organised.md: How routes, classes and auth fit together, how async works, and the same DataSet fetch both ways
+          - concepts/errors.md: The errors domolibrary raises, what is on them, how to catch them, and debug_api
+          - concepts/glossary.md: Meanings of the Domo, domolibrary and Python terms used on this site
+        Recipes:
+          - recipes/users.md: Find a user by email, set a custom attribute on them, and read it back
+          - recipes/dataflows.md: Start a dataflow run, wait for it to finish, and print how it ended
+          - recipes/datasets.md: Print a DataSet's columns and types
+          - recipes/jupyter.md: List Jupyter workspaces with their size and last run, and flag unused ones
+        Guides:
+          - guides/jupyter-workspaces.md: List and inspect Domo Jupyter workspaces
+          - guides/ai-agents.md: Instructions to paste into an AI agent, and what it cannot do
+        About:
+          - about/requirements.md: The Python version domolibrary needs and the main packages it installs
+          - about/license.md: The license domolibrary is released under
+          - about/changelog.md: What changed in domolibrary releases, how to move from 4.x, and how to see your installed version
+          - about/stability.md: How versions are numbered, what counts as a breaking change, and what to depend on
+          - about/mcp-server.md: Run the domolibrary MCP server locally with your own Domo token and connect an MCP client
+        API reference:
+          - reference/domolibrary/routes/index.md: domolibrary.routes, route functions, one Domo API call each (start here)
+          - reference/domolibrary/auth/index.md: domolibrary.auth, auth classes such as DomoTokenAuth
+          - reference/domolibrary/classes/index.md: domolibrary.classes, classes built on top of routes, such as DomoDataset
   - mkdocstrings:
       handlers:
         python:
