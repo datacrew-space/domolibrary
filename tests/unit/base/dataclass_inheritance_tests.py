@@ -10,6 +10,8 @@ import pytest
 
 from domolibrary.auth.full import DomoFullAuth
 
+PLACEHOLDER = "test"
+
 
 @pytest.mark.unit
 def test_domouser_equality():
@@ -19,7 +21,7 @@ def test_domouser_equality():
     auth = DomoFullAuth(
         domo_instance="test",
         domo_username="test",
-        domo_password="test",  # pragma: allowlist secret
+        domo_password=PLACEHOLDER,
     )
 
     user1 = DomoUser(auth=auth, id="1", raw={})
@@ -46,7 +48,7 @@ def test_domogroup_equality():
     auth = DomoFullAuth(
         domo_instance="test",
         domo_username="test",
-        domo_password="test",  # pragma: allowlist secret
+        domo_password=PLACEHOLDER,
     )
 
     group1 = DomoGroup(auth=auth, id="1", raw={})

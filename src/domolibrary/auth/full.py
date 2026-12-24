@@ -35,7 +35,7 @@ class DomoFullAuth(DomoAuth):
 
     domo_instance: str
     domo_username: str
-    domo_password: str = field(repr=False)  # pragma: allowlist secret
+    domo_password: str = field(repr=False)
     token_name: str | None = None
     token: str | None = field(default=None, repr=False)
     user_id: str | None = None

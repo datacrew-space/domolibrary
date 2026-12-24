@@ -35,14 +35,14 @@ class DomoDeveloperAuth(DomoAuth):
     Example:
         >>> auth = DomoDeveloperAuth(
         ...     domo_client_id="your-client-id",
-        ...     domo_client_secret="<redacted>",  # pragma: allowlist secret
+        ...     domo_client_secret="<redacted>",
         ...     domo_instance="mycompany"
         ... )
         >>> token = await auth.get_auth_token()
     """
 
     domo_client_id: str
-    domo_client_secret: str = field(repr=False)  # pragma: allowlist secret
+    domo_client_secret: str = field(repr=False)
     domo_instance: str
 
     token_name: str | None = None
