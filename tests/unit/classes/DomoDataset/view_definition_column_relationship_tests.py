@@ -1,7 +1,10 @@
 """Unit tests for ViewDefinition.column_relationships property."""
 
-from domolibrary.classes.DomoDataset import ViewDefinition
-from domolibrary.classes.subentity import ColumnDirectness, ColumnTransformationType
+from domolibrary.classes.DomoDataset.view_definition import ViewDefinition
+from domolibrary.classes.subentity.column_relationship import (
+    ColumnDirectness,
+    ColumnTransformationType,
+)
 
 
 def _make_view_dict(

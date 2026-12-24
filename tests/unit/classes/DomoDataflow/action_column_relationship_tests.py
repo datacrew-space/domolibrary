@@ -4,38 +4,51 @@ Tests each action type's column_relationships property using synthetic
 action dicts that match the Domo API response format.
 """
 
-from domolibrary.classes.DomoDataflow.action import (
-    DomoDataflow_Action_Base,
-    DomoDataflow_Action_Filter,
+from domolibrary.classes.DomoDataflow.action.aggregate import (
     DomoDataflow_Action_GroupBy,
-    DomoDataflow_Action_LoadFromVault,
+    DomoDataflow_Action_WindowAction,
+)
+from domolibrary.classes.DomoDataflow.action.base import DomoDataflow_Action_Base
+from domolibrary.classes.DomoDataflow.action.combine import (
     DomoDataflow_Action_MergeJoin,
-    DomoDataflow_Action_Metadata,
-    DomoDataflow_Action_PublishToVault,
-    DomoDataflow_Action_SelectValues,
     DomoDataflow_Action_SplitJoin,
     DomoDataflow_Action_UnionAll,
-    DomoDataflow_Action_Unique,
-    DomoDataflow_Action_WindowAction,
-    DomoDataflow_Action_Constant,
-    DomoDataflow_Action_ExpressionEvaluator,
-    DomoDataflow_Action_ConcatFields,
-    DomoDataflow_Action_SplitColumn,
-    DomoDataflow_Action_ReplaceString,
-    DomoDataflow_Action_TextFormatting,
+)
+from domolibrary.classes.DomoDataflow.action.datasets import (
+    DomoDataflow_Action_LoadFromVault,
+    DomoDataflow_Action_PublishToVault,
+)
+from domolibrary.classes.DomoDataflow.action.dates_numbers import (
     DomoDataflow_Action_DateCalculator,
     DomoDataflow_Action_NumericCalculator,
-    DomoDataflow_Action_ValueMapper,
-    DomoDataflow_Action_Normalizer,
-    DomoDataflow_Action_Denormalizer,
-    DomoDataflow_Actions,
 )
-from domolibrary.classes.subentity import (
+from domolibrary.classes.DomoDataflow.action.filter import (
+    DomoDataflow_Action_Filter,
+    DomoDataflow_Action_Unique,
+)
+from domolibrary.classes.DomoDataflow.action.manager import DomoDataflow_Actions
+from domolibrary.classes.DomoDataflow.action.pivot import (
+    DomoDataflow_Action_Denormalizer,
+    DomoDataflow_Action_Normalizer,
+)
+from domolibrary.classes.DomoDataflow.action.text import (
+    DomoDataflow_Action_ConcatFields,
+    DomoDataflow_Action_ReplaceString,
+    DomoDataflow_Action_SplitColumn,
+    DomoDataflow_Action_TextFormatting,
+)
+from domolibrary.classes.DomoDataflow.action.utility import (
+    DomoDataflow_Action_Constant,
+    DomoDataflow_Action_ExpressionEvaluator,
+    DomoDataflow_Action_Metadata,
+    DomoDataflow_Action_SelectValues,
+    DomoDataflow_Action_ValueMapper,
+)
+from domolibrary.classes.subentity.column_relationship import (
     ColumnDirectness,
     ColumnRelationship,
     ColumnTransformationType,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

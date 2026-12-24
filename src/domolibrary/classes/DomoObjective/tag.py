@@ -11,7 +11,7 @@ import httpx
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
-from ...routes import objectives as objectives_routes
+from ...routes.objectives import tags as objectives_routes_tags
 
 
 @dataclass
@@ -76,7 +76,7 @@ class DomoObjectiveTags(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await objectives_routes.get_tags(auth=auth, context=context)
+        res = await objectives_routes_tags.get_tags(auth=auth, context=context)
         return [DomoObjectiveTag.from_dict(obj) for obj in res.response]
 
     @staticmethod
@@ -100,7 +100,7 @@ class DomoObjectiveTags(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await objectives_routes.create_tag(
+        res = await objectives_routes_tags.create_tag(
             auth=auth,
             name=name,
             category_id=category_id,
@@ -132,7 +132,7 @@ class DomoObjectiveTags(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await objectives_routes.update_tag(
+        res = await objectives_routes_tags.update_tag(
             auth=auth,
             tag_id=tag_id,
             payload=payload,
@@ -159,7 +159,7 @@ class DomoObjectiveTags(DomoSubEntity):
             **context_kwargs,
         )
 
-        return await objectives_routes.delete_tag(
+        return await objectives_routes_tags.delete_tag(
             auth=auth,
             tag_id=tag_id,
             context=context,

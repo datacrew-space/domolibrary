@@ -3,8 +3,9 @@
 import os
 
 import pytest
-from domolibrary.auth import DomoTokenAuth
 from dotenv import load_dotenv
+
+from domolibrary.auth.token import DomoTokenAuth
 
 load_dotenv()
 

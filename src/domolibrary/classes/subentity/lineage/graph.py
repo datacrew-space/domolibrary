@@ -5,11 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from ...base.entities import DomoEntity_w_Lineage
-from ...classes.subentity.lineage.lineage_link import (
-    DomoLineage_Link,
-    resolve_relationship,
-)
+from .lineage_link import DomoLineage_Link, resolve_relationship
+from .protocols import DomoEntityLineageProtocol
 
 __all__ = ["LineageEdge", "LineageGraph", "LineageNode"]
 
@@ -43,7 +40,7 @@ class LineageNode:
         return self.lineage_link.type
 
     @property
-    def entity(self) -> DomoEntity_w_Lineage | None:
+    def entity(self) -> DomoEntityLineageProtocol | None:
         """Get entity from lineage link."""
         return self.lineage_link.entity if self.lineage_link else None
 

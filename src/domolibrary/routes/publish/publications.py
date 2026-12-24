@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
 )
@@ -15,18 +15,13 @@ from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import (
     CRUD_Publish_Error,
     GET_Publish_Error,
     GET_PublishStatus_Error,
 )
-
 
 __all__ = [
     "create_publish_job",
@@ -110,7 +105,7 @@ async def search_publications(
 async def get_publication_by_id(
     auth: DomoAuth,
     publication_id: str,
-    timeout=10,
+    timeout_seconds=10,
     return_raw: bool = False,
     *,
     context: RouteContext | None = None,
@@ -122,7 +117,7 @@ async def get_publication_by_id(
         auth=auth,
         method="GET",
         url=url,
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         context=context,
     )
 

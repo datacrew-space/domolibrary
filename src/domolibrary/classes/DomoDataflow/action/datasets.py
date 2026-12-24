@@ -11,7 +11,11 @@ import uuid
 from dataclasses import dataclass, field
 
 from ....utils import DictDot as util_dd
-from ...subentity import ColumnDirectness, ColumnRelationship, ColumnTransformationType
+from ...subentity.column_relationship import (
+    ColumnDirectness,
+    ColumnRelationship,
+    ColumnTransformationType,
+)
 from .base import DomoDataflow_Action_Base, register_action_type
 
 __all__ = [

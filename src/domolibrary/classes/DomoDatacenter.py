@@ -5,14 +5,19 @@ from typing import Any
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.base import DomoBase
 from ..base.exceptions import DomoError
 from ..client.context import RouteContext
-from ..routes import datacenter as datacenter_routes
-from ..routes.datacenter import generate_search_datacenter_filter
+from ..routes import card as card_routes
+from ..routes.datacenter import core as datacenter_routes_core
+from ..routes.datacenter.core import generate_search_datacenter_filter
 from ..utils import chunk_execution as dmce
-from ..utils.logging import get_colored_logger
+from ..utils.logging.colored_logger import get_colored_logger
+from .DomoAccount import core as dmac_core
+from .DomoCard import core as dmc_core
+from .DomoCodeEngine import CodeEngine as dmceg
+from .DomoDataset import core as dmds_core
 
 logger = get_colored_logger()
 
@@ -46,7 +51,7 @@ class DomoDatacenter(DomoBase):
             parent_class=self.__class__.__name__,
         )
 
-        res = await datacenter_routes.search_datacenter(
+        res = await datacenter_routes_core.search_datacenter(
             auth=self.auth,
             maximum=maximum,
             body=body,
@@ -73,8 +78,6 @@ class DomoDatacenter(DomoBase):
         context: RouteContext | None = None,
         **context_kwargs,
     ) -> list[Any]:
-        from . import DomoDataset as dmds
-
         context = RouteContext.build_context(
             context=context,
             **context_kwargs,
@@ -83,7 +86,7 @@ class DomoDatacenter(DomoBase):
         json_list = await self.search_datacenter(
             maximum=maximum,
             search_text=search_text,
-            entity_type=datacenter_routes.Datacenter_Enum.DATASET.value,
+            entity_type=datacenter_routes_core.Datacenter_Enum.DATASET.value,
             additional_filters_ls=additional_filters_ls,
             return_raw=return_raw,
             context=context,
@@ -92,25 +95,10 @@ class DomoDatacenter(DomoBase):
         if return_raw or len(json_list) == 0:
             return json_list
 
-        # return await dmce.gather_with_concurrency(
-        #     n=60,
-        #     *[
-        #         dmds.DomoDataset.get_by_id(
-        #             dataset_id=obj.get("databaseId"),
-        #             auth=self.auth,
-        #             debug_api=debug_api,
-        #             session=session,
-        #         )
-        #         for obj in json_list
-        #     ],
-        # )
-
         return [
-            dmds.DomoDataset.from_dict(
+            dmds_core.DomoDataset.from_dict(
                 obj=obj,
                 auth=self.auth,
-                # debug_api=debug_api,
-                # session=session,
             )
             for obj in json_list
         ]
@@ -132,8 +120,6 @@ class DomoDatacenter(DomoBase):
         Note: at the time of this writing 7/18/2023, the datacenter api does not support searching accounts by name
         """
 
-        from . import DomoAccount as dmac
-
         context = RouteContext.build_context(
             context=context,
             **context_kwargs,
@@ -153,7 +139,7 @@ class DomoDatacenter(DomoBase):
 
         json_list = await self.search_datacenter(
             maximum=maximum,
-            entity_type=datacenter_routes.Datacenter_Enum.ACCOUNT.value,
+            entity_type=datacenter_routes_core.Datacenter_Enum.ACCOUNT.value,
             additional_filters_ls=additional_filters_ls,
             return_raw=return_raw,
             context=context,
@@ -170,7 +156,7 @@ class DomoDatacenter(DomoBase):
             ]
 
         domo_account_ls = [
-            dmac.DomoAccount.from_dict(obj, auth=self.auth) for obj in json_list
+            dmac_core.DomoAccount.from_dict(obj, auth=self.auth) for obj in json_list
         ]
 
         return domo_account_ls  # noqa: RET504
@@ -187,8 +173,6 @@ class DomoDatacenter(DomoBase):
         context: RouteContext | None = None,
         **context_kwargs,
     ) -> list[Any]:
-        from . import DomoCard as dmc
-
         context = RouteContext.build_context(
             context=context,
             **context_kwargs,
@@ -197,7 +181,7 @@ class DomoDatacenter(DomoBase):
         json_list = await self.search_datacenter(
             maximum=maximum,
             search_text=search_text,
-            entity_type=datacenter_routes.Datacenter_Enum.CARD.value,
+            entity_type=datacenter_routes_core.Datacenter_Enum.CARD.value,
             additional_filters_ls=additional_filters_ls,
             return_raw=return_raw,
             context=context,
@@ -209,7 +193,7 @@ class DomoDatacenter(DomoBase):
         return await dmce.gather_with_concurrency(
             n=60,
             *[  # noqa: B026
-                dmc.DomoCard.get_by_id(
+                dmc_core.DomoCard.get_by_id(
                     card_id=obj.get("databaseId"),
                     auth=self.auth,
                     is_suppress_errors=is_suppress_errors,
@@ -242,9 +226,6 @@ class DomoDatacenter(DomoBase):
             `card_routes.search_cards_admin_summary` for why.
         """
 
-        from ..routes import card as card_routes
-        from . import DomoCard as dmc
-
         context = RouteContext.build_context(
             session=session,
             debug_api=debug_api,
@@ -271,7 +252,7 @@ class DomoDatacenter(DomoBase):
 
         domo_account_ls = await dmce.gather_with_concurrency(
             n=60,
-            *[dmc.DomoCard.from_dict(obj, auth=self.auth) for obj in res.response],  # noqa: B026
+            *[dmc_core.DomoCard.from_dict(obj, auth=self.auth) for obj in res.response],  # noqa: B026
         )
 
         return domo_account_ls  # noqa: RET504
@@ -287,8 +268,6 @@ class DomoDatacenter(DomoBase):
         context: RouteContext | None = None,
         **context_kwargs,
     ) -> list[Any]:
-        from .DomoCodeEngine import CodeEngine as dmceg
-
         context = RouteContext.build_context(
             context=context,
             **context_kwargs,
@@ -297,7 +276,7 @@ class DomoDatacenter(DomoBase):
         res = await self.search_datacenter(
             maximum=maximum,
             search_text=search_text,
-            entity_type=datacenter_routes.Datacenter_Enum.PACKAGE.value,
+            entity_type=datacenter_routes_core.Datacenter_Enum.PACKAGE.value,
             additional_filters_ls=additional_filters_ls,
             return_raw=return_raw,
             context=context,

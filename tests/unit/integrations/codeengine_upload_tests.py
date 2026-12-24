@@ -22,14 +22,14 @@ Example usage:
 import os
 
 import pytest
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoCodeEngine import (
-    CodeEngineManifest,
-    DomoCodeEngine_Package,
-)
-from domolibrary.routes.codeengine import upload_package_version
-from domolibrary.routes.codeengine.exceptions import CodeEngine_CRUD_Error
 from dotenv import load_dotenv
+
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.base.exceptions import DomoError
+from domolibrary.classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
+from domolibrary.classes.DomoCodeEngine.Manifest import CodeEngineManifest
+from domolibrary.classes.DomoCodeEngine.upload import upload_package_version
+from domolibrary.routes.codeengine.exceptions import CodeEngine_CRUD_Error
 
 load_dotenv()
 
@@ -342,9 +342,7 @@ class TestCodeEngineIntegration:
 
         Set TEST_CODEENGINE_PACKAGE_ID to test with a specific package.
         """
-        from domolibrary.classes.DomoCodeEngine import (
-            DomoCodeEngine_Package,
-        )
+        from domolibrary.classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
 
         package_id = os.environ.get(
             "TEST_CODEENGINE_PACKAGE_ID",
@@ -379,7 +377,7 @@ class TestCodeEngineIntegration:
                     f"Missing functions: {original_func_names - generated_func_names}"
                 )
 
-        except Exception as e:
+        except DomoError as e:
             # Skip if package not found (expected for default test ID)
             if "not found" in str(e).lower() or "404" in str(e):
                 pytest.skip(f"Test package not accessible: {e}")

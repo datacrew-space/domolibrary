@@ -16,14 +16,18 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
 from ...base.base import DomoBase
 from ...base.exceptions import ClassError, DomoError
 from ...routes.account.exceptions import AccountNoMatchError
 from ...utils import xkcd_password as dmxkcd
-from ...utils.logging import get_colored_logger
-from .. import DomoAccount as dmac
+from ...utils.logging.colored_logger import get_colored_logger
+from ..DomoAccount import core as dmac_core
+from ..DomoAccount.account_credential import (
+    DACNoTargetUserError,
+    DomoAccountCredential,
+)
 
 logger = get_colored_logger()
 
@@ -89,7 +93,7 @@ class DomoJupyter_Account(DomoBase):
     alias: str
 
     is_exists: bool = False
-    domo_account: dmac.DomoAccount = None
+    domo_account: dmac_core.DomoAccount = None
     creds: str | dict = field(default=None, repr=False)
 
     def __post_init__(self):
@@ -113,7 +117,7 @@ class DomoJupyter_Account(DomoBase):
         debug_api: bool = False,
     ):
         try:
-            self.domo_account = await dmac.DomoAccount.get_by_id(
+            self.domo_account = await dmac_core.DomoAccount.get_by_id(
                 auth=self.dj_workspace.auth,
                 account_id=self.account_id,
                 is_use_default_account_class=is_use_default_account_class,
@@ -139,7 +143,7 @@ class DomoJupyter_Account(DomoBase):
         cls,
         obj,
         dj_workspace,
-        domo_account: dmac.DomoAccount | None = None,
+        domo_account: dmac_core.DomoAccount | None = None,
     ):
         account_id = obj["account_id"]
         alias = obj["alias"]
@@ -149,31 +153,6 @@ class DomoJupyter_Account(DomoBase):
         if domo_account is not None:
             da.domo_account = domo_account
             da.is_exists = True
-
-        return da
-
-    @classmethod
-    async def _from_account(
-        cls,
-        dj_workspace,
-        domo_account,
-        debug_api: bool = False,
-        is_use_default_account_class: bool = False,
-        is_suppress_errors: bool = False,
-        session: httpx.AsyncClient = None,
-    ):
-        da = cls(
-            dj_workspace=dj_workspace,
-            account_id=domo_account.id,
-            alias=domo_account.name,
-        )
-
-        await da.get_account(
-            session=session,
-            debug_api=debug_api,
-            is_use_default_account_class=is_use_default_account_class,
-            is_suppress_errors=is_suppress_errors,
-        )
 
         return da
 
@@ -225,8 +204,7 @@ class DomoJupyter_Account(DomoBase):
         self.creds = creds
 
         if not (
-            self.domo_account
-            and isinstance(self.domo_account, dmac.DomoAccount_Credential)
+            self.domo_account and isinstance(self.domo_account, DomoAccountCredential)
         ):
             return self.creds
 
@@ -259,7 +237,7 @@ class DomoJupyter_Account(DomoBase):
         target_auth: DomoAuth = None,
         is_deploy_account_to_target_instance: bool = True,
         is_force_reset: bool = False,
-    ) -> dmac.DomoAccount:
+    ) -> dmac_core.DomoAccount:
         """
         tests credentials for target_user -- will reset password or access token
         """
@@ -285,7 +263,7 @@ class DomoJupyter_Account(DomoBase):
             )
 
         if not self.domo_account.target_user:
-            raise dmac.DAC_NoTargetUser(self.domo_account)
+            raise DACNoTargetUserError(self.domo_account)
 
         await self.domo_account.test_full_auth()
 
@@ -298,12 +276,14 @@ class DomoJupyter_Account(DomoBase):
             f"Phase 1: Password Invalid on {self.alias} - for user {self.domo_account.target_user.display_name} - reseting password {new_password}"
         )
 
-        await self.domo_account.set_target_user_password(
+        await self.domo_account.update_target_user_password(
             new_password=new_password, debug_api=debug_api
         )
 
         if is_deploy_account_to_target_instance:
-            await self.domo_account.upsert_target_account(
+            await dmac_core.DomoAccounts.upsert_target_account(
+                self.domo_account,
+                target_auth=self.domo_account.target_auth,
                 account_name=target_account_name or self.domo_account.name,
                 debug_api=debug_api,
             )
@@ -344,13 +324,15 @@ class DomoJupyter_Account(DomoBase):
             f"Phase 1: Invalid token on {self.alias} - regenerating token"
         )
 
-        await self.domo_account.reset_access_token(
+        await self.domo_account.regenerate_target_access_token(
             token_name=target_account_name or self.domo_account.name,
             debug_api=debug_api,
         )
 
         if is_deploy_account_to_target_instance:
-            await self.domo_account.upsert_target_account(
+            await dmac_core.DomoAccounts.upsert_target_account(
+                self.domo_account,
+                target_auth=self.domo_account.target_auth,
                 account_name=target_account_name or self.domo_account.name,
                 debug_api=debug_api,
             )

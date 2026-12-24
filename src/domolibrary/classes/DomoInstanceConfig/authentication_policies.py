@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes.instance_config import authentication_policies as auth_policy_routes
 

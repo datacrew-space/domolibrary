@@ -10,11 +10,12 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from ...auth import DomoAuth
 from domolibrary.base.base import DomoEnumMixin
 from domolibrary.base.entities import DomoEntity, DomoSubEntity
+
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
-from ...routes import pdp as pdp_routes
+from ...routes.pdp import core as pdp_routes_core
 from ...routes.pdp.exceptions import PDP_GET_Error
 
 
@@ -184,7 +185,7 @@ class PDPPolicy(DomoEntity):
     ) -> "PDPPolicy":
         """Fetch one policy of a dataset (Domo has no single-policy route, so list and match)."""
         context = RouteContext.build_context(context=context, **context_kwargs)
-        res = await pdp_routes.get_pdp_policies(
+        res = await pdp_routes_core.get_pdp_policies(
             auth=auth, dataset_id=dataset_id, context=context
         )
         for obj in res.response:
@@ -301,7 +302,7 @@ class DatasetPdpPolicies(DomoSubEntity):
         auth = auth or self.auth
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await pdp_routes.get_pdp_policies(
+        res = await pdp_routes_core.get_pdp_policies(
             auth=auth,
             dataset_id=self.dataset_id,
             context=context,

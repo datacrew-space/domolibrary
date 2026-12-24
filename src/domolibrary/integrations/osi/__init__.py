@@ -21,39 +21,9 @@ Phase 1.5 scope (shipped):
       ``UnresolvedBeastModeReferenceError`` rather than shipping silently
 
 Usage:
-    from domolibrary.integrations.osi import from_domo_semantic_model
+    from domolibrary.integrations.osi.from_domo import from_domo_semantic_model
 
     osi_models = await from_domo_semantic_model(domo_semantic_model)
     for m in osi_models:
         print(m.to_yaml)
 """
-
-from __future__ import annotations
-
-from .base_converter import UnresolvedBeastModeReferenceError
-from .converter import SemanticConverter
-from .data_model_converter import DataModelConverter
-from .dsv_converter import DsvConverter
-from .from_domo import from_domo_semantic_model
-from .mermaid_converter import OsiMermaidConverter
-from .models import (
-    OsiDimension,
-    OsiEntity,
-    OsiMetric,
-    OsiRelationship,
-    OsiSemanticModel,
-)
-
-__all__ = [
-    "DataModelConverter",
-    "DsvConverter",
-    "OsiDimension",
-    "OsiEntity",
-    "OsiMermaidConverter",
-    "OsiMetric",
-    "OsiRelationship",
-    "OsiSemanticModel",
-    "SemanticConverter",
-    "UnresolvedBeastModeReferenceError",
-    "from_domo_semantic_model",
-]

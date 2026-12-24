@@ -5,16 +5,18 @@ Tests access token creation, retrieval, and revocation functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pandas as pd
 import pytest
-from domolibrary.routes import access_token as access_token_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.routes import access_token as access_token_routes
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -24,7 +26,7 @@ token_auth = dmda.DomoTokenAuth(
 @pytest.mark.asyncio
 async def test_cell_1(token_auth=token_auth):
     """Test token authentication creation."""
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )

@@ -5,15 +5,18 @@ Tests the Stream class functionality including get_by_id and from_dict methods
 
 import os
 
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoDataset.stream import DomoStream
 from domolibrary.routes.dataset.stream import Stream_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )
@@ -98,18 +101,17 @@ async def test_cell_3(token_auth=token_auth):
 
 
 async def test_cell_4(token_auth=token_auth):
-    """Test legacy get_stream_by_id method - should still work for backwards compatibility."""
+    """Test DomoStream.get_by_id returns a typed stream."""
     if not TEST_STREAM_ID_1:
         print("WARNING: STREAM_ID_1 not set in .env file - test will be skipped")
         return None
 
-    # Test deprecated method
     domo_stream = await DomoStream.get_by_id(
         auth=token_auth, stream_id=TEST_STREAM_ID_1, return_raw=False
     )
 
     assert domo_stream.id == TEST_STREAM_ID_1
-    print("Legacy get_stream_by_id method works correctly")
+    print("get_by_id works correctly")
 
     return domo_stream
 
@@ -171,7 +173,7 @@ async def main(token_auth=token_auth):
         print("=" * 60)
         try:
             await fn(token_auth=token_auth)
-        except Exception as e:
+        except DomoError as e:
             print(f"Test failed with error: {e}")
             import traceback
 

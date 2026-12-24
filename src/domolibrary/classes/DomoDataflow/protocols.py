@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 
 
 class DomoDataflowProtocol(Protocol):

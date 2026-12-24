@@ -20,6 +20,7 @@ classifiers = [
 
 dependencies = [
     "pandas",
+    "numpy",
     "httpx>=0.27.0",
     "cl>=1.5.0",
     "requests",
@@ -60,7 +61,7 @@ include = ["domolibrary*"]
 "domolibrary.classes.DomoDataflow.action" = ["*.yaml"]
 
 [tool.uv.sources]
-cl = { git = "https://github.com/datacrew-space/crew-logger", rev = "85291f8713ac6881b35c950020ef504f276d28f7" }
+cl = { git = "https://github.com/datacrew-space/crew-logger", rev = "85291f8713ac6881b35c950020ef504f276d28f7" }  # pragma: allowlist secret
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -68,30 +69,6 @@ python_files = ["test_*.py", "*_tests.py"]
 markers = [
     "integration: tests that call live Domo APIs (require real credentials; de-selected in CI)",
 ]
-
-[tool.ruff.format]
-# Do not format the Python code blocks inside Markdown files.
-exclude = ["*.md"]
-
-[tool.ruff.lint]
-# E402: intentional sys.path manipulation pattern throughout route/class files
-# T20 (print) is enforced in the library: log through the domolibrary logger
-# (`await logger.x(...)` in async code, `logger.x_sync(...)` in sync code) and
-# never print. `warnings.warn` is only for DeprecationWarning aimed at callers.
-ignore = ["E402", "ARG001", "ARG002", "ARG003", "ERA001"]
-select = ["E4", "E7", "E9", "F", "B", "BLE", "SIM", "RET", "C4", "PIE", "ARG", "ERA", "T20", "C90", "RUF", "UP", "TID251"]
-
-[tool.ruff.lint.flake8-tidy-imports.banned-api]
-"cl".msg = "Use domolibrary.utils.logging (get_colored_logger, log_call); only that package wraps cl."
-
-[tool.ruff.lint.mccabe]
-max-complexity = 12
-
-[tool.ruff.lint.per-file-ignores]
-# Legacy test files; F821 is not ignored (undefined names must be fixed)
-"tests/**/*.py" = ["T20", "TID251", "F401", "B018", "F811", "BLE001", "RET504", "RUF059", "ARG005", "B017", "RUF003", "RUF009", "SIM"]
-"scripts/**/*.py" = ["T20", "TID251", "B", "F811", "SIM", "RET", "C901", "BLE001", "RUF", "PIE"]
-"src/domolibrary/utils/logging/**/*.py" = ["TID251"]
 
 [dependency-groups]
 dev = [

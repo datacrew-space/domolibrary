@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoInstanceConfig.instance_switcher import (
     InstanceSwitcher,
     InstanceSwitcher_Mapping,
@@ -24,8 +25,8 @@ def _ok(payload) -> ResponseGetData:
 
 
 @pytest.fixture
-def auth() -> dmda.DomoTokenAuth:
-    return dmda.DomoTokenAuth(
+def auth() -> dmda_token.DomoTokenAuth:
+    return dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 

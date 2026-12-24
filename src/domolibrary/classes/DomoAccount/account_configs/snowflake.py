@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass, field
 
-from ..config import register_account_config
 from ._base import DomoAccount_Config
+from ._registry import register_account_config
 
 __all__ = [
     "DomoAccount_Config_Snowflake",
@@ -180,18 +180,6 @@ class DomoAccount_Config_SnowflakeWriteback(DomoAccount_Config):
             "role",
         ]
     )
-
-    # @classmethod
-    # def from_dict(cls, obj: dict, parent: Any = None, **kwargs):
-    #     return cls(
-    #         domo_client_secret=obj["domoClientSecret"],
-    #         domo_client_id=obj["domoClientId"],
-    #         account=obj["account"],
-    #         username=obj["username"],
-    #         password=obj["password"],
-    #         raw=obj,
-    #         parent=parent,
-    #     )
 
 
 @register_account_config("snowflake-unload")

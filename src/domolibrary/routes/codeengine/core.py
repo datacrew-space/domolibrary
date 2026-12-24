@@ -1,12 +1,3 @@
-from __future__ import annotations
-
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
-
 """
 CodeEngine Core Route Functions
 
@@ -25,17 +16,23 @@ Enums:
     CodeEngine_Package_Parts: Enum for package parts parameter values
 """
 
+from __future__ import annotations
 
 from enum import Enum
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.base import DomoEnumMixin
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import (
+    CodeEngine_CRUD_Error,
     CodeEngine_FunctionCallError,
     CodeEngine_GET_Error,
 )
@@ -580,8 +577,6 @@ async def delete_codeengine_package(
         CodeEngine_FunctionCallError: If package_id is not provided
         CodeEngine_CRUD_Error: If package deletion fails
     """
-    from .crud import CodeEngine_CRUD_Error
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     if not package_id:
@@ -648,8 +643,6 @@ async def delete_codeengine_package_version(
         CodeEngine_FunctionCallError: If package_id or version is not provided
         CodeEngine_CRUD_Error: If version deletion fails
     """
-    from .crud import CodeEngine_CRUD_Error
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     if not package_id or not version:
@@ -714,8 +707,6 @@ async def update_codeengine_package_owner(
         CodeEngine_FunctionCallError: If package_id is not provided
         CodeEngine_CRUD_Error: If owner update fails
     """
-    from .crud import CodeEngine_CRUD_Error
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     if not package_id:

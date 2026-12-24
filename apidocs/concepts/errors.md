@@ -90,10 +90,10 @@ import os
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.base.exceptions import DomoError
-from domolibrary.routes import dataset as dataset_routes
-from domolibrary.routes.dataset import DatasetNotFoundError
+from domolibrary.routes.dataset.exceptions import DatasetNotFoundError
+from domolibrary.routes.dataset import core as dataset_routes_core
 
 load_dotenv()
 
@@ -104,7 +104,7 @@ async def main():
         domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
     ) as auth:
         try:
-            res = await dataset_routes.get_dataset_by_id(
+            res = await dataset_routes_core.get_dataset_by_id(
                 dataset_id="0000-not-a-real-id", auth=auth
             )
         except DatasetNotFoundError as e:

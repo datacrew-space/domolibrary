@@ -11,11 +11,13 @@ test here can reach a network.
 
 import socket
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
-from domolibrary.utils.logging import flush_logs, set_domolibrary_logger
+from domolibrary.utils.logging.colored_logger import flush_logs, set_domolibrary_logger
 
 FAKE_TOKEN = "tok-FAKE-1810-do-not-log"
 MARKER = "debug_api request: GET https://test.domo.com/api/flush-1810"
@@ -47,11 +49,11 @@ def debug_logging():
             handler.log_level = level
 
 
-def _auth() -> dmda.DomoTokenAuth:
-    return dmda.DomoTokenAuth(domo_instance="test", domo_access_token=FAKE_TOKEN)
+def _auth() -> dmda_token.DomoTokenAuth:
+    return dmda_token.DomoTokenAuth(domo_instance="test", domo_access_token=FAKE_TOKEN)
 
 
-async def _one_debug_call(auth: dmda.DomoTokenAuth) -> None:
+async def _one_debug_call(auth: dmda_token.DomoTokenAuth) -> None:
     session = httpx.AsyncClient(
         transport=httpx.MockTransport(lambda request: httpx.Response(200, json={}))
     )
@@ -102,14 +104,14 @@ def failing_flush(monkeypatch):
 
 
 @pytest.mark.unit
-async def test_flush_failure_does_not_mask_body_exception(failing_flush, caplog):
+async def test_flush_failure_does_not_mask_body_exception(failing_flush, capsys):
     with pytest.raises(ValueError, match="user-error-1810"):
         async with _auth():
             raise ValueError("user-error-1810")
 
-    record = next(r for r in caplog.records if "flush_logs failed" in r.message)
-    assert record.exc_info is not None
-    assert "flush-1810-broken-sink" in str(record.exc_info[1])
+    err = capsys.readouterr().err
+    assert "flush_logs failed" in err
+    assert "OSError: flush-1810-broken-sink" in err
 
 
 @pytest.mark.unit

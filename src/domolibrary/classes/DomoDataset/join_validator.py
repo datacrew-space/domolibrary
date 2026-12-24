@@ -25,7 +25,7 @@ __all__ = ["JoinValidationResult", "validate_relationships"]
 from dataclasses import dataclass, field
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes.dataset.query import query_dataset_private
 from .data_model_definition import DataModelRelationship, DataModelTemplate

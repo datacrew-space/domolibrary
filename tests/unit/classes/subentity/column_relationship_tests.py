@@ -1,6 +1,6 @@
 """Unit tests for ColumnRelationship, ColumnTransformationType, and ColumnDirectness."""
 
-from domolibrary.classes.subentity import (
+from domolibrary.classes.subentity.column_relationship import (
     ColumnDirectness,
     ColumnRelationship,
     ColumnTransformationType,

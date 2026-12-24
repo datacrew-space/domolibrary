@@ -5,16 +5,18 @@ Tests BeastMode search, retrieval, locking, and association with cards/datasets/
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes import beastmode as beastmode_routes
 from domolibrary.utils import chunk_execution as dmce
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -24,7 +26,7 @@ token_auth = dmda.DomoTokenAuth(
 @pytest.mark.asyncio
 async def test_cell_1(token_auth=token_auth):
     """Test token authentication creation."""
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )
@@ -35,7 +37,7 @@ async def test_cell_1(token_auth=token_auth):
 @pytest.mark.asyncio
 async def test_cell_2(token_auth=token_auth):
     """Test token authentication creation."""
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )

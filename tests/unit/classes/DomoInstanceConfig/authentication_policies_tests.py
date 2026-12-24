@@ -4,16 +4,18 @@ Tests for PasswordPolicies class (DomoInstanceConfig/authentication_policies.py)
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoInstanceConfig.authentication_policies import (
     PasswordPolicies,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )

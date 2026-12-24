@@ -13,28 +13,33 @@ from typing import Any, ClassVar, Literal, overload
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...client.response import ResponseGetData
-from ...routes import dataset as dataset_routes
-from ...routes.dataset import (
-    ShareDataset_AccessLevelEnum,
-)
+from ...routes.dataset import core as dataset_routes_core
+from ...routes.dataset import sharing as dataset_routes_sharing
+from ...routes.dataset.sharing import ShareDataset_AccessLevelEnum
+from ...routes.dataset.stream import Stream_CRUD_Error, create_stream, execute_stream
 from ...utils import convert as dmcv
 from ...utils.federation_utils import is_federated_dataset
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
+from ..DomoGroup.core import DomoGroup
 from ..subentity import certification as dmdc
 from ..subentity import tags as dmtg
 from ..subentity.schedule import DomoSchedule_Base
 from . import ai_readiness as dmdai
+from . import lineage
 from . import pdp as dmpdp
 from . import schema as dmdsc
 from . import stream as dmdst
 from .access_controller import DomoDatasetAccessController
 from .dataset_data import DomoDataset_Data
 from .manager_formulas import DomoDataset_FormulasManager
+
+# Imported only to register its classes, so no name is kept here.
+del lineage
 
 logger = get_colored_logger()
 
@@ -91,8 +96,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
     )
     _is_schedule_hydrated: bool = field(default=False, repr=False)
 
-    # Lineage: dmdl.DomoLineage = field(default=None, repr=False)
-
     # Include selected computed properties in generic to_dict serialization
     __serialize_properties__: ClassVar[tuple] = ("display_url", "transport_type")
 
@@ -140,9 +143,13 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         Returns:
             True if the dataset is a view, False otherwise
         """
-        from .view import DomoDatasetView
+        display_type = obj.get("displayType", "").lower()
+        data_type = obj.get("dataType", "").lower()
+        provider_type = obj.get("providerType", "").lower()
 
-        return DomoDatasetView._is_view(obj)
+        return any(
+            "dataset-view" in dt for dt in [display_type, data_type, provider_type]
+        )
 
     @property
     def is_view(self) -> bool:
@@ -490,8 +497,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             body["account"] = {"id": override_account_id}
 
         # Create the new stream+dataset
-        from ...routes.dataset.stream import Stream_CRUD_Error, create_stream
-
         res = await create_stream(auth=self.auth, body=body, context=context)
 
         if not res.is_success:
@@ -520,8 +525,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
 
         # Optionally execute the stream
         if is_execute and new_ds.stream_id:
-            from ...routes.dataset.stream import execute_stream
-
             await execute_stream(
                 auth=self.auth,
                 stream_id=str(new_ds.stream_id),
@@ -626,7 +629,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         if parent_class:
             context.parent_class = parent_class
 
-        res = await dataset_routes.get_dataset_by_id(
+        res = await dataset_routes_core.get_dataset_by_id(
             auth=auth,
             dataset_id=dataset_id,
             context=context,
@@ -788,7 +791,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             **context_kwargs,
         )
 
-        res = await dataset_routes.delete(
+        res = await dataset_routes_core.delete(
             auth=auth, dataset_id=dataset_id, context=context
         )
 
@@ -808,7 +811,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         local ``name``/``description`` on success.
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
-        res = await dataset_routes.update_dataset_properties(
+        res = await dataset_routes_core.update_dataset_properties(
             auth=self.auth,
             dataset_id=self.id,
             name=name,
@@ -833,9 +836,6 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        # Import DomoGroup here to avoid circular imports
-        from ..DomoGroup.core import DomoGroup
-
         context = RouteContext.build_context(
             context=context,
             session=session,
@@ -843,14 +843,14 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             **context_kwargs,
         )
 
-        body = dataset_routes.generate_share_dataset_payload(
+        body = dataset_routes_sharing.generate_share_dataset_payload(
             entity_type="GROUP" if isinstance(member, DomoGroup) else "USER",
             entity_id=member.id if isinstance(member.id, str) else str(member.id),
             access_level=share_type,
             is_send_email=is_send_email,
         )
 
-        res = await dataset_routes.share_dataset(
+        res = await dataset_routes_sharing.share_dataset(
             auth=auth or self.auth,
             dataset_id=self.id,
             body=body,
@@ -887,7 +887,7 @@ class DomoDataset_Default(DomoEntity_w_Lineage):
             ]
         }
 
-        res = await dataset_routes.create(
+        res = await dataset_routes_core.create(
             dataset_name=dataset_name,
             dataset_type=dataset_type,
             schema=schema,

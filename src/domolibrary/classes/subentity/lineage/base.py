@@ -19,7 +19,6 @@ __all__ = [
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from importlib import import_module
 from typing import Any, ClassVar
 
 import httpx
@@ -27,12 +26,13 @@ import httpx
 from domolibrary.base.base import DomoBase
 from domolibrary.utils.convert import convert_snake_to_pascal
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....base.exceptions import ClassError, DomoError
 from ....client.context import RouteContext
-from ....routes import datacenter as datacenter_routes
+from ....routes.datacenter import core as datacenter_routes_core
 from ....utils import chunk_execution as dmce
-from ....utils.logging import get_colored_logger
+from ....utils.logging.colored_logger import get_colored_logger
+from .federation_context import FederationContext
 from .lineage_link import (
     DomoLineage_Link,
     _get_lineage_link_class,
@@ -146,33 +146,6 @@ def get_lineage_type(class_name: str) -> str:
 
 # Registry to store lineage classes mapped by parent class names
 _LINEAGE_REGISTRY: dict[str, type[DomoLineage]] = {}
-
-_LINEAGE_IMPORT_MAP: dict[str, str] = {
-    "DomoDataset": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDataset_Default": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDatasetView": "domolibrary.classes.DomoDataset.lineage",
-    "DomoSemanticModel": "domolibrary.classes.DomoDataset.lineage",
-    "DomoDataflow": "domolibrary.classes.DomoDataflow.lineage",
-    "MagicETL_Dataflow": "domolibrary.classes.DomoDataflow.lineage",
-    "DomoCard": "domolibrary.classes.DomoCard.lineage",
-    "DomoCard_Default": "domolibrary.classes.DomoCard.lineage",
-    "DomoPage": "domolibrary.classes.DomoPage.lineage",
-    "DomoPage_Default": "domolibrary.classes.DomoPage.lineage",
-    "DomoPublication": "domolibrary.classes.DomoEverywhere.lineage",
-    "DomoSubscription": "domolibrary.classes.DomoEverywhere.lineage",
-    "DomoAppStudio": "domolibrary.classes.DomoAppStudio.lineage",
-    "DomoSandbox": "domolibrary.classes.DomoSandbox.lineage",
-}
-
-
-def _try_register_lineage(parent_class_name: str) -> None:
-    module_path = _LINEAGE_IMPORT_MAP.get(parent_class_name)
-    if not module_path:
-        return
-    try:
-        import_module(module_path)
-    except ModuleNotFoundError:
-        return
 
 
 def register_lineage(*parent_class_names: str):
@@ -482,7 +455,7 @@ class DomoLineage(DomoBase):
         )
 
         # Call datacenter lineage with traverse_down=True to get dependents
-        res = await datacenter_routes.get_lineage_upstream(
+        res = await datacenter_routes_core.get_lineage_upstream(
             auth=self.parent.auth,
             entity_type=self.parent_type,
             entity_id=self.parent.id,
@@ -568,10 +541,6 @@ class DomoLineage(DomoBase):
         lineage_class = _LINEAGE_REGISTRY.get(parent_class_name)
 
         if lineage_class is None:
-            _try_register_lineage(parent_class_name)
-            lineage_class = _LINEAGE_REGISTRY.get(parent_class_name)
-
-        if lineage_class is None:
             raise ValueError(
                 f"No lineage class registered for parent type: {parent_class_name}. "
                 f"Known types: {sorted(_LINEAGE_REGISTRY.keys())}"
@@ -601,10 +570,6 @@ class DomoLineage(DomoBase):
         """
         parent_class_name = parent.__class__.__name__
         lineage_class = _LINEAGE_REGISTRY.get(parent_class_name)
-
-        if lineage_class is None:
-            _try_register_lineage(parent_class_name)
-            lineage_class = _LINEAGE_REGISTRY.get(parent_class_name)
 
         if lineage_class is None:
             raise ValueError(
@@ -655,7 +620,7 @@ class DomoLineage(DomoBase):
             **context_kwargs,
         )
 
-        res = await datacenter_routes.get_lineage_upstream(
+        res = await datacenter_routes_core.get_lineage_upstream(
             auth=self.parent.auth,
             entity_type=self.parent_type,
             entity_id=self.parent.id,
@@ -1252,11 +1217,6 @@ class DomoLineage(DomoBase):
         if not self.is_published:
             return lineage
 
-        from ...DomoEverywhere.lineage import (
-            DomoLineageLink_Publication,
-            DomoLineageLink_Subscription,
-        )
-
         # Find the root link (the entity we're getting downstream for)
         root_link = next(
             (
@@ -1313,7 +1273,7 @@ class DomoLineage(DomoBase):
             return lineage
 
         # Build the publication link for the downstream chain
-        publication_link = DomoLineageLink_Publication(
+        publication_link = _get_lineage_link_class("PUBLICATION")(
             auth=publisher_auth,
             id=str(publication.id),
             entity=publication,
@@ -1328,7 +1288,7 @@ class DomoLineage(DomoBase):
             return lineage
 
         # Build the subscription link
-        subscription_link = DomoLineageLink_Subscription(
+        subscription_link = _get_lineage_link_class("SUBSCRIPTION")(
             auth=self.auth,
             id=str(subscription.id),
             entity=subscription,
@@ -1362,6 +1322,7 @@ class DomoLineage(DomoBase):
             acceptable_content_types.update({"DATA_SOURCE", "DATASET"})
 
         subscriber_entity_links: list[DomoLineage_Link] = []
+        parent_is_subscriber = False
 
         if hasattr(content_res, "response") and content_res.response:
             for item in content_res.response:
@@ -1369,6 +1330,12 @@ class DomoLineage(DomoBase):
                 subscriber_obj_id = item.get("subscriberObjectId")
 
                 if content_type in acceptable_content_types and subscriber_obj_id:
+                    # The parent's own row: it is the subscriber's copy, so it
+                    # is not a dependent of itself.
+                    if str(subscriber_obj_id) == str(self.parent.id):
+                        parent_is_subscriber = True
+                        continue
+
                     # Build a link for the subscriber entity
                     link_type = _map_entity_type(content_type)
                     link_cls = _get_lineage_link_class(link_type)
@@ -1383,9 +1350,12 @@ class DomoLineage(DomoBase):
                     subscriber_entity_links.append(sub_entity_link)
 
         # Wire subscriber entities as dependents of the subscription link
-        subscription_link.dependents = subscriber_entity_links
+        subscription_link.dependents = list(subscriber_entity_links)
         for sub_link in subscriber_entity_links:
             sub_link.dependencies = [subscription_link]
+
+        if parent_is_subscriber:
+            self._add_direct_link(root_link, subscription_link)
 
         # Add the federation chain to the lineage result
         federation_links = [publication_link, subscription_link]
@@ -1542,11 +1512,6 @@ class DomoLineage(DomoBase):
         Returns:
             Flat list of lineage links representing the full chain.
         """
-        from ...DomoEverywhere.lineage import (
-            DomoLineageLink_Publication,
-            DomoLineageLink_Subscription,
-        )
-
         # --- 1. Ensure subscription ---
         helper = publish_helper or self.Federation
         if not helper:
@@ -1659,7 +1624,7 @@ class DomoLineage(DomoBase):
         )
 
         # --- 6. Assemble the chain ---
-        publication_link = DomoLineageLink_Publication(
+        publication_link = _get_lineage_link_class("PUBLICATION")(
             auth=publisher_auth,
             id=str(publication.id),
             entity=publication,
@@ -1668,7 +1633,7 @@ class DomoLineage(DomoBase):
             dependencies=([publication_first_dep] if publication_first_dep else []),
         )
 
-        subscription_link = DomoLineageLink_Subscription(
+        subscription_link = _get_lineage_link_class("SUBSCRIPTION")(
             auth=self.parent.auth,
             id=str(subscription.id),
             entity=subscription,
@@ -1706,29 +1671,6 @@ class DomoLineage(DomoBase):
 
         return chain
 
-    async def get_publish_lineage(
-        self,
-        *,
-        publish_helper=None,
-        parent_auth: DomoAuth | None = None,
-        parent_auth_retrieval_fn: Callable | None = None,
-        context: RouteContext | None = None,
-        **context_kwargs,
-    ) -> list[DomoLineage_Link]:
-        """Build lineage chain for published entities.
-
-        .. deprecated::
-            Use [`trace_publish_lineage`][] instead.  This thin wrapper
-            exists only for backward compatibility.
-        """
-        return await self.trace_publish_lineage(
-            publish_helper=publish_helper,
-            parent_auth=parent_auth,
-            parent_auth_retrieval_fn=parent_auth_retrieval_fn,
-            context=context,
-            **context_kwargs,
-        )
-
     async def check_is_published(
         self,
         *,
@@ -1752,8 +1694,6 @@ class DomoLineage(DomoBase):
         Returns:
             bool: True if entity is published, False otherwise
         """
-        from .federation_context import FederationContext
-
         if not self.parent:
             raise ValueError(
                 "Parent must be set. Use get_lineage_from_entity() to create lineage with a parent."

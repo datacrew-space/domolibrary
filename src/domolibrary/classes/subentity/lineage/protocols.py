@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import Any, Protocol
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 
 
 class DomoEntityLineageProtocol(Protocol):

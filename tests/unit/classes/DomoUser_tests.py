@@ -5,17 +5,19 @@ Tests user retrieval, CRUD operations, and manager operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoUser import DomoUser, DomoUsers
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.user.exceptions import User_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

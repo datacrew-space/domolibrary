@@ -11,10 +11,10 @@ from typing import Any
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.entities import DomoEntity
 from ..client.context import RouteContext
-from ..routes import cloud_amplifier as cloud_amplifier_routes
+from ..routes.cloud_amplifier import core as cloud_amplifier_routes_core
 
 
 @dataclass
@@ -166,7 +166,7 @@ class DomoIntegration(DomoEntity):
             **context_kwargs,
         )
 
-        res = await cloud_amplifier_routes.get_integration_by_id(
+        res = await cloud_amplifier_routes_core.get_integration_by_id(
             integration_id=integration_id,
             auth=auth,
             context=context,

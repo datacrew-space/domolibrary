@@ -1,14 +1,19 @@
 from __future__ import annotations
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import alerts as alert_routes
 from domolibrary.routes.alerts import ownership
+from domolibrary.routes.alerts import ownership as alert_routes_ownership
 from domolibrary.routes.alerts.exceptions import Alert_CRUD_Error, Alert_GET_Error
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 
 def _fake(captured: dict, *, response=None, is_success=True, status=200):
@@ -30,7 +35,7 @@ async def test_get_owned_alerts(monkeypatch):
         gd, "get_data", _fake(captured, response=[{"id": 1, "owner": 99}])
     )
 
-    res = await alert_routes.get_owned_alerts(auth=token_auth, user_id=99)
+    res = await alert_routes_ownership.get_owned_alerts(auth=token_auth, user_id=99)
 
     assert captured["method"] == "GET"
     assert captured["url"].endswith("/api/social/v4/alerts")
@@ -48,7 +53,7 @@ async def test_get_owned_alerts_raises_on_failure(monkeypatch):
     )
 
     with pytest.raises(Alert_GET_Error):
-        await alert_routes.get_owned_alerts(auth=token_auth, user_id=99)
+        await alert_routes_ownership.get_owned_alerts(auth=token_auth, user_id=99)
 
 
 @pytest.mark.asyncio
@@ -56,7 +61,9 @@ async def test_update_alert_owner(monkeypatch):
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake(captured, response={"id": 42}))
 
-    await alert_routes.update_alert_owner(auth=token_auth, alert_id="42", to_user_id=77)
+    await alert_routes_ownership.update_alert_owner(
+        auth=token_auth, alert_id="42", to_user_id=77
+    )
 
     assert captured["method"] == "PATCH"
     assert captured["url"].endswith("/api/social/v4/alerts/42")
@@ -73,7 +80,7 @@ async def test_update_alert_owner_raises_on_failure(monkeypatch):
     )
 
     with pytest.raises(Alert_CRUD_Error):
-        await alert_routes.update_alert_owner(
+        await alert_routes_ownership.update_alert_owner(
             auth=token_auth, alert_id="42", to_user_id=77
         )
 

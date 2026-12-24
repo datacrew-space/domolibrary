@@ -10,11 +10,11 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from ...base import DomoManager
+from ...base.entities import DomoManager
 from ...client.context import RouteContext
-from ...routes import dataflow as dataflow_routes
+from ...routes.dataflow import core as dataflow_routes_core
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .core import DomoDataflow
 from .exceptions import DomoDataflowNotFoundError
 
@@ -66,7 +66,7 @@ class DomoDataflows(DomoManager):
             **context_kwargs,
         )
 
-        res = await dataflow_routes.get_dataflows(
+        res = await dataflow_routes_core.get_dataflows(
             auth=self.auth,
             context=context,
         )

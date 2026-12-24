@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.beastmode import BeastMode_CRUD_Error, BeastMode_Locked_Error
@@ -14,7 +15,9 @@ from domolibrary.routes.beastmode import BeastMode_CRUD_Error, BeastMode_Locked_
 
 @pytest.fixture
 def mock_auth():
-    return dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+    return dmda_token.DomoTokenAuth(
+        domo_instance="test-instance", domo_access_token="t"
+    )
 
 
 def _res(success: bool, body: dict | None = None):

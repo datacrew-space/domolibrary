@@ -25,21 +25,20 @@ from __future__ import annotations
 import re
 from enum import Enum
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.base import DomoEnumMixin
 from ..base.exceptions import RouteError
 from ..client import (
     get_data as gd,
+)
+from ..client import (
     response as rgd,
 )
 from ..client.context import RouteContext
 from ..utils import chunk_execution as dmce
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
+from .page import core as page_routes_core
 
 # Backticked column tokens in a Beast Mode expression, e.g. `Amount`.
 _BACKTICK_COLUMN = re.compile(r"`[^`]+`")
@@ -606,10 +605,8 @@ async def get_page_beastmodes(
 ):
     # ✅ Correct: Accept context from wrapper and pass it through
     # ❌ DO NOT call RouteContext.build_context() here - the wrapper handles it!
-    from . import page as page_routes
-
     page_definition = (
-        await page_routes.get_page_definition(
+        await page_routes_core.get_page_definition(
             page_id=page_id, auth=auth, context=context, **context_kwargs
         )
     ).response

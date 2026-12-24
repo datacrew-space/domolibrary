@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["DomoLineageLink_Page", "DomoLineage_Page"]
+__all__ = ["DomoLineage_Page"]
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -10,15 +10,17 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
-from ...utils.logging import get_colored_logger
-from ..DomoCard.lineage import DomoLineageLink_Card
+from ...utils.logging.colored_logger import get_colored_logger
 from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
-    register_lineage_link,
+)
+from ..subentity.lineage.links import (
+    DomoLineageLink_Card,
+    DomoLineageLink_Publication,
 )
 
 logger = get_colored_logger()
@@ -172,8 +174,6 @@ class DomoLineage_Page(DomoLineage):
         A page's downstream dependents are publications that include this page.
         Also includes any datacenter API results.
         """
-        from ..DomoEverywhere.lineage import DomoLineageLink_Publication
-
         context = RouteContext.build_context(
             context=context,
             session=session,
@@ -295,29 +295,3 @@ class DomoLineage_Page(DomoLineage):
         self.cards = cards
         # Return lineage without mutating self.lineage (will be cached by get() at the end)
         return lineage
-
-
-@register_lineage_link("PAGE")
-@dataclass
-class DomoLineageLink_Page(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """Get the entity associated with this lineage link."""
-        from .core import DomoPage
-
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await DomoPage.get_by_id(
-            page_id=self.id,
-            auth=self.auth,
-            context=context,
-        )

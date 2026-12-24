@@ -1,19 +1,10 @@
 """DomoUser module for managing Domo users."""
 
 __all__ = [
-    "DeleteUserError",
     "DomoUser",
     "DomoUser_NoSearchError",
     "DomoUsers",
-    "DownloadAvatar_Error",
-    "ResetPasswordPasswordUsedError",
-    "SearchUserNotFoundError",
-    "UserAttributes_CRUD_Error",
-    "UserAttributes_GET_Error",
-    "UserSharing_Error",
-    "User_CRUD_Error",
     # User Route Exceptions
-    "User_GET_Error",
     "domo_default_img",
 ]
 
@@ -23,29 +14,23 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 import httpx
+from PIL import Image
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.entities import DomoEntity, DomoManager
 from ..base.exceptions import ClassError, DomoError
 from ..client.context import RouteContext
 from ..client.response import ResponseGetData
-from ..routes import user as user_routes
 from ..routes.instance_config import sso as sso_routes
-from ..routes.user import UserProperty
+from ..routes.user import core as user_routes_core
+from ..routes.user import properties as user_routes_properties
 from ..routes.user.exceptions import (
-    DeleteUserError,
-    DownloadAvatar_Error,
-    ResetPasswordPasswordUsedError,
     SearchUserNotFoundError,
-    User_CRUD_Error,
-    User_GET_Error,
-    UserAttributes_CRUD_Error,
-    UserAttributes_GET_Error,
-    UserSharing_Error,
 )
+from ..routes.user.properties import UserProperty
 from ..utils.convert import convert_epoch_millisecond_to_datetime, is_valid_email
-from ..utils.images import Image, ImageUtils, are_same_image
-from ..utils.logging import get_colored_logger, log_call
+from ..utils.images import ImageUtils, are_same_image
+from ..utils.logging.colored_logger import get_colored_logger, log_call
 
 # User route exceptions are now imported from ..routes.user.exceptions
 
@@ -126,6 +111,8 @@ class DomoUser(DomoEntity):
     ApiClients: Any | None = None  # DomoApiClients
 
     def __post_init__(self):
+        # Local import: DomoInstanceConfig.api_client imports DomoUser, so a module-level
+        # import here closes a DomoUser <-> DomoInstanceConfig cycle.
         from .DomoInstanceConfig.api_client import ApiClients
 
         self.id = str(self.id)
@@ -195,6 +182,8 @@ class DomoUser(DomoEntity):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
+        # Local import: DomoInstanceConfig.role imports DomoUser, so a module-level
+        # import here closes a DomoUser <-> DomoInstanceConfig cycle.
         from .DomoInstanceConfig.role import DomoRole
 
         context = RouteContext.build_context(
@@ -252,7 +241,7 @@ class DomoUser(DomoEntity):
             **context_kwargs,
         )
 
-        res = await user_routes.get_by_id(
+        res = await user_routes_core.get_by_id(
             auth=auth,
             user_id=user_id,
             context=context,
@@ -301,7 +290,7 @@ class DomoUser(DomoEntity):
             context=context, debug_api=debug_api, **context_kwargs
         )
 
-        res = await user_routes.download_avatar(
+        res = await user_routes_properties.download_avatar(
             auth=self.auth,
             user_id=self.id,
             pixels=pixels,
@@ -340,7 +329,7 @@ class DomoUser(DomoEntity):
             **context_kwargs,
         )
 
-        res = await user_routes.update_user(
+        res = await user_routes_properties.update_user(
             auth=auth,
             user_id=self.id,
             user_property_ls=property_ls,
@@ -373,7 +362,7 @@ class DomoUser(DomoEntity):
             context=context, debug_api=debug_api, **context_kwargs
         )
 
-        res = await user_routes.set_user_landing_page(
+        res = await user_routes_properties.set_user_landing_page(
             auth=auth or self.auth,
             page_id=page_id,
             user_id=self.id or id,
@@ -430,11 +419,13 @@ class DomoUser(DomoEntity):
         )
 
         if not role:
+            # Local import: DomoInstanceConfig.role imports DomoUser, so a module-level
+            # import here closes a DomoUser <-> DomoInstanceConfig cycle.
             from .DomoInstanceConfig.role import DomoRoles
 
             role = await DomoRoles(auth=auth).get_default_role(context=context)
 
-        res = await user_routes.create_user(
+        res = await user_routes_core.create_user(
             auth=auth,
             display_name=display_name,
             email_address=email_address,
@@ -480,7 +471,7 @@ class DomoUser(DomoEntity):
             **context_kwargs,
         )
 
-        res = await user_routes.delete_user(
+        res = await user_routes_core.delete_user(
             auth=self.auth,
             user_id=self.id,
             context=context,
@@ -507,7 +498,7 @@ class DomoUser(DomoEntity):
             **context_kwargs,
         )
 
-        res = await user_routes.reset_password(
+        res = await user_routes_properties.reset_password(
             auth=self.auth,
             user_id=self.id,
             new_password=new_password,
@@ -531,7 +522,7 @@ class DomoUser(DomoEntity):
         context: RouteContext | None = None,
     ):
         """request password reset email.  Note: does not require authentication."""
-        return await user_routes.request_password_reset(
+        return await user_routes_properties.request_password_reset(
             domo_instance=domo_instance,
             email=email,
             locale=locale,
@@ -561,7 +552,7 @@ class DomoUser(DomoEntity):
 
         avatar = ImageUtils.crop_square(avatar)
 
-        res = await user_routes.upload_avatar(
+        res = await user_routes_properties.upload_avatar(
             auth=self.auth,
             user_id=self.id,
             img_bytestr=ImageUtils.to_bytes(avatar),
@@ -598,7 +589,7 @@ class DomoUser(DomoEntity):
         res = "images are the same"
         if not are_same_image(domo_default_img, avatar):
             await logger.info(f"Updating avatar for user {self.id} ({self.name})")
-            res = await user_routes.upload_avatar(
+            res = await user_routes_properties.upload_avatar(
                 auth=self.auth,
                 user_id=self.id,
                 img_bytestr=ImageUtils.to_bytes(avatar),
@@ -681,6 +672,8 @@ class DomoUser(DomoEntity):
         Note : the values will be masked, raw text values can only be retrieved via the UI
         """
 
+        # Local import: DomoInstanceConfig.api_client imports DomoUser, so a module-level
+        # import here closes a DomoUser <-> DomoInstanceConfig cycle.
         from .DomoInstanceConfig.api_client import ApiClients
 
         context = RouteContext.build_context(
@@ -730,6 +723,8 @@ class DomoUser(DomoEntity):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
+        # Local import: DomoInstanceConfig.access_token imports DomoUser, so a module-level
+        # import here closes a DomoUser <-> DomoInstanceConfig cycle.
         from .DomoInstanceConfig import access_token as dmat
 
         context = RouteContext.build_context(
@@ -825,7 +820,7 @@ class DomoUsers(DomoManager):
             **kwargs,
         )
 
-        res = await user_routes.get_all_users(
+        res = await user_routes_core.get_all_users(
             auth=self.auth,
             context=context,
         )
@@ -860,7 +855,7 @@ class DomoUsers(DomoManager):
         emails = [email] if isinstance(email, str) else email
 
         try:
-            res = await user_routes.search_users_by_email(
+            res = await user_routes_core.search_users_by_email(
                 user_email_ls=emails,
                 auth=self.auth,
                 return_raw=return_raw,
@@ -916,7 +911,7 @@ class DomoUsers(DomoManager):
         res = None
 
         try:
-            res = await user_routes.search_users_by_id(
+            res = await user_routes_core.search_users_by_id(
                 return_raw=return_raw,
                 user_ids=user_ids,
                 auth=self.auth,
@@ -956,7 +951,7 @@ class DomoUsers(DomoManager):
             context=context, debug_api=debug_api, **context_kwargs
         )
 
-        res = await user_routes.search_virtual_user_by_subscriber_instance(
+        res = await user_routes_core.search_virtual_user_by_subscriber_instance(
             auth=self.auth,
             subscriber_instance_ls=subscriber_instance_ls,
             context=context,
@@ -1030,15 +1025,16 @@ class DomoUsers(DomoManager):
             property_ls = []
             if display_name:
                 property_ls.append(
-                    user_routes.UserProperty(
-                        user_routes.UserProperty_Type.display_name, display_name
+                    user_routes_properties.UserProperty(
+                        user_routes_properties.UserProperty_Type.display_name,
+                        display_name,
                     )
                 )
 
             if role and hasattr(role, "id") and role.id:
                 property_ls.append(
-                    user_routes.UserProperty(
-                        user_routes.UserProperty_Type.role_id, role.id
+                    user_routes_properties.UserProperty(
+                        user_routes_properties.UserProperty_Type.role_id, role.id
                     )
                 )
 

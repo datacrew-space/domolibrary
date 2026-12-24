@@ -24,7 +24,7 @@ function or entity class:
 ```python
 import asyncio
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.routes.access_token import get_access_tokens
 
 
@@ -84,8 +84,10 @@ predates a route wrapper for its endpoints).
   `domolibrary.base.exceptions.RouteError` named after the module and HTTP
   method family, e.g. `AccessToken_GET_Error`, `Jupyter_CRUD_Error`.
 - **Import from subpackages, not the package root** — e.g.
-  `from domolibrary.auth import DomoTokenAuth`. The root re-exports only
+  `from domolibrary.auth.token import DomoTokenAuth`. The root re-exports only
   `__version__`, `entities`, and `exceptions`.
+  Importing it also loads the entity classes that lineage traverses (see
+  `domolibrary.classes.lineage_entities`).
 - **Session reuse is on by default** — one pooled `httpx.AsyncClient` per
   auth object amortizes TCP/TLS handshakes across calls (opt out with
   `RouteContext(reuse_session=False)`; response *caching* is separate and
@@ -122,6 +124,12 @@ import tomllib
 from importlib import metadata
 from pathlib import Path
 
+from .base import entities, exceptions
+from .classes import lineage_entities
+
+# Imported only to register its classes, so no name is kept here.
+del lineage_entities
+
 pyproject_path = Path(__file__).parent.parent.parent / "pyproject.toml"
 try:
     if pyproject_path.exists():
@@ -139,8 +147,6 @@ except (
     # Silently fall back to "unknown" if version cannot be determined
     # (async logging not available at module initialization level)
     __version__ = "unknown"
-
-from .base import entities, exceptions
 
 # Define what gets imported with "from domolibrary import *"
 __all__ = [

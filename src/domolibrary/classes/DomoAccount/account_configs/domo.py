@@ -4,8 +4,8 @@ import contextlib
 import json
 from dataclasses import dataclass, field
 
-from ..config import register_account_config
 from ._base import DomoAccount_Config
+from ._registry import register_account_config
 
 __all__ = [
     "DomoAccount_Config_AbstractCredential",
@@ -70,7 +70,7 @@ class DomoAccount_Config_DatasetCopy(DomoAccount_Config):
     is_oauth: bool = False
 
     domo_instance: str = None
-    access_token: str = field(repr=False, default=None)  # pragma: allowlist secret
+    access_token: str = field(repr=False, default=None)
 
     _field_map: dict = field(
         default_factory=lambda: {

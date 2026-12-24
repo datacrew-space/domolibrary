@@ -11,13 +11,17 @@ Behaviour pinned here was established live against sandbox-instance on
 
 from __future__ import annotations
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import enterprise_apps as ea
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 # Shaped like a real response: `role` is the user's instance role.
 _OWNERS = [
@@ -51,19 +55,6 @@ async def test_get_design_owners_requests_the_owners_part(monkeypatch):
     assert calls[0]["method"].upper() == "GET"
     assert calls[0]["params"]["parts"] == "owners"
     assert res.response == _OWNERS
-
-
-@pytest.mark.asyncio
-async def test_get_design_permissions_is_a_deprecated_alias(monkeypatch):
-    """Public name — must keep working, and must say it is going away."""
-    calls: list = []
-    monkeypatch.setattr(gd, "get_data", _fake(calls, response={"owners": _OWNERS}))
-
-    with pytest.deprecated_call():
-        res = await ea.get_design_permissions(design_id="d1", auth=token_auth)
-
-    assert res.response == _OWNERS
-    assert calls[0]["params"]["parts"] == "owners"
 
 
 # --- add_design_admin --------------------------------------------------------

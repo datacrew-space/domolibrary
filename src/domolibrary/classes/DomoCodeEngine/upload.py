@@ -1,12 +1,12 @@
 """CodeEngine Upload Route Functions.
 
-This module provides route functions for uploading Python code to CodeEngine packages.
+This module provides a function for uploading Python code to CodeEngine packages.
 
 Functions:
     upload_package_version: Upload Python code to a CodeEngine package
 
 Example:
-    >>> from domolibrary.routes.codeengine import upload_package_version
+    >>> from domolibrary.classes.DomoCodeEngine.upload import upload_package_version
     >>> result = await upload_package_version(
     ...     auth=auth,
     ...     package_id="688afd22-6830-4a5f-be0c-9a62d1c19ed0",
@@ -16,20 +16,19 @@ Example:
 
 from __future__ import annotations
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import DomoError
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
-from .exceptions import CodeEngine_CRUD_Error
+from ...routes.codeengine.exceptions import CodeEngine_CRUD_Error
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
+from .CodeEngine import DomoCodeEngine_Package
 
 __all__ = [
     "upload_package_version",
@@ -87,7 +86,7 @@ async def upload_package_version(
         CodeEngine_CRUD_Error: If validation fails or deployment fails
 
     Example:
-        >>> from domolibrary.auth import DomoTokenAuth
+        >>> from domolibrary.auth.token import DomoTokenAuth
         >>> auth = DomoTokenAuth(
         ...     domo_instance="mycompany",
         ...     domo_access_token="your-token"
@@ -125,9 +124,6 @@ async def upload_package_version(
             entity_id=package_id,
             message="code is required and cannot be empty",
         )
-
-    # Import here to avoid circular imports
-    from ...classes.DomoCodeEngine.CodeEngine import DomoCodeEngine_Package
 
     # Get package instance and deploy
     package = await DomoCodeEngine_Package.get_by_id(

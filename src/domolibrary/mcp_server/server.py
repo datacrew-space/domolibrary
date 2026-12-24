@@ -11,7 +11,7 @@ from fastmcp import FastMCP
 from fastmcp.tools import Tool
 from mcp.types import ToolAnnotations
 
-from ..classes.DomoGroup import DomoGroup
+from ..classes.DomoGroup.core import DomoGroup
 from ..classes.DomoInstanceConfig.role import DomoRole
 from ..classes.DomoUser import DomoUser
 from .disclosure import (

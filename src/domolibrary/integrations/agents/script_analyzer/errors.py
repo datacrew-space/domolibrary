@@ -10,8 +10,8 @@ __all__ = ["MissingExtraError", "ScriptAnalysisError"]
 class ScriptAnalysisError(DomoError):
     """The script analyzer graph failed while analysing a script.
 
-    Raised with the original exception chained as `__cause__`, so a failure in any
-    graph node reaches the caller instead of being replaced by a different result.
+    Raised for a `SyntaxError` or `ValueError` from a graph node, with the original
+    exception chained as `__cause__`. Other errors propagate unwrapped.
     """
 
 

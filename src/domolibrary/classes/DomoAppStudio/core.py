@@ -7,17 +7,32 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
+from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...routes import appstudio as appstudio_routes
 from ...utils import (
     DictDot as util_dd,
+)
+from ...utils import (
     chunk_execution as dmce,
 )
 from .. import DomoUser as dmdu
-from ..subentity.lineage import DomoLineage
+from ..DomoGroup import core as dmg
+from ..subentity.lineage.base import DomoLineage
+from ..subentity.lineage.federation_context import FederationContext
+from . import lineage
 from .definition import DomoAppStudio_DefinitionManager, DomoAppStudio_ViewsManager
+from .style_presets import get_preset_by_name
+from .styling_optimizer import optimize_app
+
+# Imported only to register its classes, so no name is kept here.
+del lineage
+
+
+class DomoAppStudio_GetError(ClassError):
+    """The API refused a request for AppStudio data."""
 
 
 @dataclass
@@ -105,12 +120,12 @@ class DomoAppStudio(DomoEntity_w_Lineage):
         subscription = None
         if check_if_published and (parent_auth_retrieval_fn or parent_auth):
             # Create a retrieval function from parent_auth if only parent_auth was provided
+            def parent_auth_for(_domain, **_kwargs):
+                return parent_auth
+
             effective_retrieval_fn = parent_auth_retrieval_fn
             if not effective_retrieval_fn and parent_auth:
-                effective_retrieval_fn = lambda _domain: parent_auth  # noqa: E731
-
-            # Local import to avoid circular dependency
-            from ..subentity.lineage.federation_context import FederationContext
+                effective_retrieval_fn = parent_auth_for
 
             probe = FederationContext.from_entity_id(
                 auth=auth,
@@ -176,8 +191,6 @@ class DomoAppStudio(DomoEntity_w_Lineage):
     ):
         if not owners or len(owners) == 0:
             return []
-
-        from ..DomoGroup import core as dmg
 
         domo_groups = []
         domo_users = []
@@ -285,9 +298,9 @@ class DomoAppStudio(DomoEntity_w_Lineage):
             return res
 
         if not res.is_success:
-            raise Exception("error getting access list")
-
-        from ..DomoGroup import core as dmg
+            raise DomoAppStudio_GetError(
+                cls_instance=self, message="error getting access list"
+            )
 
         s = {
             # "explicit_shared_user_count": res.response.get("explicitSharedUserCount"),
@@ -371,8 +384,6 @@ class DomoAppStudio(DomoEntity_w_Lineage):
         Returns:
             The updated AppStudioDefinition.
         """
-        from .styling_optimizer import get_preset_by_name, optimize_app
-
         context = RouteContext.build_context(context=context, **context_kwargs)
         preset = get_preset_by_name(preset_name)
 
@@ -447,7 +458,9 @@ class DomoAppStudios:
                 return res
 
             if not res.is_success:
-                raise Exception("unable to retrieve appstudios")
+                raise DomoAppStudio_GetError(
+                    cls=cls, message="unable to retrieve appstudios"
+                )
 
             return await dmce.gather_with_concurrency(
                 n=60,

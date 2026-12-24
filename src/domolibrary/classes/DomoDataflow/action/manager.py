@@ -13,14 +13,49 @@ from typing import Any
 
 import httpx
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....client.context import RouteContext
-from ...subentity import ColumnRelationship
-from ....integrations.graphs.mermaid import MermaidERDiagram
+from ....integrations.graphs.mermaid.column_relationship_erd_converter import (
+    ColumnRelationshipERConverter,
+)
+from ....integrations.graphs.mermaid.mermaid_erd import MermaidERDiagram
+from ....routes.dataflow import core as dataflow_routes_core
+from ...subentity.column_relationship import ColumnRelationship
 from ..protocols import DomoDataflowProtocol
+from . import (
+    aggregate,
+    ai_services,
+    combine,
+    data_science,
+    datasets,
+    dates_numbers,
+    pivot,
+    scripting,
+    text,
+    utility,
+)
+from . import (
+    filter as filter_actions,
+)
 from .base import DomoDataflow_Action_Base
-from .sql_converter import convert_entire_workflow_to_sql_tiles
+from .sql_converter import _topo_sort_actions, convert_entire_workflow_to_sql_tiles
 from .sql_recommendations import RecommendationSet
+
+# Importing the action modules runs their @register_action_type decorators, which
+# fill the registry that `DomoDataflow_Action_Base.from_dict` dispatches on.
+_ACTION_MODULES = (
+    aggregate,
+    ai_services,
+    combine,
+    data_science,
+    datasets,
+    dates_numbers,
+    filter_actions,
+    pivot,
+    scripting,
+    text,
+    utility,
+)
 
 __all__ = ["DomoDataflow_Actions"]
 
@@ -112,9 +147,7 @@ class DomoDataflow_Actions:
             )
         else:
             # Fallback: directly fetch and update raw
-            from ....routes import dataflow as dataflow_routes
-
-            res = await dataflow_routes.get_dataflow_by_id(
+            res = await dataflow_routes_core.get_dataflow_by_id(
                 auth=self.auth,
                 dataflow_id=self.dataflow_id,
                 context=context,
@@ -170,8 +203,6 @@ class DomoDataflow_Actions:
             >>> for action in dataflow.Actions.topo_sorted:
             ...     print(action.name)
         """
-        from .sql_converter import _topo_sort_actions
-
         return _topo_sort_actions(self.actions)
 
     @property
@@ -500,8 +531,6 @@ class DomoDataflow_Actions:
             ...     trace_from_column="Revenue",
             ... )
         """
-        from ....integrations.graphs.mermaid import ColumnRelationshipERConverter
-
         rels = self.column_relationships
         entity_names = {a.id: a.name or a.id for a in self.actions}
         diagram_title = title or getattr(self, "_dataflow_name", None)

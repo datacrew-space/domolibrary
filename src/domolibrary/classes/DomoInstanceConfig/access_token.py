@@ -7,14 +7,17 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...client.context import RouteContext
 from ...routes import access_token as access_token_routes
 from ...utils import (
     chunk_execution as dmce,
+)
+from ...utils import (
     convert as dmcv,
 )
+from ..DomoUser import DomoUser
 
 
 @dataclass(eq=False)
@@ -64,8 +67,6 @@ class DomoAccessToken(DomoEntity):
 
     @staticmethod
     async def _get_owner(owner_id, auth: DomoAuth):
-        from ..DomoUser import DomoUser
-
         return await DomoUser.get_by_id(auth=auth, id=owner_id)
 
     @classmethod

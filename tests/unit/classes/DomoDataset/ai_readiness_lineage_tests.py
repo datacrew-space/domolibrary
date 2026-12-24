@@ -25,7 +25,6 @@ from domolibrary.classes.DomoDataset.ai_readiness_lineage import (
     generate_lineage_report,
 )
 
-
 # ============================================================================
 # LineageEntityInfo Tests
 # ============================================================================
@@ -482,11 +481,13 @@ class TestGenerateLineageReport:
 
         with (
             patch(
-                "domolibrary.classes.DomoDataset.ai_readiness_lineage.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 side_effect=[mock_upstream_response, mock_downstream_response],
             ),
-            patch("domolibrary.classes.DomoDataset.core.DomoDataset") as MockDataset,
+            patch(
+                "domolibrary.classes.DomoDataset.ai_readiness_lineage.DomoDataset"
+            ) as MockDataset,
         ):
             MockDataset.get_by_id = AsyncMock(return_value=mock_dataset)
 
@@ -516,7 +517,7 @@ class TestGenerateLineageReport:
 
             with (
                 patch(
-                    "domolibrary.classes.subentity.lineage.lineage_link._get_lineage_link_class"
+                    "domolibrary.classes.DomoDataset.ai_readiness_lineage._get_lineage_link_class"
                 ) as mock_get_link_cls,
                 patch(
                     "domolibrary.classes.DomoDataset.ai_readiness_lineage.dmce.gather_with_concurrency",
@@ -562,11 +563,13 @@ class TestGenerateLineageReport:
 
         with (
             patch(
-                "domolibrary.classes.DomoDataset.ai_readiness_lineage.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 return_value=mock_upstream_response,
             ),
-            patch("domolibrary.classes.DomoDataset.core.DomoDataset") as MockDataset,
+            patch(
+                "domolibrary.classes.DomoDataset.ai_readiness_lineage.DomoDataset"
+            ) as MockDataset,
             patch(
                 "domolibrary.classes.DomoDataset.ai_readiness_lineage.dmce.gather_with_concurrency",
                 new_callable=AsyncMock,
@@ -703,7 +706,9 @@ class TestAutoFillLineageContext:
                 new_callable=AsyncMock,
                 return_value=mock_report,
             ),
-            patch("domolibrary.classes.DomoDataset.core.DomoDataset") as MockDataset,
+            patch(
+                "domolibrary.classes.DomoDataset.ai_readiness_lineage.DomoDataset"
+            ) as MockDataset,
         ):
             MockDataset.get_by_id = AsyncMock(return_value=mock_dataset)
 
@@ -753,7 +758,9 @@ class TestAutoFillLineageContext:
                 new_callable=AsyncMock,
                 return_value=mock_report,
             ),
-            patch("domolibrary.classes.DomoDataset.core.DomoDataset") as MockDataset,
+            patch(
+                "domolibrary.classes.DomoDataset.ai_readiness_lineage.DomoDataset"
+            ) as MockDataset,
         ):
             MockDataset.get_by_id = AsyncMock(return_value=mock_dataset)
 
@@ -774,20 +781,16 @@ class TestAutoFillLineageContext:
 
 
 # ============================================================================
-# DomoDataset_AI_Readiness.populate_from_lineage Tests
+# DomoDataset_AI_Readiness.apply_lineage_report Tests
 # ============================================================================
 
 
-class TestPopulateFromLineage:
-    """Tests for the populate_from_lineage convenience method.
-
-    The generate_lineage_report import is done inside the method body,
-    so we patch it at the source: domolibrary.classes.DomoDataset.ai_readiness_lineage.generate_lineage_report
-    """
+class TestApplyLineageReport:
+    """Tests for the apply_lineage_report method."""
 
     @pytest.mark.asyncio
-    async def test_populate_from_lineage(self):
-        """Test the populate_from_lineage method on DomoDataset_AI_Readiness."""
+    async def test_apply_lineage_report(self):
+        """Test the apply_lineage_report method on DomoDataset_AI_Readiness."""
         mock_auth = MagicMock()
         mock_auth.domo_instance = "test"
 
@@ -810,11 +813,6 @@ class TestPopulateFromLineage:
         )
 
         with (
-            patch(
-                "domolibrary.classes.DomoDataset.ai_readiness_lineage.generate_lineage_report",
-                new_callable=AsyncMock,
-                return_value=mock_report,
-            ),
             patch.object(
                 ai_readiness,
                 "update",
@@ -822,7 +820,7 @@ class TestPopulateFromLineage:
                 return_value=ai_readiness,
             ),
         ):
-            result = await ai_readiness.populate_from_lineage(max_depth=3)
+            result = await ai_readiness.apply_lineage_report(mock_report)
 
             # Should return self
             assert result is ai_readiness
@@ -830,8 +828,8 @@ class TestPopulateFromLineage:
             ai_readiness.update.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_populate_from_lineage_no_existing_description(self):
-        """Test populate_from_lineage when description is None."""
+    async def test_apply_lineage_report_no_existing_description(self):
+        """Test apply_lineage_report when description is None."""
         mock_auth = MagicMock()
         mock_auth.domo_instance = "test"
 
@@ -852,11 +850,6 @@ class TestPopulateFromLineage:
         )
 
         with (
-            patch(
-                "domolibrary.classes.DomoDataset.ai_readiness_lineage.generate_lineage_report",
-                new_callable=AsyncMock,
-                return_value=mock_report,
-            ),
             patch.object(
                 ai_readiness,
                 "update",
@@ -864,7 +857,7 @@ class TestPopulateFromLineage:
                 return_value=ai_readiness,
             ),
         ):
-            await ai_readiness.populate_from_lineage(max_depth=5)
+            await ai_readiness.apply_lineage_report(mock_report)
 
             # The update should have been called with just the lineage description
             update_call = ai_readiness.update.call_args

@@ -10,14 +10,13 @@ import subprocess
 import pytest
 
 import domolibrary.auth.infisical as infisical_module
-from domolibrary.auth import (
+from domolibrary.auth.infisical import (
     InfisicalCliError,
     InfisicalCliNotFoundError,
     InfisicalNotLoggedInError,
-    SecretNotFoundError,
-    get_secret,
     infisical_provider,
 )
+from domolibrary.auth.secrets_provider import SecretNotFoundError, get_secret
 from domolibrary.base.exceptions import AuthError
 
 FAKE_VALUE = "fake-value-not-real"
@@ -108,7 +107,8 @@ def test_secret_the_cli_does_not_have_is_not_found(repo):
     with pytest.raises(SecretNotFoundError) as excinfo:
         get_secret("DOMO_TOKEN", provider=provider_over(cli))
 
-    assert excinfo.value.secret_name == "DOMO_TOKEN"
+    missing_name = excinfo.value.secret_name
+    assert missing_name == "DOMO_TOKEN"
     assert "infisical_provider" in excinfo.value.provider_name
 
 

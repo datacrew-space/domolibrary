@@ -18,14 +18,15 @@ Environment Variables Required:
 import os
 
 import pytest
+from dotenv import load_dotenv
+
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.classes.DomoAccount.account_oauth import (
     DomoAccount_OAuth,
     DomoAccountOAuth_Config_SnowflakeOauth,
     OAuthConfig,
 )
-from domolibrary.auth import DomoTokenAuth
 from domolibrary.routes.account.exceptions import AccountNoMatchError
-from dotenv import load_dotenv
 
 load_dotenv()
 

@@ -8,9 +8,12 @@ transfer_to_user without making real API calls.
 from unittest.mock import MagicMock, patch
 
 import pytest
+
 from domolibrary.classes.DomoAlert import DomoAlert, DomoAlerts
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import alerts as alert_routes
+from domolibrary.routes.alerts import core as alert_routes_core
+from domolibrary.routes.alerts import ownership as alert_routes_ownership
 
 # ---------------------------------------------------------------------------
 # Shared fixtures
@@ -92,7 +95,7 @@ async def test_get_by_id_returns_entity(mock_auth, alert_dict):
     """get_by_id must delegate to the get_alert route and return a DomoAlert."""
     res = _make_res(is_success=True, response=alert_dict)
 
-    with patch.object(alert_routes, "get_alert", return_value=res) as mock_get:
+    with patch.object(alert_routes_core, "get_alert", return_value=res) as mock_get:
         alert = await DomoAlert.get_by_id(auth=mock_auth, alert_id=42)
 
         mock_get.assert_called_once()
@@ -108,7 +111,7 @@ async def test_get_by_id_return_raw(mock_auth, alert_dict):
     """get_by_id with return_raw=True returns ResponseGetData."""
     res = _make_res(is_success=True, response=alert_dict)
 
-    with patch.object(alert_routes, "get_alert", return_value=res):
+    with patch.object(alert_routes_core, "get_alert", return_value=res):
         raw = await DomoAlert.get_by_id(auth=mock_auth, alert_id=42, return_raw=True)
 
     assert isinstance(raw, ResponseGetData)
@@ -127,7 +130,7 @@ async def test_update_owner_delegates_to_route(mock_auth, alert_dict):
     res = _make_res(is_success=True, response=None)
 
     with patch.object(
-        alert_routes, "update_alert_owner", return_value=res
+        alert_routes_ownership, "update_alert_owner", return_value=res
     ) as mock_update:
         returned = await alert.update_owner(to_user_id=77)
 
@@ -154,7 +157,7 @@ async def test_domoalerts_get_returns_list(mock_auth):
     ]
     res = _make_res(is_success=True, response=alerts_data)
 
-    with patch.object(alert_routes, "list_alerts", return_value=res):
+    with patch.object(alert_routes_core, "list_alerts", return_value=res):
         manager = DomoAlerts(auth=mock_auth)
         result = await manager.get()
 
@@ -167,7 +170,7 @@ async def test_domoalerts_get_returns_list(mock_auth):
 async def test_domoalerts_transfer_to_user(mock_auth):
     """DomoAlerts.transfer_to_user must delegate to the transfer_alerts route."""
     with patch.object(
-        alert_routes, "transfer_alerts", return_value=[]
+        alert_routes_ownership, "transfer_alerts", return_value=[]
     ) as mock_transfer:
         manager = DomoAlerts(auth=mock_auth)
         await manager.transfer_to_user(from_user_id=5, to_user_id=99)

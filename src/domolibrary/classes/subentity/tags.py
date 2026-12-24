@@ -10,7 +10,8 @@ import httpx
 from ...base.entities import DomoSubEntity
 from ...base.exceptions import ClassError as dmde_ClassError
 from ...client.context import RouteContext
-from ...routes import dataset as dataset_routes
+from ...routes.dataset import core as dataset_routes_core
+from ...routes.dataset import schema as dataset_routes_schema
 
 
 class DomoTags_SetTagsError(dmde_ClassError):
@@ -44,7 +45,7 @@ class DomoTags(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await dataset_routes.get_dataset_by_id(
+        res = await dataset_routes_core.get_dataset_by_id(
             dataset_id=self.parent.id,
             auth=self.parent.auth,
             context=context,
@@ -72,7 +73,7 @@ class DomoTags(DomoSubEntity):
             **context_kwargs,
         )
 
-        await dataset_routes.set_dataset_tags(
+        await dataset_routes_schema.set_dataset_tags(
             auth=self.parent.auth,
             tag_ls=self.tags,
             dataset_id=self.parent.id,

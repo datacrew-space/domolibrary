@@ -1,7 +1,10 @@
 """Test DomoCard_DatasetsManager.get() method works correctly"""
 
-import domolibrary.classes.DomoCard as dmdc
 import domolibrary.auth as dmda
+import domolibrary.classes.DomoCard as dmdc
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCard import card_default as dmdc_card_default
+from domolibrary.classes.DomoCard import core as dmdc_core
 
 
 def test_card_datasets_get_caching():
@@ -12,24 +15,19 @@ def test_card_datasets_get_caching():
     print("=" * 80)
 
     # Create mock auth
-    mock_auth = dmda.DomoTokenAuth(
+    mock_auth = dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 
     # Create a card
-    card = dmdc.DomoCard(
+    card = dmdc_core.DomoCard(
         id="card-123", auth=mock_auth, title="Test Card", raw={"datasources": []}
     )
-
-    # Verify datasets property returns from manager
-    assert hasattr(card, "datasets"), "Card should have datasets property"
-    assert card.datasets == [], "Should return empty list initially"
 
     # Verify manager has datasets field
     assert hasattr(card.Datasets, "datasets"), "Manager should have datasets field"
     assert card.Datasets.datasets == [], "Manager datasets should be empty initially"
 
-    print("✓ Card.datasets property works")
     print("✓ DomoCard_DatasetsManager.datasets field exists")
     print("✓ Both return empty list initially")
 
@@ -37,12 +35,10 @@ def test_card_datasets_get_caching():
     mock_dataset = type("MockDataset", (), {"id": "ds-1", "name": "Test Dataset"})()
     card.Datasets.datasets = [mock_dataset]
 
-    # Verify card.datasets reflects the change
-    assert len(card.datasets) == 1, "Should have 1 dataset"
-    assert card.datasets[0].id == "ds-1", "Should be the mock dataset"
+    assert len(card.Datasets.datasets) == 1, "Should have 1 dataset"
+    assert card.Datasets.datasets[0].id == "ds-1", "Should be the mock dataset"
 
     print("✓ Manager datasets can be set")
-    print("✓ Card.datasets property reflects manager datasets")
 
     print("\n" + "=" * 80)
     print("✓ All caching tests passed!")
@@ -57,7 +53,7 @@ def test_cardmanager_fields():
     print("=" * 80)
 
     # Check dataclass fields
-    fields = dmdc.DomoCard_DatasetsManager.__dataclass_fields__
+    fields = dmdc_card_default.DomoCard_DatasetsManager.__dataclass_fields__
 
     required_fields = ["parent", "auth", "datasets"]
     for field_name in required_fields:

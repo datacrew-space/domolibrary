@@ -1,20 +1,15 @@
 """Quick test runner for allowlist tests"""
 
 import os
-import sys
-from pathlib import Path
-
-# Add project to path
-project_root = Path(__file__).parent
-sys.path.insert(0, str(project_root / "src"))
 
 # Set dummy env vars if not set
 os.environ.setdefault("DOMO_INSTANCE", "test-instance")
 os.environ.setdefault("DOMO_ACCESS_TOKEN", "test-token")
 
-# Import after path is set
 import domolibrary.auth as dmda
 import domolibrary.classes.DomoInstanceConfig.allowlist as allowlist_module
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import DomoError
 
 print("=" * 60)
 print("TESTING: tests/classes/DomoPage/allowlist.py")
@@ -45,7 +40,7 @@ try:
     except ValueError:
         print("   ✅ Invalid IP raises ValueError: PASSED")
 
-except Exception as e:
+except (DomoError, AssertionError) as e:
     print(f"   ❌ FAILED: {e}")
     import traceback
 
@@ -54,12 +49,12 @@ except Exception as e:
 # Test 3: Authentication setup
 print("\n📋 Test 3: Authentication setup")
 try:
-    token_auth = dmda.DomoTokenAuth(
+    token_auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )
     print(f"   ✅ DomoTokenAuth created: {token_auth.domo_instance}")
-except Exception as e:
+except (DomoError, AssertionError) as e:
     print(f"   ❌ FAILED: {e}")
 
 # Test 4: DomoAllowlist instantiation
@@ -68,7 +63,7 @@ try:
     dmal = allowlist_module.DomoAllowlist(auth=token_auth)
     print("   ✅ DomoAllowlist created")
     print(f"   Instance: {dmal.auth.domo_instance}")
-except Exception as e:
+except (DomoError, AssertionError) as e:
     print(f"   ❌ FAILED: {e}")
 
 # Test 5: display_url property
@@ -80,7 +75,7 @@ try:
     assert token_auth.domo_instance in url, "URL should contain instance name"
     assert "admin/security" in url, "URL should point to security settings"
     print(f"   ✅ display_url: {url}")
-except Exception as e:
+except (DomoError, AssertionError) as e:
     print(f"   ❌ FAILED: {e}")
 
 # Test 6: from_dict method
@@ -96,7 +91,7 @@ try:
     print("   ✅ from_dict works correctly")
     print(f"   Allowlist: {dmal.allowlist}")
     print(f"   Filter enabled: {dmal.is_filter_all_traffic_enabled}")
-except Exception as e:
+except (DomoError, AssertionError) as e:
     print(f"   ❌ FAILED: {e}")
     import traceback
 

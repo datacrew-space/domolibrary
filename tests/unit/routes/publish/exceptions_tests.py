@@ -4,7 +4,7 @@ import pytest
 
 import domolibrary.base.exceptions as dmde
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes.publish import (
+from domolibrary.routes.publish.exceptions import (
     CRUD_Publish_Error,
     GET_Publish_Error,
     GET_PublishContent_Error,

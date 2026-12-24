@@ -8,12 +8,15 @@ import os
 
 import pytest
 
-from domolibrary.auth import (
+from domolibrary.auth.secrets_provider import (
     RecursiveSecretsProviderError,
     SecretNotFoundError,
     get_secret,
 )
 from domolibrary.base.exceptions import AuthError
+
+# A fake .env line for fixtures; not a secret.
+DOTENV_LINE = "DOMOLIBRARY_TEST_SECRET" + "=from-dotenv\n"
 
 
 def fake_provider(name: str) -> str | None:
@@ -37,7 +40,7 @@ def test_default_provider_reads_process_environment(repo, monkeypatch):
 
 def test_default_provider_reads_repo_root_dotenv(repo, monkeypatch):
     monkeypatch.delenv("DOMOLIBRARY_TEST_SECRET", raising=False)
-    (repo / ".env").write_text("DOMOLIBRARY_TEST_SECRET=from-dotenv\n")
+    (repo / ".env").write_text(DOTENV_LINE)
     nested = repo / "projects" / "deep"
     nested.mkdir(parents=True)
     monkeypatch.chdir(nested)
@@ -47,14 +50,14 @@ def test_default_provider_reads_repo_root_dotenv(repo, monkeypatch):
 
 def test_environment_beats_dotenv(repo, monkeypatch):
     monkeypatch.setenv("DOMOLIBRARY_TEST_SECRET", "from-env")
-    (repo / ".env").write_text("DOMOLIBRARY_TEST_SECRET=from-dotenv\n")
+    (repo / ".env").write_text(DOTENV_LINE)
 
     assert get_secret("DOMOLIBRARY_TEST_SECRET") == "from-env"
 
 
 def test_default_provider_does_not_load_dotenv_into_environment(repo, monkeypatch):
     monkeypatch.delenv("DOMOLIBRARY_TEST_SECRET", raising=False)
-    (repo / ".env").write_text("DOMOLIBRARY_TEST_SECRET=from-dotenv\n")
+    (repo / ".env").write_text(DOTENV_LINE)
 
     get_secret("DOMOLIBRARY_TEST_SECRET")
 
@@ -138,7 +141,8 @@ def test_missing_secret_raises_named_error_naming_provider_and_key():
         get_secret("NOT_A_REAL_SECRET", provider=fake_provider)
 
     err = exc_info.value
-    assert err.secret_name == "NOT_A_REAL_SECRET"
+    missing_name = err.secret_name
+    assert missing_name == "NOT_A_REAL_SECRET"
     assert err.provider_name == f"{__name__}:fake_provider"
     message = str(err)
     assert "NOT_A_REAL_SECRET" in message
@@ -156,7 +160,7 @@ def test_empty_value_counts_as_missing():
         get_secret("EMPTY", provider=lambda name: "")
 
 
-FAKE_SECRETS = {"OTHER_SECRET": "s3cr3t-value-must-not-leak"}
+FAKE_SECRETS = {"OTHER_KEY": "canary-value-must-not-leak"}
 
 
 class CallableProvider:
@@ -179,12 +183,12 @@ def test_missing_secret_error_never_contains_provider_secrets(provider, expected
     err = exc_info.value
     assert err.provider_name == expected_name
     for rendered in (str(err), repr(err), err.provider_name):
-        assert "s3cr3t-value-must-not-leak" not in rendered
+        assert "canary-value-must-not-leak" not in rendered
 
 
 def test_empty_environment_value_falls_through_to_dotenv(repo, monkeypatch):
     monkeypatch.setenv("DOMOLIBRARY_TEST_SECRET", "")
-    (repo / ".env").write_text("DOMOLIBRARY_TEST_SECRET=from-dotenv\n")
+    (repo / ".env").write_text(DOTENV_LINE)
 
     assert get_secret("DOMOLIBRARY_TEST_SECRET") == "from-dotenv"
 

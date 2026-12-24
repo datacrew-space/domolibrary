@@ -14,8 +14,8 @@ DataSet ID:
 import asyncio
 import os
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.routes import dataset as dataset_routes
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.routes.dataset import core as dataset_routes_core
 
 
 async def main():
@@ -23,7 +23,7 @@ async def main():
         domo_instance="mycompany",  # mycompany.domo.com
         domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
     )
-    res = await dataset_routes.get_dataset_by_id(
+    res = await dataset_routes_core.get_dataset_by_id(
         dataset_id="your-dataset-id", auth=auth
     )
     print(res.response["name"])

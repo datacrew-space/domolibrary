@@ -5,14 +5,16 @@ Tests entity creation and basic functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -28,13 +30,13 @@ async def test_token_auth_creation():
     child_token = os.environ.get("DOMO_CHILD_ACCESS_TOKEN")
 
     if parent_instance and parent_token:
-        parent_auth = dmda.DomoTokenAuth(
+        parent_auth = dmda_token.DomoTokenAuth(
             domo_instance=parent_instance, domo_access_token=parent_token
         )
         assert parent_auth.domo_instance == parent_instance
 
     if child_instance and child_token:
-        child_auth = dmda.DomoTokenAuth(
+        child_auth = dmda_token.DomoTokenAuth(
             domo_instance=child_instance, domo_access_token=child_token
         )
         assert child_auth.domo_instance == child_instance

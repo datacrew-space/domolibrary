@@ -29,15 +29,14 @@ __all__ = [
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
+from ...auth.base import DomoAuth
 from ...base.exceptions import RouteError
-from ...utils.logging import get_colored_logger
-from ..DomoCard.kpi_definition import ColumnRef
-
-if TYPE_CHECKING:
-    from ...auth import DomoAuth
-    from ...client.context import RouteContext
+from ...client.context import RouteContext
+from ...routes import beastmode as beastmode_routes
+from ...utils.logging.colored_logger import get_colored_logger
+from .formula import ColumnRef, Formula
 
 logger = get_colored_logger()
 
@@ -176,8 +175,6 @@ class BeastModeTemplate:
         Returns:
             Dict mapping template IDs to their resolved BeastModeTemplate instances.
         """
-        from ...routes import beastmode as beastmode_routes
-
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         refs = self.domo_beast_mode_refs
@@ -224,8 +221,6 @@ class BeastModeTemplate:
             resolved, ``resolved_formula`` will contain the human-readable
             expression with refs replaced by names.
         """
-        from ..DomoCard.kpi_definition import Formula
-
         resolved = None
         if self._resolved_refs:
             resolved = self.resolved_expression

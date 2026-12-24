@@ -1,9 +1,7 @@
 __all__ = [
     "DomoRepository",
     "DomoSandbox",
-    "Sandbox_CRUD_Error",
     # Sandbox Route Exceptions
-    "Sandbox_GET_Error",
 ]
 
 import datetime as dt
@@ -14,10 +12,10 @@ import dateutil.parser as dtut
 import httpx
 import pandas as pd
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage, DomoManager
-from ...client.context import RouteContext
 from ...client import response as rgd
+from ...client.context import RouteContext
 from ...models.sandbox import (
     CommitCreate,
     ContentMapping,
@@ -25,7 +23,6 @@ from ...models.sandbox import (
     RepositoryPermissionUpdate,
 )
 from ...routes import sandbox as sandbox_routes
-from ...routes.sandbox import Sandbox_CRUD_Error, Sandbox_GET_Error
 from .lineage import DomoLineage_Sandbox
 
 

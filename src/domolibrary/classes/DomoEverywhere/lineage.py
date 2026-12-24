@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 __all__ = [
-    "DomoLineageLink_Publication",
-    "DomoLineageLink_Subscription",
     "DomoLineage_Everywhere",
     "DomoLineage_Publication",
     "DomoLineage_Subscription",
@@ -18,72 +16,19 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
-    DomoLineage_Link,
     _get_lineage_link_class,
     _map_entity_type,
-    register_lineage_link,
 )
+from ..subentity.lineage.links import DomoLineageLink_Publication
 
 logger = get_colored_logger()
-
-
-@register_lineage_link("PUBLICATION")
-@dataclass
-class DomoLineageLink_Publication(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """Get the entity associated with this lineage link."""
-        from .core import DomoPublication
-
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await DomoPublication.get_by_id(
-            publication_id=self.id,
-            auth=self.auth,
-            context=context,
-        )
-
-
-@register_lineage_link("SUBSCRIPTION")
-@dataclass
-class DomoLineageLink_Subscription(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """Get the entity associated with this lineage link."""
-        from .core import DomoSubscription
-
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await DomoSubscription.get_by_id(
-            subscription_id=self.id,
-            auth=self.auth,
-            context=context,
-        )
 
 
 @dataclass
@@ -272,9 +217,7 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
 
         # Ensure content is loaded - if not already populated, refetch the publication
         if not self.parent.content:
-            from .core import DomoPublication
-
-            refreshed_pub = await DomoPublication.get_by_id(
+            refreshed_pub = await type(self.parent).get_by_id(
                 publication_id=self.parent.id,
                 auth=self.parent.auth,
                 context=context,
@@ -292,7 +235,8 @@ class DomoLineage_Publication(DomoLineage_Everywhere):
                     context=context,
                 )
                 for pc in self.parent.content
-                if pc
+                # A type with no entity class has no lineage to follow.
+                if pc and pc.entity is not None
             ],
             n=10,
         )
@@ -467,30 +411,44 @@ class DomoLineage_Subscription(DomoLineage_Everywhere):
                 )
 
                 link_type = _map_entity_type(publisher_entity.entity_type)
-                link_cls = _get_lineage_link_class(link_type)
-                publisher_entity_link = link_cls(
-                    auth=publisher_auth,
-                    id=str(publisher_entity.id),
-                    entity=publisher_entity,
-                    _type=None,
-                    dependencies=list(target_card_lineage),
-                    dependents=[],
+
+                # The entity's lineage already holds its own node, wired to its
+                # direct dependencies. Build one only if the API omitted it.
+                publisher_entity_link = next(
+                    (
+                        link
+                        for link in target_card_lineage
+                        if str(link.id) == str(publisher_entity.id)
+                        and link.type == link_type
+                    ),
+                    None,
                 )
+                if publisher_entity_link is None:
+                    link_cls = _get_lineage_link_class(link_type)
+                    publisher_entity_link = link_cls(
+                        auth=publisher_auth,
+                        id=str(publisher_entity.id),
+                        entity=publisher_entity,
+                        _type=None,
+                        dependencies=[],
+                        dependents=[],
+                    )
 
         # If we resolved a publisher entity, attach it to publication dependencies and lineage list
         if publisher_entity_link:
-            publication_link.dependencies = [
-                publisher_entity_link,
-                *list(publication_link.dependencies),
-            ]
+            # The publication's content can already include the publisher entity.
+            publication_link.dependencies = self._merge_lineage_links(
+                [publisher_entity_link], publication_link.dependencies
+            )
 
         # Return subscription → publication → publisher entity → publisher lineage
         # This represents the lineage CHAIN, not the federated children in subscriber
         # Federated entities are DOWNSTREAM (created by subscription) and not included here
-        self.lineage = [publication_link]
-        if publisher_entity_link:
-            self.lineage.append(publisher_entity_link)
-        self.lineage.extend(list(target_card_lineage))
+        self.lineage = self._merge_lineage_links(
+            [publication_link],
+            [publisher_entity_link] if publisher_entity_link else [],
+            target_card_lineage,
+        )
 
         # Properties (datasets, cards, pages) filter self.lineage by type automatically
         return list(self.lineage)

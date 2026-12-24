@@ -6,10 +6,10 @@ __all__ = ["DomoPageAccessController"]
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
-from ...routes import page as page_routes
 from ...routes.datacenter.core import ShareResource_Enum, share_resource
+from ...routes.page import access as page_routes_access
 from ..subentity.Relationships import (
     DomoAccessRelationshipController,
     EntityType,
@@ -104,7 +104,7 @@ class DomoPageAccessController(DomoAccessRelationshipController):
         """Get access list for the page as relationships."""
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await page_routes.get_page_access_list(
+        res = await page_routes_access.get_page_access_list(
             auth=self.auth,
             page_id=self.parent_id,
             is_expand_users=True,
@@ -162,7 +162,7 @@ class DomoPageAccessController(DomoAccessRelationshipController):
                 )
             )
 
-        owner_res = await page_routes.get_page_access_test(
+        owner_res = await page_routes_access.get_page_access_test(
             auth=self.auth,
             page_id=self.parent_id,
             context=context,
@@ -249,7 +249,7 @@ class DomoPageAccessController(DomoAccessRelationshipController):
         if not user_ids and not group_ids:
             raise ValueError("Must provide user or group identifiers to add owners")
 
-        res = await page_routes.add_page_owner(
+        res = await page_routes_access.add_page_owner(
             auth=self.auth,
             page_id_ls=[self.parent_id],
             group_id_ls=group_ids,

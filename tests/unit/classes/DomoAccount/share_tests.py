@@ -13,14 +13,19 @@ widened one.
 
 from __future__ import annotations
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoAccount import DomoAccount_Default, DomoAccount_OAuth
-from domolibrary.client.response import ResponseGetData
-from domolibrary.routes import account as account_routes
-from domolibrary.routes.account import AccountAccess, AccountAccess_v1
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoAccount.account_default import DomoAccount_Default
+from domolibrary.classes.DomoAccount.account_oauth import DomoAccount_OAuth
+from domolibrary.client.response import ResponseGetData
+from domolibrary.routes.account import access as account_routes_access
+from domolibrary.routes.account.access import AccountAccess, AccountAccess_v1
+
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 
 def _account():
@@ -42,7 +47,7 @@ def _capture(monkeypatch, target):
         calls.append(kwargs)
         return ResponseGetData(status=200, response={}, is_success=True)
 
-    monkeypatch.setattr(account_routes, target, fake)
+    monkeypatch.setattr(account_routes_access, target, fake)
     return calls
 
 
@@ -50,8 +55,8 @@ def _capture(monkeypatch, target):
 
 
 def test_the_symbols_the_old_code_imported_do_not_exist():
-    assert not hasattr(account_routes, "AccessLevel")
-    assert not hasattr(account_routes, "ShareAccount_AccessLevel")
+    assert not hasattr(account_routes_access, "AccessLevel")
+    assert not hasattr(account_routes_access, "ShareAccount_AccessLevel")
     assert not hasattr(AccountAccess.CAN_VIEW, "generate_payload")
 
 

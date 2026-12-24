@@ -7,7 +7,7 @@ import pytest
 
 _SCRIPT = (
     "import asyncio\n"
-    "from domolibrary.utils.logging import get_colored_logger\n"
+    "from domolibrary.utils.logging.colored_logger import get_colored_logger\n"
     "async def main():\n"
     "    log = get_colored_logger()\n"
     "    await log.error('stream-probe-line')\n"
@@ -56,7 +56,7 @@ def test_file_path_receives_logs(tmp_path):
 
 _DEBUG_SCRIPT = (
     "import asyncio\n"
-    "from domolibrary.utils.logging import set_domolibrary_logger\n"
+    "from domolibrary.utils.logging.colored_logger import set_domolibrary_logger\n"
     "async def main():\n"
     "    log = set_domolibrary_logger({kwargs})\n"
     "    await log.debug('stream-debug-line')\n"

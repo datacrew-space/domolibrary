@@ -13,12 +13,12 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...routes import role as role_routes
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoUser import DomoUser
 from .role_grant import DomoGrant
 
@@ -67,9 +67,6 @@ class DomoRole(DomoEntity):
 
     grants: list[Any] = field(default_factory=list)  # Will be DomoGrant objects
     membership: list = field(default_factory=list)
-
-    # def __post_init__(self):
-    #     super().__post_init__()
 
     @property
     def display_url(self):
@@ -378,8 +375,6 @@ class DomoRole(DomoEntity):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from .. import DomoUser
-
         auth = auth or self.auth
         role_id = role_id or self.id
 

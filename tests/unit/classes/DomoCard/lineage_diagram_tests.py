@@ -9,16 +9,18 @@ federated entities, published entities, and cross-instance scenarios.
 import os
 from pathlib import Path
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoCard import DomoCard
-from domolibrary.integrations.graphs import MermaidDiagram
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCard.core import DomoCard
+from domolibrary.integrations.graphs.mermaid.mermaid_diagram import MermaidDiagram
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

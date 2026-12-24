@@ -11,9 +11,13 @@ from typing import Any
 
 import httpx
 
+from ..base.exceptions import DomoError
 from ..classes.DomoInstanceConfig.role import DomoRoles
 from ..client.context import RouteContext
 from ..routes import role as role_routes
+from ..utils.logging.colored_logger import get_colored_logger
+
+logger = get_colored_logger()
 
 
 async def get_roles_with_membership(
@@ -78,7 +82,11 @@ async def update_users_role(
                 context=context,
             )
             results.append({"user_id": uid, "success": True, "error": None})
-        except Exception as exc:  # noqa: BLE001
+        except DomoError as exc:
+            await logger.warning(
+                f"role {target_role_id} not assigned to user {uid}: "
+                f"{type(exc).__name__}: {exc}"
+            )
             results.append({"user_id": uid, "success": False, "error": str(exc)})
         if ctx is not None:
             await ctx.report_progress(index + 1, total)

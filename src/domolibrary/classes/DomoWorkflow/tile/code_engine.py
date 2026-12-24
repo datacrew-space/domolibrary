@@ -11,7 +11,9 @@ __all__ = ["DomoWorkflow_Tile_CodeEngine"]
 
 
 @dataclass
-class DomoWorkflow_Tile_CodeEngine(DomoWorkflow_Tile_ServiceTask):
+class DomoWorkflow_Tile_CodeEngine(
+    DomoWorkflow_Tile_ServiceTask, task_type="nebulaFunction"
+):
     """serviceTaskNode with taskType='nebulaFunction' — a CodeEngine action tile.
 
     This is the primary tile type for programmatic workflow construction.

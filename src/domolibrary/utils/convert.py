@@ -53,8 +53,6 @@ Example:
 """
 
 __all__ = [
-    "ConcatDataframeError",
-    "InvalidEmailError",
     "concat_list_dataframe",
     "convert_datetime_to_epoch_millisecond",
     "convert_epoch_millisecond_to_datetime",
@@ -86,7 +84,6 @@ from IPython.display import display_markdown
 from .exceptions import ConcatDataframeError, InvalidEmailError
 
 
-## Legacy exception aliases removed for N818 compliance
 def print_md(md_str: str) -> None:
     """
     Display markdown string in Jupyter notebook environment.

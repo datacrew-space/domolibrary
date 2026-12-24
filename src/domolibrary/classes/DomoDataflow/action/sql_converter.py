@@ -7,9 +7,9 @@ documentation, not direct execution without review.
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from collections import defaultdict, deque
-import dataclasses
 from typing import Any
 
 from .sql_recommendations import Recommendation, RecommendationSet

@@ -2,23 +2,25 @@
 
 from __future__ import annotations
 
-__all__ = ["DomoLineageLink_Card", "DomoLineage_Card"]
+__all__ = ["DomoLineage_Card"]
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx
 
-if TYPE_CHECKING:
-    from ...auth import DomoAuth
-
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
-from ...utils.logging import get_colored_logger
+from ...routes.datacenter import core as datacenter_routes_core
+from ...utils import chunk_execution as dmce
+from ...utils.logging.colored_logger import get_colored_logger
+from ..DomoPage.core import DomoPage
 from ..subentity.lineage.base import DomoLineage, PublisherResolution, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
-    register_lineage_link,
+    _get_lineage_link_class,
 )
+from ..subentity.lineage.links import DomoLineageLink_Page
 
 logger = get_colored_logger()
 
@@ -31,6 +33,54 @@ class DomoLineage_Card(DomoLineage):
     Overrides ``_resolve_publisher_entity`` to handle indirect publication:
     cards that are published as part of a page rather than directly.
     """
+
+    async def _get_immediate_lineage(
+        self,
+        session: httpx.AsyncClient = None,
+        debug_api: bool = False,
+        return_raw: bool = False,
+        max_depth: int | None = None,
+        *,
+        context: RouteContext | None = None,
+        **context_kwargs,
+    ) -> list[DomoLineage_Link]:
+        """Get the card's immediate upstream dependencies (its datasets)."""
+        context = RouteContext.build_context(
+            context=context,
+            session=session,
+            debug_api=debug_api,
+            **context_kwargs,
+        )
+
+        res = await datacenter_routes_core.get_lineage_upstream(
+            auth=self.parent.auth,
+            entity_type=self.parent_type,
+            entity_id=self.parent.id,
+            max_depth=max_depth,
+            traverse_up=True,
+            traverse_down=False,
+            context=context,
+        )
+
+        if return_raw:
+            return res
+
+        async def _get_entity_from_dict(obj):
+            link_cls = _get_lineage_link_class(obj["type"])
+            link = link_cls.from_dict(lineage_api_obj=obj, auth=self.auth)
+            link.entity = await link.get_entity(context=context)
+            return link
+
+        return list(
+            await dmce.gather_with_concurrency(
+                *[
+                    _get_entity_from_dict(obj)
+                    for obj in res.response.values()
+                    if str(obj["id"]) != str(self.parent.id)
+                ],
+                n=10,
+            )
+        )
 
     async def _get_immediate_dependents(
         self,
@@ -46,8 +96,6 @@ class DomoLineage_Card(DomoLineage):
         Delegates to DomoCard_PageManager.get() which uses the card metadata API
         for more reliable page discovery than the datacenter lineage API.
         """
-        from ..DomoPage.lineage import DomoLineageLink_Page
-
         if self.parent.Pages is None:
             return []
 
@@ -105,8 +153,6 @@ class DomoLineage_Card(DomoLineage):
         Raises:
             NotImplementedError: If indirect resolution hits App Studio content.
         """
-        from ..DomoPage.core import DomoPage
-
         # --- 1. Try direct content-detail match ---
         direct = await super()._resolve_publisher_entity(
             publication=publication,
@@ -285,29 +331,3 @@ class DomoLineage_Card(DomoLineage):
             }
 
         return result
-
-
-@register_lineage_link("CARD")
-@dataclass
-class DomoLineageLink_Card(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """Get the entity associated with this lineage link."""
-        from .core import DomoCard
-
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await DomoCard.get_by_id(
-            card_id=self.id,
-            auth=self.auth,
-            context=context,
-        )

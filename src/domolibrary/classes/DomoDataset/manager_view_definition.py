@@ -10,16 +10,14 @@ from __future__ import annotations
 __all__ = ["DomoDatasetView_DefinitionManager"]
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
-from ...routes import dataset as dataset_routes
+from ...routes.dataset import core as dataset_routes_core
+from ...routes.dataset import dataset_views as dataset_routes_dataset_views
 from ..subentity.column_relationship import ColumnRelationship
+from .protocols import DomoDatasetViewParent
 from .view_definition import ViewDefinition, build_view_put_schema
-
-if TYPE_CHECKING:
-    from .view import DomoDatasetView
 
 
 @dataclass
@@ -38,7 +36,7 @@ class DomoDatasetView_DefinitionManager(DomoSubEntity):
         view.Definition.source_dataset_ids         # set[str]
     """
 
-    parent: DomoDatasetView = field(repr=False, default=None)
+    parent: DomoDatasetViewParent = field(repr=False, default=None)
 
     view_def: ViewDefinition | None = field(default=None, repr=False)
     raw: dict | None = field(default=None, repr=False)
@@ -59,7 +57,7 @@ class DomoDatasetView_DefinitionManager(DomoSubEntity):
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await dataset_routes.get_dataset_view_schema_indexed(
+        res = await dataset_routes_dataset_views.get_dataset_view_schema_indexed(
             auth=self.auth,
             dataset_id=self.parent.id,
             context=context,
@@ -98,7 +96,7 @@ class DomoDatasetView_DefinitionManager(DomoSubEntity):
 
         table_aliases: dict[str, str] = {}
         for ds_id in source_ids:
-            meta = await dataset_routes.get_dataset_by_id(
+            meta = await dataset_routes_core.get_dataset_by_id(
                 auth=self.auth, dataset_id=ds_id, return_raw=True, context=context
             )
             table_aliases[meta.response.get("name")] = ds_id
@@ -127,7 +125,7 @@ class DomoDatasetView_DefinitionManager(DomoSubEntity):
         if schema is None:
             schema = await self.build_put_schema(context=context)
 
-        return await dataset_routes.update_view(
+        return await dataset_routes_dataset_views.update_view(
             auth=self.auth,
             view_id=self.parent.id,
             schema=schema,

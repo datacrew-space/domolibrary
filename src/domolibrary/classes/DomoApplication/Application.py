@@ -6,13 +6,14 @@ from typing import Any
 import httpx
 import pandas as pd
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes import application as application_routes
 from ...utils import (
     DictDot as util_dd,
 )
 from . import Job as dmdj
+from .Job_Base import DomoTrigger_Schedule
 
 
 @dataclass
@@ -26,7 +27,7 @@ class DomoApplication:
     execution_class: str = None
     grants: list[str] = None
     jobs: list[dmdj.DomoJob] = field(default=None)
-    jobs_schedule: list[dmdj.DomoTrigger_Schedule] = field(default=None, repr=False)
+    jobs_schedule: list[DomoTrigger_Schedule] = field(default=None, repr=False)
 
     @classmethod
     def from_dict(cls, auth: DomoAuth, obj: dict[str, Any]):
@@ -42,9 +43,6 @@ class DomoApplication:
             grants=dd.authorities,
             auth=auth,
         )
-
-    # def _get_job_class(self):
-    #     return DomoJob_Types.get_from_api_name(self.name)
 
     @classmethod
     async def get_by_id(
@@ -104,7 +102,6 @@ class DomoApplication:
             return res
 
         job_cls = self._get_job_class()
-        # print(job_cls)
 
         self.jobs = [job_cls.from_dict(job, auth=self.auth) for job in res.response]
         return self.jobs
@@ -138,8 +135,6 @@ class DomoApplication:
             ]
         )
 
-        # return schedules
-
         self.jobs_schedule = schedules.sort_values(
             ["hour", "minute"], ascending=True
         ).reset_index(drop=True)
@@ -147,12 +142,12 @@ class DomoApplication:
 
     async def find_next_job_schedule(
         self, return_raw: bool = False
-    ) -> dmdj.DomoTrigger_Schedule:
+    ) -> DomoTrigger_Schedule:
         await self.get_jobs()
         await self.get_schedules()
 
         if self.jobs_schedule is None:
-            return dmdj.DomoTrigger_Schedule(hour=0, minute=0)
+            return DomoTrigger_Schedule(hour=0, minute=0)
 
         df_all_hours = pd.DataFrame(range(23), columns=["hour"])
         df_all_minutes = pd.DataFrame(range(60), columns=["minute"])
@@ -167,9 +162,6 @@ class DomoApplication:
             .size()
             .reset_index(name="cnt_schedule")
         )
-
-        # print(schedules_grouped)
-        # print(df_all)
 
         schedules_interpolated = pd.merge(
             df_all, schedules_grouped, how="left", on=["hour", "minute"]
@@ -187,7 +179,7 @@ class DomoApplication:
         if return_raw:
             return schedules_interpolated
 
-        return dmdj.DomoTrigger_Schedule(
+        return DomoTrigger_Schedule(
             hour=int(schedules_interpolated.loc[0].get("hour")),
             minute=int(schedules_interpolated.loc[0].get("minute")),
         )

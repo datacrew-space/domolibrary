@@ -12,21 +12,23 @@ Tests for domolibrary.client functionality including:
 import os
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
-from domolibrary.base.exceptions import TransportError
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import GetDataError, TransportError
 from domolibrary.client import get_data as gd
 from domolibrary.client.context import RouteContext
 from domolibrary.client.get_data import (
-    GetDataError,
     _response_may_contain_domo_html_block_page,
     get_data_stream,
     looper,
 )
 from domolibrary.client.response import RequestMetadata, ResponseGetData
 from domolibrary.routes import user as user_routes
-from dotenv import load_dotenv
+from domolibrary.routes.user import core as user_routes_core
 
 load_dotenv()
 
@@ -39,7 +41,7 @@ load_dotenv()
 @pytest.fixture
 def token_auth():
     """Create token auth for tests."""
-    return dmda.DomoTokenAuth(
+    return dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", "test-instance"),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", "test-token"),
     )
@@ -82,7 +84,7 @@ class TestCaching:
             pytest.skip("USER_ID_1 not set")
 
         # First call - cache miss
-        res1 = await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+        res1 = await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
         assert res1.is_success
 
         # Get stats after first call
@@ -90,7 +92,7 @@ class TestCaching:
         first_request_misses = stats["request_cache"]["misses"]
 
         # Second call - cache hit
-        res2 = await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+        res2 = await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
         assert res2.is_success
 
         # Verify cache was used
@@ -109,7 +111,7 @@ class TestCaching:
         token_auth.clear_cache()
 
         # First call - cache miss
-        res1 = await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+        res1 = await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
         assert res1.is_success
 
         # Invalidate cache for this user
@@ -117,7 +119,7 @@ class TestCaching:
 
         # Next call should be cache miss
         initial_misses = token_auth.cache_stats()["request_cache"]["misses"]
-        res2 = await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+        res2 = await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
         assert res2.is_success
 
         # Verify cache miss occurred
@@ -135,7 +137,7 @@ class TestCaching:
 
         # Make some requests
         for _ in range(5):
-            await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+            await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
 
         # Get stats
         stats = token_auth.cache_stats()
@@ -160,7 +162,7 @@ class TestCaching:
             pytest.skip("USER_ID_1 not set")
 
         # Make a request to populate cache
-        await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+        await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
 
         # Clear cache
         token_auth.clear_cache()
@@ -181,16 +183,16 @@ class TestCaching:
         token_auth.clear_cache()
 
         # Load two users
-        await user_routes.get_by_id(auth=token_auth, user_id=user_id_1)
-        await user_routes.get_by_id(auth=token_auth, user_id=user_id_2)
+        await user_routes_core.get_by_id(auth=token_auth, user_id=user_id_1)
+        await user_routes_core.get_by_id(auth=token_auth, user_id=user_id_2)
 
         # Clear all user cache
         await token_auth.invalidate_cache("/v1/users/")
 
         # Both should be cache misses now
         initial_misses = token_auth.cache_stats()["request_cache"]["misses"]
-        await user_routes.get_by_id(auth=token_auth, user_id=user_id_1)
-        await user_routes.get_by_id(auth=token_auth, user_id=user_id_2)
+        await user_routes_core.get_by_id(auth=token_auth, user_id=user_id_1)
+        await user_routes_core.get_by_id(auth=token_auth, user_id=user_id_2)
 
         stats = token_auth.cache_stats()
         assert stats["request_cache"]["misses"] == initial_misses + 2
@@ -494,7 +496,7 @@ class TestResponseGetData:
         if not user_id:
             pytest.skip("USER_ID_1 not set")
 
-        res = await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+        res = await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
 
         # Verify standard properties
         assert hasattr(res, "status")
@@ -526,7 +528,7 @@ class TestCachingIntegration:
         token_auth.clear_cache()
 
         # Get user (cache miss)
-        res1 = await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+        res1 = await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
         assert res1.is_success
 
         # Simulate update (invalidates cache)
@@ -534,7 +536,7 @@ class TestCachingIntegration:
 
         # Get user again (cache miss)
         initial_misses = token_auth.cache_stats()["request_cache"]["misses"]
-        res2 = await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+        res2 = await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
         assert res2.is_success
 
         # Verify cache miss occurred
@@ -556,13 +558,13 @@ class TestCachingIntegration:
 
         # First pass - cache misses
         for user_id in user_ids:
-            await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+            await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
 
         first_pass_misses = token_auth.cache_stats()["request_cache"]["misses"]
 
         # Second pass - cache hits
         for user_id in user_ids:
-            await user_routes.get_by_id(auth=token_auth, user_id=user_id)
+            await user_routes_core.get_by_id(auth=token_auth, user_id=user_id)
 
         stats = token_auth.cache_stats()
 

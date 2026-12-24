@@ -5,17 +5,19 @@ Updated to work with current codebase.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoApplication.Job_Watchdog import (
     Watchdog_ConfigFactory,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", "test-instance"),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", "test-token"),
 )
@@ -27,7 +29,7 @@ token_auth = dmda.DomoTokenAuth(
 )
 async def test_alpha_auth_creation(token_auth=token_auth):
     """Test that alpha authentication can be created."""
-    alpha_auth = dmda.DomoTokenAuth(
+    alpha_auth = dmda_token.DomoTokenAuth(
         domo_instance="alpha-instance",
         domo_access_token=os.environ["ALPHA_ACCESS_TOKEN"],
     )
@@ -63,7 +65,7 @@ async def test_watchdog_config_factory(token_auth=token_auth):
 )
 async def test_job_execution(token_auth=token_auth):
     """Test executing a watchdog job."""
-    from domolibrary.classes.DomoApplication import DomoJob
+    from domolibrary.classes.DomoApplication.Job import DomoJob
 
     application_id = os.environ["APPLICATION_ID_1"]
     job_id = os.environ["JOB_ID_1"]

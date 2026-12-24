@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.exceptions import RouteError
 from ..client import (
     get_data as gd,
 )
 from ..client.context import RouteContext
 from ..client.response import ResponseGetData
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
+from ..utils.logging.colored_logger import (
     LogDecoratorConfig,
+    get_colored_logger,
     log_call,
 )
-from ..utils.logging import get_colored_logger
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 
 logger = get_colored_logger()
 
@@ -323,8 +322,6 @@ async def set_default_role(
     context: RouteContext | None = None,
     **context_kwargs,
 ) -> ResponseGetData:
-    # url = f"https://{auth.domo_instance}.domo.com/api/content/v1/customer-states/user.roleid.default"
-    # body = {"name": "user.roleid.default", "value": role_id}
 
     url = f"https://{auth.domo_instance}.domo.com/api/authorization/v1/roles/settings"
     body = {"defaultRoleId": int(role_id), "allowlistRoleIds": None}

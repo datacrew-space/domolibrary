@@ -2,11 +2,13 @@
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.context import RouteContext
-from dotenv import load_dotenv
 
 load_dotenv()
 
@@ -26,7 +28,7 @@ async def test_auth_with_caching_enabled():
     print("=" * 70)
 
     # Create auth with caching enabled
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=domo_instance,
         domo_access_token=domo_access_token,
         cache_responses=True,  # Enable caching
@@ -90,7 +92,7 @@ async def test_auth_cache_methods():
     print("=" * 70)
 
     # Create auth with caching
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=domo_instance,
         domo_access_token=domo_access_token,
         cache_responses=True,
@@ -117,7 +119,6 @@ async def test_auth_cache_methods():
     print("\n[4] Testing set_cache_strategy()...")
     # Note: We'd need to import InvalidationStrategy enum
     # For now just test that the method exists and doesn't error
-    # auth.set_cache_strategy(InvalidationStrategy.EXACT)
     print("✅ set_cache_strategy() method exists")
 
     print("\n✅ All cache management methods work!")
@@ -139,7 +140,7 @@ async def test_auth_without_caching():
     print("=" * 70)
 
     # Create auth WITHOUT caching (default behavior)
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=domo_instance,
         domo_access_token=domo_access_token,
         # cache_responses defaults to False

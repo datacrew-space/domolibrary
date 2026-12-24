@@ -1,17 +1,15 @@
 __all__ = [
     "ApiClient",
-    "ApiClient_CRUD_Error",
-    "ApiClient_GET_Error",
-    "SearchApiClientNotFoundError",
 ]
 
+import contextlib
 import datetime as dt
 from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...base.exceptions import DomoError
 from ...client import response as rgd
@@ -24,16 +22,13 @@ from ...routes.instance_config.api_client import (
     revoke_api_client,
 )
 from ...routes.instance_config.exceptions import (
-    ApiClient_CRUD_Error,
-    ApiClient_GET_Error,
     SearchApiClientNotFoundError,
 )
-from ...utils.logging import get_colored_logger
+from ...utils import chunk_execution as dmce
+from ...utils.logging.colored_logger import get_colored_logger
+from ..DomoUser import DomoUser
 
 logger = get_colored_logger()
-from ...utils import chunk_execution as dmce
-from ..DomoUser import DomoUser
-import contextlib
 
 
 @dataclass(eq=False)
@@ -44,8 +39,6 @@ class ApiClient(DomoEntity):
     client_id: str = ""  # will be masked in UI
     client_secret: str = ""
     owner: DomoUser | None = None
-
-    # authorization_grant_types: list[str] # no longer part of API 6/10/2025
 
     scopes: list[ApiClient_ScopeEnum] = field(default_factory=list)
     description: str | None = None
@@ -74,7 +67,6 @@ class ApiClient(DomoEntity):
             name=obj["name"],
             client_id=obj["clientId"],
             owner=obj.get("owner"),  # type: ignore
-            # authorization_grant_types=obj["authorizedGrantTypes"],
             scopes=[ApiClient_ScopeEnum[sc.upper()] for sc in obj["scopes"]],
             description=obj.get("description"),
         )

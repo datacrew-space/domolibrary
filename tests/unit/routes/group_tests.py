@@ -6,9 +6,12 @@ Tests group CRUD operations, membership management, and visibility toggles.
 import datetime as dt
 import os
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
-import pytest
+from domolibrary.auth import token as dmda_token
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.group import (
     GroupType_Enum,
@@ -23,12 +26,11 @@ from domolibrary.routes.group import (
     toggle_system_group_visibility,
     update_group_membership,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -40,7 +42,7 @@ async def test_cell_1(token_auth=token_auth):
     """Test token authentication validation."""
     if not token_auth.domo_instance or not token_auth.domo_access_token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
-    dmda.DomoTokenAuth(
+    dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )
@@ -118,15 +120,8 @@ async def test_cell_5(token_auth=token_auth):
     )
     assert res3.is_success
 
-    # res = await get_all_groups(auth=auth)
-    # all_groups_with_hidden = res.response
-
     # print(
-    #     f"there are {len(all_groups)} standard groups, and {len(all_groups_with_hidden)} groups including system groups"
-    # )
 
-    # [
-    #     group["name"]
     #     for group in all_groups_with_hidden
     #     if group["groupId"] not in [all_group["groupId"] for all_group in all_groups]
     # ][0:5]

@@ -5,7 +5,7 @@ __all__ = ["DomoScheduledReport", "RecipientType", "ReportRecipient"]
 from dataclasses import dataclass, field
 from enum import Enum
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..client.context import RouteContext
 from ..routes import scheduled_reports as routes
 

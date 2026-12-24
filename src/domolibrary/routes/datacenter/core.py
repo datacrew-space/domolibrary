@@ -1,12 +1,3 @@
-from __future__ import annotations
-
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
-
 """
 Datacenter Route Core Functions
 
@@ -34,18 +25,24 @@ Route Functions:
     share_resource: Share a resource with users or groups
 """
 
+from __future__ import annotations
+
+from collections.abc import Callable
 from enum import Enum
 from typing import TypedDict
-from collections.abc import Callable
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.base import DomoEnumMixin
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
 from ...utils import enums as dmue
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import (
     DatacenterGetError,
     SearchDatacenterNoResultsFoundError,

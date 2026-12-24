@@ -7,15 +7,12 @@ Tests require real API credentials via environment variables.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes.objectives import (
-    create_category,
-    create_objective,
-    create_tag,
-    delete_category,
-    delete_objective,
-    delete_tag,
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.routes.objectives.core import (
     get_events,
     get_objective_drafts,
     get_objectives,
@@ -23,16 +20,25 @@ from domolibrary.routes.objectives import (
     get_objectives_report,
     get_periods,
     get_personal_objectives,
-    get_tag_categories,
-    get_tags,
     get_team_objectives,
+)
+from domolibrary.routes.objectives.crud import (
+    create_objective,
+    delete_objective,
     update_objective,
 )
-from dotenv import load_dotenv
+from domolibrary.routes.objectives.tags import (
+    create_category,
+    create_tag,
+    delete_category,
+    delete_tag,
+    get_tag_categories,
+    get_tags,
+)
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )

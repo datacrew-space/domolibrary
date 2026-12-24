@@ -12,24 +12,28 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity
 from ...base.exceptions import ClassError, DomoError
 from ...client.context import RouteContext
-from ...routes import account as account_routes
-from ...routes.account import (
+from ...routes.account import access as account_routes_access
+from ...routes.account import config as account_routes_config
+from ...routes.account import core as account_routes_core
+from ...routes.account import crud as account_routes_crud
+from ...routes.account.access import (
     AccountAccess,
     AccountAccess_v1,
     generate_share_account_payload,
 )
 from ...utils import convert as cd
-from ...utils.logging import (
+from ...utils.logging.colored_logger import (
     LogDecoratorConfig,
-    ResponseGetDataProcessor,
     get_colored_logger,
     log_call,
 )
-from .config import AccountConfig, DomoAccount_Config
+from ...utils.logging.processors import ResponseGetDataProcessor
+from .account_configs._base import DomoAccount_Config
+from .config import AccountConfig
 
 logger = get_colored_logger()
 
@@ -231,7 +235,7 @@ class DomoAccount_Default(DomoEntity):
         )
 
         if not self.data_provider_type:
-            res = await account_routes.get_account_by_id(
+            res = await account_routes_core.get_account_by_id(
                 auth=self.auth,
                 account_id=self.id,
                 context=context,
@@ -239,7 +243,7 @@ class DomoAccount_Default(DomoEntity):
 
             self.data_provider_type = res.response["dataProviderType"]
 
-        res = await account_routes.get_account_config(
+        res = await account_routes_config.get_account_config(
             auth=auth or self.auth,
             account_id=self.id,
             is_unmask=is_unmask,
@@ -301,7 +305,7 @@ class DomoAccount_Default(DomoEntity):
             **context_kwargs,
         )
 
-        res = await account_routes.get_account_by_id(
+        res = await account_routes_core.get_account_by_id(
             auth=auth,
             account_id=account_id,
             is_unmask=is_unmask,
@@ -355,7 +359,7 @@ class DomoAccount_Default(DomoEntity):
             **context_kwargs,
         )
 
-        res = await account_routes.create_account(
+        res = await account_routes_crud.create_account(
             account_name=account_name,
             data_provider_type=config.data_provider_type,
             auth=auth,
@@ -392,7 +396,7 @@ class DomoAccount_Default(DomoEntity):
             **context_kwargs,
         )
 
-        res = await account_routes.update_account_name(
+        res = await account_routes_crud.update_account_name(
             auth=auth,
             account_id=self.id,
             account_name=account_name or self.display_name or self.name,
@@ -412,8 +416,6 @@ class DomoAccount_Default(DomoEntity):
         )
 
         self._update_self(new_class=new_acc, skip_props=["Config"])
-
-        return self
 
         return self
 
@@ -438,7 +440,7 @@ class DomoAccount_Default(DomoEntity):
             **context_kwargs,
         )
 
-        res = await account_routes.delete_account(
+        res = await account_routes_crud.delete_account(
             auth=auth,
             account_id=self.id,
             context=context,
@@ -484,18 +486,12 @@ class DomoAccount_Default(DomoEntity):
                 message="unable to update account - no domo_account.Config not provided",
             )
 
-        res = await account_routes.update_account_config(
+        res = await account_routes_config.update_account_config(
             auth=auth,
             account_id=self.id,
             config_body=self.Config.to_dict(),
             context=context,
         )
-
-        # await asyncio.sleep(3)
-
-        # new_acc = await DomoAccount_Default.get_by_id(auth=auth, account_id=self.id)
-
-        # self._update_self(new_class = new_acc, skip_props = ['Config'])
 
         if return_raw:
             return res
@@ -517,37 +513,6 @@ class DomoAccount_Default(DomoEntity):
         )
 
         return self.Config
-
-    async def upsert_target_account(
-        self,
-        target_auth: DomoAuth,  # valid auth for target destination
-        account_name: str | None = None,  # defaults to self.display_name or self.name
-        *,
-        context: RouteContext | None = None,
-        **context_kwargs,
-    ):
-        """
-        upsert an account in a target instance with self.Config
-        """
-        from copy import deepcopy
-
-        # Import here to avoid circular import
-        from . import core
-
-        context = RouteContext.build_context(context=context, **context_kwargs)
-
-        account_name = account_name or self.display_name or self.name
-        await logger.info(
-            f"Upserting account {self.id} ({account_name}) to {target_auth.domo_instance}"
-        )
-
-        return await core.DomoAccounts.upsert_account(
-            auth=target_auth,
-            account_name=account_name,
-            account_config=deepcopy(self.Config),
-            data_provider_type=self.data_provider_type,
-            context=context,
-        )
 
     async def share(
         self,
@@ -581,7 +546,7 @@ class DomoAccount_Default(DomoEntity):
             AccountSharing_Error: If the sharing request fails
 
         Example:
-            >>> from domolibrary.routes.account import AccountAccess
+            >>> from domolibrary.routes.account.access import AccountAccess
             >>> account = await DomoAccount.get_by_id(auth=auth, account_id="123")
             >>> await account.share(
             ...     user_id=456,
@@ -614,7 +579,7 @@ class DomoAccount_Default(DomoEntity):
             group_id=group_id,
         )
 
-        res = await account_routes.share_account(
+        res = await account_routes_access.share_account(
             auth=self.auth,
             account_id=self.id,
             share_payload=share_payload,

@@ -4,12 +4,9 @@ from dataclasses import dataclass, field
 
 from ..base.exceptions import AuthError
 from ..client.response import ResponseGetData
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ..routes import auth as auth_routes
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .base import DomoAuth
 
 
@@ -38,14 +35,14 @@ class DomoDeveloperAuth(DomoAuth):
     Example:
         >>> auth = DomoDeveloperAuth(
         ...     domo_client_id="your-client-id",
-        ...     domo_client_secret="<redacted>",  # pragma: allowlist secret
+        ...     domo_client_secret="<redacted>",
         ...     domo_instance="mycompany"
         ... )
         >>> token = await auth.get_auth_token()
     """
 
     domo_client_id: str
-    domo_client_secret: str = field(repr=False)  # pragma: allowlist secret
+    domo_client_secret: str = field(repr=False)
     domo_instance: str
 
     token_name: str | None = None
@@ -88,8 +85,6 @@ class DomoDeveloperAuth(DomoAuth):
         **context_kwargs,
     ) -> str:
         """Retrieve the developer token using client credentials and update internal attributes."""
-        from ..routes import auth as auth_routes
-
         res = await auth_routes.get_developer_auth(
             auth=None,
             domo_client_id=self.domo_client_id,

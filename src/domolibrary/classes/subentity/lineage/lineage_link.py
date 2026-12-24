@@ -1,19 +1,17 @@
 """Lineage link base and registry for dependency graph construction.
 
-Entity-specific lineage link subclasses are defined alongside their entities
-(for example classes/DomoDataset/lineage.py).
+The subclasses, one per entity type, are in ``links``.
 """
 
 from __future__ import annotations
 
-import importlib
 from abc import abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 import httpx
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....base.base import DomoBase
 
 __all__ = [
@@ -259,15 +257,6 @@ class DomoLineage_Link(DomoBase):
 # ============================================================================
 
 _LINEAGE_LINK_REGISTRY: dict[str, type[DomoLineage_Link]] = {}
-_LAZY_LINEAGE_LINK_IMPORTS: dict[str, str] = {
-    "DATA_SOURCE": "domolibrary.classes.DomoDataset.lineage",
-    "DATASET": "domolibrary.classes.DomoDataset.lineage",  # legacy alias
-    "DATAFLOW": "domolibrary.classes.DomoDataflow.lineage",
-    "CARD": "domolibrary.classes.DomoCard.lineage",
-    "PAGE": "domolibrary.classes.DomoPage.lineage",
-    "PUBLICATION": "domolibrary.classes.DomoEverywhere.lineage",
-    "SUBSCRIPTION": "domolibrary.classes.DomoEverywhere.lineage",
-}
 
 
 def register_lineage_link(link_type: str):
@@ -280,21 +269,8 @@ def register_lineage_link(link_type: str):
     return decorator
 
 
-def _attempt_lazy_link_import(link_type: str) -> None:
-    module_path = _LAZY_LINEAGE_LINK_IMPORTS.get(link_type)
-    if not module_path:
-        return
-    try:
-        importlib.import_module(module_path)
-    except ModuleNotFoundError:
-        return
-
-
 def _get_lineage_link_class(link_type: str) -> type[DomoLineage_Link]:
     cls = _LINEAGE_LINK_REGISTRY.get(link_type)
-    if cls is None:
-        _attempt_lazy_link_import(link_type)
-        cls = _LINEAGE_LINK_REGISTRY.get(link_type)
     if cls is None:
         raise ValueError(
             f"No lineage link registered for type '{link_type}'. "

@@ -8,9 +8,9 @@ from dataclasses import dataclass
 
 import httpx
 
+from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...routes import appstudio as appstudio_routes
-from ...base.exceptions import ClassError
 from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,

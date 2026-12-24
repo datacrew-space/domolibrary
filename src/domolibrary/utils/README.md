@@ -299,9 +299,6 @@ from utils.exceptions import (
     CredentialsError       # Credential reading errors
 )
 
-# Legacy exception names are also available for backwards compatibility
-from utils import InvalidEmail, ConcatDataframe_InvalidElement
-
 try:
     # Some utility operation
     pass

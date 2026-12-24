@@ -5,15 +5,17 @@ Tests account retrieval and manager operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoAccount import DomoAccount, DomoAccounts
-from domolibrary.client.context import RouteContext
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoAccount.core import DomoAccount, DomoAccounts
+from domolibrary.client.context import RouteContext
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

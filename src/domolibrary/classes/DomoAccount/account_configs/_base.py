@@ -1,8 +1,9 @@
-from dataclasses import dataclass, field
+import re
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any
 
-from ....base.entities import DomoBase
+from ....base.base import DomoBase
 from ....base.exceptions import ClassError
 from ....utils import convert as dmcv
 
@@ -169,8 +170,6 @@ class DomoAccount_Config(DomoBase):
 
     @staticmethod
     def _camel_to_snake(name):
-        import re
-
         s1 = re.sub("(.)([A-Z][a-z]+)", r"\1_\2", name)
         return re.sub("([a-z0-9])([A-Z])", r"\1_\2", s1).lower()
 

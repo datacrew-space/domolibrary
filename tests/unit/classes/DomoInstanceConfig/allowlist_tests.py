@@ -25,15 +25,17 @@ Note:
 
 import os
 
-import domolibrary.classes.DomoInstanceConfig.allowlist as allowlist_module
-import domolibrary.auth as dmda
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoInstanceConfig.allowlist as allowlist_module
+from domolibrary.auth import token as dmda_token
 
 assert load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )
@@ -95,8 +97,6 @@ async def test_cell_4(token_auth=token_auth):
     current_list = await dmal.get()
 
     # This is a test that should be run carefully
-    # test_ips = ['0.0.0.0/0']
-    # await dmal.add_ips(test_ips)
 
     # Note: Commented out to prevent accidental modification
     # Uncomment and customize for actual testing
@@ -110,8 +110,6 @@ async def test_cell_5(token_auth=token_auth):
     allowlist_module.DomoAllowlist(auth=token_auth)
 
     # This is a test that should be run carefully
-    # test_ips = ['0.0.0.0/0']
-    # await dmal.remove_ips(ip_address_ls=test_ips, debug_api=False)
 
     # Note: Commented out to prevent accidental modification
     # Uncomment and customize for actual testing
@@ -124,7 +122,6 @@ async def test_cell_6(token_auth=token_auth):
     allowlist_module.DomoAllowlist(auth=token_auth)
 
     # This is a test that should be run carefully
-    # await dmal.set(ip_address_ls=[])
 
     # Note: Commented out to prevent accidental modification
     # Uncomment and customize for actual testing
@@ -147,9 +144,6 @@ async def test_cell_8(token_auth=token_auth):
     allowlist_module.DomoAllowlist(auth=token_auth)
 
     # This is a test that should be run carefully
-    # result = await dmal.toggle_is_filter_all_traffic_enabled(
-    #     is_enabled=False, debug_prn=True, return_raw=True
-    # )
 
     # Note: Commented out to prevent accidental modification
     # Uncomment and customize for actual testing

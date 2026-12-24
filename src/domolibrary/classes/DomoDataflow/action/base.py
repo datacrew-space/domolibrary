@@ -24,8 +24,9 @@ from typing import Any
 from ....utils import (
     DictDot as util_dd,
 )
-from ...subentity import ColumnRelationship
+from ...subentity.column_relationship import ColumnRelationship
 from ..gui import CanvasTile
+from .sql_converter import conversion_status, tile_to_sql
 from .sql_recommendations import RecommendationSet
 
 __all__ = [
@@ -41,7 +42,6 @@ __all__ = [
 
 # Note: Standard logging is NOT used in domolibrary. Async code uses
 # `await logger.x(...)`; sync code (like __post_init__) uses `logger.x_sync(...)`.
-# warnings.warn is reserved for DeprecationWarning aimed at callers.
 
 
 # ============================================================================
@@ -439,8 +439,6 @@ class DomoDataflow_Action_Base:
         Returns:
             SQL approximation string for this tile.
         """
-        from .sql_converter import tile_to_sql
-
         return tile_to_sql(
             self,
             previous_step=previous_step,
@@ -452,8 +450,6 @@ class DomoDataflow_Action_Base:
     @property
     def sql_conversion_status(self) -> str:
         """Return SQL conversion coverage status for this tile."""
-        from .sql_converter import conversion_status
-
         return conversion_status(self)
 
     @classmethod

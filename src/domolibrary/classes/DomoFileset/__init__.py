@@ -13,13 +13,13 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager, DomoSubEntity
 from ...client.context import RouteContext
 from ...client.response import ResponseGetData
+from ...routes import ai as ai_routes
 from ...routes import filesets as fileset_routes
 from .access_controller import DomoFilesetAccessController
-
 
 # ---------------------------------------------------------------------------
 # DomoFileset – single fileset entity  # noqa: RUF003
@@ -995,8 +995,6 @@ class DomoFileset_Index(DomoSubEntity):
                 - "sources": List of {"path": str, "score": float}.
                 - "context": List of chunk dicts (only if return_context=True).
         """
-        from ...routes import ai as ai_routes
-
         context = RouteContext.build_context(
             context=context,
             session=session,

@@ -8,7 +8,7 @@ This module implements browser-style HTTP caching for Domo API requests with:
 - Optional custom invalidation rules
 
 Example:
-    >>> from domolibrary.auth import DomoTokenAuth
+    >>> from domolibrary.auth.token import DomoTokenAuth
     >>>
     >>> # Enable caching (default: SMART invalidation strategy)
     >>> auth = DomoTokenAuth(

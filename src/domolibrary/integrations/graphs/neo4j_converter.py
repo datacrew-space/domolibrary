@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from ...classes.subentity.lineage.graph import LineageEdge, LineageGraph, LineageNode
 from .converter import GraphConverter
-from .graph import LineageEdge, LineageGraph, LineageNode
 
 __all__ = ["Neo4jConverter"]
 

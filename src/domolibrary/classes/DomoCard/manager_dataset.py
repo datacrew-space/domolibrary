@@ -6,18 +6,17 @@ __all__ = ["DomoCard_DatasetsManager"]
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoManager
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...utils import chunk_execution as dmce
-
-if TYPE_CHECKING:
-    from .card_default import DomoCard_Default
+from ..DomoDataset.core import DomoDataset
+from .protocols import DomoCardDatasetsParent
 
 
 @dataclass
@@ -29,7 +28,7 @@ class DomoCard_DatasetsManager(DomoManager):
     """
 
     auth: DomoAuth = field(repr=False)
-    parent: DomoCard_Default = field(repr=False, default=None)
+    parent: DomoCardDatasetsParent = field(repr=False, default=None)
     datasets: list[Any] = field(default_factory=list, repr=False)
 
     async def get(
@@ -53,8 +52,6 @@ class DomoCard_DatasetsManager(DomoManager):
         Returns:
             list[DomoDataset]: List of dataset objects associated with the card
         """
-        from ..DomoDataset import DomoDataset
-
         context = RouteContext.build_context(
             session=session,
             debug_api=debug_api,

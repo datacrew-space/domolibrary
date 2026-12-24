@@ -21,10 +21,14 @@ __all__ = ["DomoDataset_FormulasManager"]
 from dataclasses import dataclass, field
 
 from ...base.entities import DomoSubEntity
+from ...base.exceptions import DomoError
 from ...client.context import RouteContext
+from ...utils.logging.colored_logger import get_colored_logger
 from ..DomoBeastMode.core import DomoBeastMode
 from ..DomoBeastMode.manager import DomoBeastModes
 from ..DomoBeastMode.template_definition import BeastModeTemplate
+
+logger = get_colored_logger()
 
 
 @dataclass
@@ -86,9 +90,11 @@ class DomoDataset_FormulasManager(DomoSubEntity):
                             auth=self.auth,
                             context=context,
                         )
-                except Exception:  # noqa: BLE001
+                except DomoError as e:
                     # Skip templates that fail to load
-                    pass
+                    await logger.warning(
+                        f"beast mode template {bm.id} not loaded: {type(e).__name__}: {e}"
+                    )
 
         return self.beast_modes
 

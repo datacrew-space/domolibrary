@@ -5,11 +5,17 @@ from __future__ import annotations
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes import publish as publish_routes
+from domolibrary.routes.publish import content as publish_routes_content
+from domolibrary.routes.publish import exceptions as publish_routes_exceptions
+from domolibrary.routes.publish import publications as publish_routes_publications
+from domolibrary.routes.publish import subscriptions as publish_routes_subscriptions
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 BASE = "https://test-instance.domo.com/api/publish/v2"
 
 
@@ -25,13 +31,25 @@ def _fake(captured: dict, *, response=None, is_success=True, status=200):
     return fake
 
 
+def _route(name):
+    """Find the route function in the one publish route module that defines it."""
+    for module in (
+        publish_routes_content,
+        publish_routes_publications,
+        publish_routes_subscriptions,
+    ):
+        if hasattr(module, name):
+            return getattr(module, name)
+    raise AttributeError(name)
+
+
 @pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_subscriber_content_details_uses_upper_case_get(monkeypatch):
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake(captured))
 
-    await publish_routes.get_subscriber_content_details(
+    await publish_routes_content.get_subscriber_content_details(
         token_auth, "pub-1", "subscriber"
     )
 
@@ -51,8 +69,10 @@ async def test_add_subscriber_domain_failure_raises_crud_error(monkeypatch):
         _fake(captured, response="boom", is_success=False, status=500),
     )
 
-    with pytest.raises(publish_routes.CRUD_Publish_Error):
-        await publish_routes.add_subscriber_domain(token_auth, "subscriber")
+    with pytest.raises(publish_routes_exceptions.CRUD_Publish_Error):
+        await publish_routes_subscriptions.add_subscriber_domain(
+            token_auth, "subscriber"
+        )
 
     assert captured["method"] == "PUT"
 
@@ -125,7 +145,7 @@ async def test_read_route_issues_get_to_expected_url(monkeypatch, fn, args, suff
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake(captured, response={"ok": True}))
 
-    res = await getattr(publish_routes, fn)(token_auth, *args)
+    res = await _route(fn)(token_auth, *args)
 
     assert res.is_success
     assert captured["method"] == "GET"
@@ -141,8 +161,8 @@ async def test_read_route_raises_get_publish_error(monkeypatch, fn, args, suffix
         gd, "get_data", _fake(captured, response="nope", is_success=False, status=404)
     )
 
-    with pytest.raises(publish_routes.GET_Publish_Error):
-        await getattr(publish_routes, fn)(token_auth, *args)
+    with pytest.raises(publish_routes_exceptions.GET_Publish_Error):
+        await _route(fn)(token_auth, *args)
 
 
 @pytest.mark.unit
@@ -154,7 +174,7 @@ async def test_read_route_return_raw_skips_error(monkeypatch, fn, args, suffix):
         gd, "get_data", _fake(captured, response="nope", is_success=False, status=500)
     )
 
-    res = await getattr(publish_routes, fn)(token_auth, *args, return_raw=True)
+    res = await _route(fn)(token_auth, *args, return_raw=True)
 
     assert not res.is_success
     assert res.status == 500
@@ -169,7 +189,7 @@ async def test_write_route_sends_expected_request(
     captured: dict = {}
     monkeypatch.setattr(gd, "get_data", _fake(captured))
 
-    res = await getattr(publish_routes, fn)(token_auth, *args)
+    res = await _route(fn)(token_auth, *args)
 
     assert res.is_success
     assert captured["method"] == method
@@ -188,8 +208,8 @@ async def test_write_route_raises_crud_publish_error(
         gd, "get_data", _fake(captured, response="nope", is_success=False, status=500)
     )
 
-    with pytest.raises(publish_routes.CRUD_Publish_Error):
-        await getattr(publish_routes, fn)(token_auth, *args)
+    with pytest.raises(publish_routes_exceptions.CRUD_Publish_Error):
+        await _route(fn)(token_auth, *args)
 
 
 @pytest.mark.unit
@@ -202,7 +222,7 @@ async def test_job_writes_return_raw_skips_error(monkeypatch, fn):
     )
     args = [{"name": "n"}] if fn == "create_publish_job" else ["pub-1", {"name": "n"}]
 
-    res = await getattr(publish_routes, fn)(token_auth, *args, return_raw=True)
+    res = await _route(fn)(token_auth, *args, return_raw=True)
 
     assert not res.is_success
 
@@ -218,7 +238,7 @@ async def test_search_publications_pages_through_looper(monkeypatch):
 
     monkeypatch.setattr(gd, "looper", fake_looper)
 
-    res = await publish_routes.search_publications(
+    res = await publish_routes_publications.search_publications(
         token_auth, search_term="sales", limit=25, offset=5
     )
 
@@ -238,13 +258,13 @@ async def test_search_publications_failure_raises_get_publish_error(monkeypatch)
 
     monkeypatch.setattr(gd, "looper", fake_looper)
 
-    with pytest.raises(publish_routes.GET_Publish_Error):
-        await publish_routes.search_publications(token_auth)
+    with pytest.raises(publish_routes_exceptions.GET_Publish_Error):
+        await publish_routes_publications.search_publications(token_auth)
 
 
 @pytest.mark.unit
 def test_generate_publish_body_builds_publish_payload():
-    body = publish_routes.generate_publish_body(
+    body = publish_routes_publications.generate_publish_body(
         url="pub.domo.com",
         sub_domain_ls=["a.domo.com"],
         content_ls=["card-1"],
@@ -267,7 +287,7 @@ def test_generate_publish_body_builds_publish_payload():
 
 @pytest.mark.unit
 def test_generate_publish_body_defaults_empty_lists():
-    body = publish_routes.generate_publish_body(
+    body = publish_routes_publications.generate_publish_body(
         url="pub.domo.com",
         sub_domain_ls=None,
         content_ls=None,

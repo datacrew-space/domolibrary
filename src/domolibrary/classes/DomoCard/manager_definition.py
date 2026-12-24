@@ -10,15 +10,16 @@ from __future__ import annotations
 __all__ = ["DomoCard_DefinitionManager"]
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 from ...base.entities import DomoSubEntity
+from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
+from ...utils.logging.colored_logger import get_colored_logger
 from .kpi_definition import KpiDefinition
+from .protocols import DomoCardDefinitionParent
 
-if TYPE_CHECKING:
-    from .card_default import DomoCard_Default
+logger = get_colored_logger()
 
 
 @dataclass
@@ -43,7 +44,7 @@ class DomoCard_DefinitionManager(DomoSubEntity):
         # and filter/group_by columns resolve calculation_xxx IDs
     """
 
-    parent: DomoCard_Default = field(repr=False, default=None)
+    parent: DomoCardDefinitionParent = field(repr=False, default=None)
 
     kpi: KpiDefinition | None = field(default=None, repr=False)
 
@@ -102,7 +103,10 @@ class DomoCard_DefinitionManager(DomoSubEntity):
         """
         try:
             datasets = await self.parent.Datasets.get(context=context)
-        except Exception:  # noqa: BLE001
+        except DomoError as e:
+            await logger.warning(
+                f"datasets of card {self.parent.id} not loaded: {type(e).__name__}: {e}"
+            )
             return
 
         for ds in datasets:
@@ -113,8 +117,10 @@ class DomoCard_DefinitionManager(DomoSubEntity):
                     context=context,
                 )
                 self.kpi.resolve_unresolved_formulas(ds.Formulas)
-            except Exception:  # noqa: BLE001
-                pass
+            except DomoError as e:
+                await logger.warning(
+                    f"formulas of dataset {ds.id} not loaded: {type(e).__name__}: {e}"
+                )
 
         # Resolve DOMO_BEAST_MODE(nnn) refs in all formulas (card + dataset)
         await self.kpi.resolve_domo_beast_mode_refs(

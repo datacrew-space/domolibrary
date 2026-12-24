@@ -7,7 +7,7 @@ __all__ = ["MermaidNode", "_resolve_entity_name"]
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from ..graph import LineageNode
+from ....classes.subentity.lineage.graph import LineageNode
 
 
 def _resolve_entity_name(entity: Any) -> str:  # DomoEntity

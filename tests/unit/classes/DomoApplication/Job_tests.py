@@ -5,18 +5,20 @@ Tests application job retrieval and operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoApplication import DomoJob
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoApplication.Job import DomoJob
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.application import (
     Application_GET_Error,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

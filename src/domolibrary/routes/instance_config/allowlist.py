@@ -1,26 +1,26 @@
 from __future__ import annotations
 
-from ... import auth as dmda
-from ...auth import DomoAuth
+from ...auth import full as dmda_full
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
 from ...utils.convert import convert_string_to_bool
-from ...utils.logging import (
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
-    LogDecoratorConfig,
     ResponseGetDataProcessor,
-    log_call,
 )
 from .exceptions import Config_GET_Error
 
 __all__ = [
     "AllowlistUnableToUpdate",
-    "Config_GET_Error",
     "get_allowlist",
     "get_allowlist_is_filter_all_traffic_enabled",
     "set_allowlist",
@@ -178,7 +178,7 @@ async def get_allowlist_is_filter_all_traffic_enabled(
     config=LogDecoratorConfig(result_processor=ResponseGetDataProcessor()),
 )
 async def toggle_allowlist_is_filter_all_traffic_enabled(
-    auth: dmda.DomoFullAuth,
+    auth: dmda_full.DomoFullAuth,
     is_enabled: bool,
     return_raw: bool = False,
     *,

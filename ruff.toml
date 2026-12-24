@@ -1,0 +1,34 @@
+# Repository ruff rules. Ruff discovers this file; it extends the shared base copy.
+# Never write `select =` here: it would replace the base rule set. Add rules with `extend-select`.
+extend = "ruff-base.toml"
+
+# The code is formatted at 88 columns; the base allows 120.
+line-length = 88
+
+[lint]
+extend-select = ["B", "SIM", "RET", "C4", "PIE", "ARG", "ERA", "C90", "RUF"]
+# None of these is a base rule.
+# T20 (print) is enforced in the library: log through the domolibrary logger
+# (`await logger.x(...)` in async code, `logger.x_sync(...)` in sync code) and
+# never print. `warnings.warn` is only for DeprecationWarning aimed at callers.
+ignore = ["ARG001", "ARG002", "ARG003", "ERA001"]
+
+# This table replaces the base one, so the base entries are repeated here.
+[lint.flake8-tidy-imports.banned-api]
+"logging".msg = "Log through the organisation's logging package, not the standard library."
+"logging.handlers".msg = "Log through the organisation's logging package, not the standard library."
+"logging.config".msg = "Log through the organisation's logging package, not the standard library."
+"loguru".msg = "Log through the organisation's logging package, not a third-party logger."
+"structlog".msg = "Log through the organisation's logging package, not a third-party logger."
+# Ours, not a base entry: one package wraps cl, and everything else uses that wrapper.
+"cl".msg = "Use domolibrary.utils.logging (get_colored_logger, log_call); only that package wraps cl."
+
+[lint.mccabe]
+max-complexity = 12
+
+[lint.extend-per-file-ignores]
+# Legacy test files; F821 is not ignored (undefined names must be fixed)
+"tests/**/*.py" = ["T20", "TID251", "F401", "B018", "F811", "BLE001", "RET504", "RUF059", "ARG005", "B017", "RUF003", "RUF009", "SIM"]
+"scripts/**/*.py" = ["T20", "TID251", "B", "F811", "SIM", "RET", "C901", "BLE001", "RUF", "PIE"]
+# The one package that wraps cl.
+"src/domolibrary/utils/logging/**/*.py" = ["TID251"]

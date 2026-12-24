@@ -7,7 +7,7 @@ __all__ = ["GraphConverter"]
 from abc import ABC, abstractmethod
 from typing import Any
 
-from .graph import LineageGraph
+from ...classes.subentity.lineage.graph import LineageGraph
 
 
 class GraphConverter(ABC):

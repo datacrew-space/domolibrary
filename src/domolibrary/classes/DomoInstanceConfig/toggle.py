@@ -13,13 +13,14 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import AuthError, ClassError, RouteError
 from ...client.context import RouteContext
 from ...routes import sandbox as sandbox_routes
 from ...routes.auth import InvalidAuthTypeError
 from ...routes.instance_config import toggle as toggle_routes
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
+from .bootstrap import DomoBootstrap
 
 logger = get_colored_logger()
 
@@ -85,9 +86,6 @@ class DomoToggle:
         """
         if self.customer_id:
             return self.customer_id
-
-        # Avoid circular import by importing here
-        from .bootstrap import DomoBootstrap
 
         try:
             bs = DomoBootstrap(auth=self.auth)

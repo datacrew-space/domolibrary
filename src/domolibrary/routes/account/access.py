@@ -8,32 +8,34 @@ Functions:
     get_oauth_account_accesslist: Get OAuth account access list
     share_account: Share account with users/groups (v2 API)
     share_oauth_account: Share OAuth account
-    share_account_v1: Legacy account sharing (v1 API)
+    share_account_v1: Account sharing (v1 API)
     generate_share_account_v1_payload: Generate v1 API sharing payload
     generate_share_account_v2_payload: Generate v2 API sharing payload
     generate_share_account_payload: Orchestrator function for payload generation
 
 Classes:
     AccountAccess: v2 API sharing permissions
-    AccountAccess_v1: v1 API sharing permissions (legacy)
+    AccountAccess_v1: v1 API sharing permissions
 """
 
 from __future__ import annotations
 
 from enum import Enum
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import Access
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...utils.logging import LogDecoratorConfig, ResponseGetDataProcessor, log_call
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import ResponseGetDataProcessor
 from .exceptions import AccountSharing_Error
 
 __all__ = [
-    "Access",
     "AccountAccess_v1",
     "generate_share_account_payload",
     "generate_share_account_v1_payload",
@@ -47,7 +49,7 @@ __all__ = [
 
 
 class AccountAccess_v1(Access, Enum):
-    """Legacy v1 API sharing permissions (users only)."""
+    """v1 API sharing permissions (users only)."""
 
     OWNER = "OWNER"
     CAN_EDIT = "WRITE"
@@ -354,7 +356,7 @@ async def share_account(
     Note: This uses the v2 API which should be deployed to all Domo instances as of DP24.
 
     Two ways to call this function:
-    1. Pass pre-built share_payload (legacy mode)
+    1. Pass pre-built share_payload (explicit payload)
     2. Pass access_level with user_id or group_id (generates payload automatically)
 
     Args:
@@ -385,7 +387,7 @@ async def share_account(
         ...     user_id=456
         ... )
 
-        >>> # Using pre-built payload (legacy way)
+        >>> # Using pre-built payload (explicit payload)
         >>> payload = generate_share_account_v2_payload(
         ...     access_level=AccountAccess.CAN_VIEW,
         ...     group_id=789
@@ -466,7 +468,7 @@ async def share_oauth_account(
     """Share OAuth account with users/groups.
 
     Two ways to call this function:
-    1. Pass pre-built share_payload (legacy mode)
+    1. Pass pre-built share_payload (explicit payload)
     2. Pass access_level with user_id or group_id (generates payload automatically)
 
     Args:
@@ -548,14 +550,14 @@ async def share_account_v1(
     context: RouteContext | None = None,
     **context_kwargs,
 ) -> rgd.ResponseGetData:
-    """Share account using legacy v1 API (users only).
+    """Share account using the v1 API (users only).
 
     Note: V1 API allows sharing with users ONLY. It does not support sharing with groups
     and has a more limited set of share rights (owner or read). See AccountAccess_v1
     vs AccountAccess for differences.
 
     Two ways to call this function:
-    1. Pass pre-built share_payload (legacy mode)
+    1. Pass pre-built share_payload (explicit payload)
     2. Pass access_level with user_id (generates payload automatically)
 
     Args:

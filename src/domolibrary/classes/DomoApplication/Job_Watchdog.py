@@ -18,7 +18,7 @@ from enum import Enum
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes import application as application_routes
 from .Job_Base import DomoJob_Base, DomoTrigger_Schedule

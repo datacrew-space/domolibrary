@@ -1,6 +1,7 @@
 __all__ = ["DomoJupyter_Content", "JupyterNotebook"]
 
 
+import asyncio
 import datetime as dt
 import json
 import os
@@ -10,15 +11,25 @@ from typing import Any
 import httpx
 from dateutil.parser import parse
 
-from ... import auth as dmda
+from ...auth import jupyter as dmda_jupyter
+from ...auth import utils as dmda_utils
 from ...base.base import DomoBase
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
-from ...routes import jupyter as jupyter_routes
+from ...routes.jupyter import content as jupyter_routes_content
 from ...utils import DictDot as util_dd
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
+
+
+def _to_remote_path(path: str) -> str:
+    return "/".join(os.path.normpath(path).split(os.sep))
+
+
+def _read_text(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
 class JupyterNotebook_DataflowError(ClassError):
@@ -33,7 +44,7 @@ class DomoJupyter_Content(DomoBase):
     file_type: str
     content: str
 
-    auth: dmda.DomoJupyterAuth = field(repr=False)
+    auth: dmda_jupyter.DomoJupyterAuth = field(repr=False)
     dj_workspace: Any = field(repr=False, default=None)
 
     target_folder: str = "export"
@@ -44,7 +55,7 @@ class DomoJupyter_Content(DomoBase):
         return self.folder == other.folder and self.name == other.name
 
     def __post_init__(self):
-        dmda.test_is_jupyter_auth(self.auth)
+        dmda_utils.test_is_jupyter_auth(self.auth)
 
         if self.folder.endswith(self.name):
             self.folder = self.folder.replace(self.name, "")
@@ -53,7 +64,7 @@ class DomoJupyter_Content(DomoBase):
     def from_dict(
         cls,
         obj: dict[str, Any],
-        auth: dmda.DomoJupyterAuth,
+        auth: dmda_jupyter.DomoJupyterAuth,
         dj_workspace: Any = None,
     ):
         dd = util_dd.DictDot(obj) if not isinstance(obj, util_dd.DictDot) else obj
@@ -132,7 +143,7 @@ class DomoJupyter_Content(DomoBase):
     @classmethod
     async def create_content(
         cls,
-        auth: dmda.DomoJupyterAuth,
+        auth: dmda_jupyter.DomoJupyterAuth,
         new_content=None,
         remote_folder: str = "",
         debug_api: bool = False,
@@ -151,7 +162,7 @@ class DomoJupyter_Content(DomoBase):
             **context_kwargs,
         )
 
-        res = await jupyter_routes.create_jupyter_obj(
+        res = await jupyter_routes_content.create_jupyter_obj(
             auth=auth,
             new_content=new_content,
             content_path=remote_folder,
@@ -197,9 +208,9 @@ class DomoJupyter_Content(DomoBase):
             if content_path.lower().startswith(self.target_folder.lower()):
                 content_path = content_path.replace(self.target_folder, "")
 
-        content_path = "/".join(os.path.normpath(content_path).split(os.sep))
+        content_path = _to_remote_path(content_path)
 
-        return await jupyter_routes.update_jupyter_file(
+        return await jupyter_routes_content.update_jupyter_file(
             auth=self.auth,
             content_path=content_path,
             new_content=self.content,
@@ -226,7 +237,7 @@ class DomoJupyter_Content(DomoBase):
         content_path = self.folder + "/" if self.folder else ""
         content_path += self.name
 
-        return await jupyter_routes.delete_jupyter_content(
+        return await jupyter_routes_content.delete_jupyter_content(
             auth=self.auth,
             content_path=content_path,
             context=context,
@@ -297,8 +308,7 @@ class JupyterNotebook(DomoJupyter_Content):
     ):
         """Read file and update notebook content. .ipynb loaded as JSON, else text."""
         path = os.fspath(path)
-        with open(path, encoding="utf-8") as f:
-            raw = f.read()
+        raw = await asyncio.to_thread(_read_text, path)
         if path.endswith(".ipynb"):
             self.content = json.loads(raw)
         else:
@@ -355,22 +365,6 @@ class JupyterNotebook(DomoJupyter_Content):
         ws = self._require_dataflow_context()
         return await ws.update_notebook_dataflow(
             self.notebook_id,
-            body=body,
-            return_raw=return_raw,
-            context=context,
-            **context_kwargs,
-        )
-
-    async def schedule_dataflow(
-        self,
-        body: dict[str, Any],
-        return_raw: bool = False,
-        *,
-        context: RouteContext | None = None,
-        **context_kwargs,
-    ):
-        """Alias for update_dataflow (set schedule / dataflow config)."""
-        return await self.update_dataflow(
             body=body,
             return_raw=return_raw,
             context=context,

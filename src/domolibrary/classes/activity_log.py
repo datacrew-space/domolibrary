@@ -7,7 +7,7 @@ from enum import Enum
 
 import httpx
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..client.context import RouteContext
 from ..routes import activity_log as activity_log_routes
 from ..utils import convert

@@ -4,7 +4,8 @@ import datetime as dt
 from dataclasses import dataclass
 from enum import Enum
 
-from ...base import DomoEnumMixin, DomoSubEntity
+from ...base.base import DomoEnumMixin
+from ...base.entities import DomoSubEntity
 from ...utils import convert as cd
 
 

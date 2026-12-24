@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-import os
 import tempfile
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
-# Use a writable log path so cl does not try to create /logs (CI and local)
-if "CL_DEFAULT_LOG_PATH" not in os.environ:
-    _test_dir = Path(__file__).resolve().parent
-    os.environ["CL_DEFAULT_LOG_PATH"] = str(_test_dir / "_logs" / "cl.log")
-
 import pytest
+
+from domolibrary.classes.DomoJupyter.Content import (
+    DomoJupyter_Content,
+    JupyterNotebook,
+    JupyterNotebook_DataflowError,
+)
 
 # Avoid auth validation when building Content/JupyterNotebook in unit tests
 pytestmark = [
@@ -26,16 +26,9 @@ pytestmark = [
 def _no_jupyter_auth_check(monkeypatch):
     """Disable Jupyter auth check so we can use MagicMock auth in unit tests."""
     monkeypatch.setattr(
-        "domolibrary.classes.DomoJupyter.Content.dmda.test_is_jupyter_auth",
+        "domolibrary.auth.utils.test_is_jupyter_auth",
         lambda *args, **kwargs: None,
     )
-
-
-from domolibrary.classes.DomoJupyter.Content import (
-    DomoJupyter_Content,
-    JupyterNotebook,
-    JupyterNotebook_DataflowError,
-)
 
 
 def _make_content(
@@ -133,22 +126,6 @@ async def test_update_dataflow_delegates_to_workspace():
     assert result == {"ok": True}
 
 
-async def test_schedule_dataflow_is_alias_for_update_dataflow():
-    """schedule_dataflow delegates to update_dataflow (same as update_dataflow)."""
-    mock_ws = MagicMock()
-    mock_ws.update_notebook_dataflow = AsyncMock(return_value={"ok": True})
-    content = _make_content(dj_workspace=mock_ws)
-    nb = JupyterNotebook.from_content(content, notebook_id="uuid-sched")
-    body = {"schedule": {}}
-    await nb.schedule_dataflow(body)
-    mock_ws.update_notebook_dataflow.assert_called_once_with(
-        "uuid-sched",
-        body=body,
-        return_raw=False,
-        context=None,
-    )
-
-
 async def test_update_from_string_sets_content_and_calls_update():
     """update_from_string parses JSON for .ipynb, sets content, and calls update."""
     content = _make_content()
@@ -179,7 +156,7 @@ async def test_update_from_file_reads_and_updates():
         assert nb.content == ipynb_data
         mock_update.assert_called_once()
     finally:
-        Path(path).unlink(missing_ok=True)
+        _remove(path)
 
 
 async def test_export_inherited_returns_path():
@@ -188,7 +165,14 @@ async def test_export_inherited_returns_path():
     nb = JupyterNotebook.from_content(content)
     with tempfile.TemporaryDirectory() as tmp:
         path = nb.export(target_parent=tmp, file_name="test.ipynb")
-        assert path == str(Path(tmp) / "test.ipynb")
-        assert Path(path).exists()
-        written = Path(path).read_text()
-        assert "cells" in written
+        _assert_exported(path, tmp)
+
+
+def _remove(path: str) -> None:
+    Path(path).unlink(missing_ok=True)
+
+
+def _assert_exported(path: str, tmp: str) -> None:
+    assert path == str(Path(tmp) / "test.ipynb")
+    assert Path(path).exists()
+    assert "cells" in Path(path).read_text()

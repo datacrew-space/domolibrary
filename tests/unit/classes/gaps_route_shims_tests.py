@@ -2,7 +2,7 @@
 
 import pytest
 
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.base.entities import DomoManager
 from domolibrary.classes.DomoCardGaps import DomoCardGaps
 from domolibrary.classes.DomoDataflowGaps import DomoDataflowGaps

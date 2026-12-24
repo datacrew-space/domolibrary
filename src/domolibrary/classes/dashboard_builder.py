@@ -16,7 +16,7 @@ Example:
     from domolibrary.classes.dashboard_builder import (
         DashboardDefinition, CardPlacement, SectionHeader, create_dashboard
     )
-    from domolibrary.auth import DomoTokenAuth
+    from domolibrary.auth.token import DomoTokenAuth
 
     dashboard = DashboardDefinition(
         title="P&L Dashboard",
@@ -41,7 +41,9 @@ import datetime as dt
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..auth import DomoAuth
+import httpx
+
+from ..auth.base import DomoAuth
 from ..client import get_data as gd
 from ..client import response as rgd
 from ..client.context import RouteContext
@@ -399,8 +401,6 @@ async def create_dashboard(
     Returns:
         DashboardCreationResult with page_id, layout_id, and raw responses
     """
-    import httpx
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     # Step 1: Create the page

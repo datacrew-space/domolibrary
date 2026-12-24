@@ -94,8 +94,8 @@ Domo supports 100+ connector types, grouped into categories:
 ### Retrieving a Stream
 
 ```python
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoDataset import DomoStream
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoDataset.stream import DomoStream
 
 # Authenticate
 auth = DomoTokenAuth(
@@ -139,7 +139,7 @@ stream.update_method        # "REPLACE", "APPEND", etc.
 ### Listing Dataset Streams
 
 ```python
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.classes.DomoDataset.core import DomoDataset
 
 # Get dataset
 dataset = await DomoDataset.get_by_id(
@@ -757,8 +757,8 @@ is_s3 = stream.data_provider_key.startswith("amazon-s3")
 You can change a dataset's connector type by updating its stream's `dataProvider.key` via `PUT /api/data/v1/streams/{id}`. This is useful for migrating between connector variants or replacing a broken connector.
 
 ```python
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoDataset.core import DomoDataset
 
 auth = DomoTokenAuth(
     domo_instance="my-instance",
@@ -937,7 +937,7 @@ Build a stream inventory:
 ```python
 async def build_stream_inventory():
     """Build inventory of all streams across datasets."""
-    from domolibrary.classes.DomoDataset import DomoDatasets
+    from domolibrary.classes.DomoDataset.manager import DomoDatasets
 
     datasets = DomoDatasets(auth=auth)
     all_datasets = await datasets.get(limit=1000)

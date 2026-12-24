@@ -5,12 +5,14 @@ This module contains result processors and extractors specifically designed
 for domolibrary components to provide better logging integration.
 """
 
+import json
+import re
 from typing import Any
 
 from cl.client.extractors import EntityExtractor, ResultProcessor
 from cl.client.models import (
-    LogEntity,
     HTTPDetails,
+    LogEntity,
 )
 
 from ...client import response as rgd
@@ -287,7 +289,7 @@ class DomoEntityResultProcessor(ResultProcessor):
         if hasattr(entity, "entity_name"):
             return entity.entity_name
 
-        # Fallback to old logic for backwards compatibility
+        # Fall back to common name attributes
         name_attrs = ["title", "name", "display_name", "label"]
         for attr in name_attrs:
             if hasattr(entity, attr):
@@ -444,8 +446,6 @@ class DomoEntityResultProcessor(ResultProcessor):
             return "unknown"
 
         # Try to extract ID from URL patterns
-        import re
-
         # Pattern for UUIDs
         uuid_pattern = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
         uuid_match = re.search(uuid_pattern, url, re.IGNORECASE)
@@ -754,8 +754,6 @@ class ResponseGetDataProcessor(ResultProcessor):
         if isinstance(response, str | bytes):
             # Try to parse as JSON if it looks like JSON
             try:
-                import json
-
                 response_str = str(response)
                 # Check if it looks like JSON
                 if response_str.strip().startswith(("{", "[")):

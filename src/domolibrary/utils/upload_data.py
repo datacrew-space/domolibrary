@@ -3,13 +3,17 @@ __all__ = ["upload_data"]
 import httpx
 import pandas as pd
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.exceptions import DomoError
 from ..classes import DomoDataset
-from ..utils.logging import get_colored_logger
 from ..utils.logging.protocols import ColoredLoggerProtocol
+from .logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
+
+
+class UploadData_RetriesExhaustedError(DomoError):
+    """Every upload attempt failed."""
 
 
 async def loop_upload(
@@ -60,8 +64,8 @@ async def loop_upload(
             await logger.warning(message)
 
     if not res:
-        raise Exception(
-            f"💣 failed to upload data {len(upload_df)} rows to {base_msg} - {retry_attempt}/{max_retry} retries reached"
+        raise UploadData_RetriesExhaustedError(
+            message=f"💣 failed to upload data {len(upload_df)} rows to {base_msg} - {retry_attempt}/{max_retry} retries reached"
         )
 
     return res

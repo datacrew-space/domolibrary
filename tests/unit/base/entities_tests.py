@@ -1,6 +1,7 @@
 import types
 
 import pytest
+
 from domolibrary.classes.DomoGroup.core import DomoGroup, DomoGroups
 from domolibrary.routes import group as group_routes
 

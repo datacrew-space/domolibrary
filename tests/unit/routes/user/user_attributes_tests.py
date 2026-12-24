@@ -5,20 +5,23 @@ Tests user attribute retrieval, creation, update, and deletion functionality.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes.user import (
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import DomoError
+from domolibrary.routes.instance_config.user_attributes import (
     UserAttributes_IssuerType,
     get_user_attribute_by_id,
     get_user_attributes,
     update_user_attribute,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -104,7 +107,7 @@ async def test_cell_4(token_auth=token_auth):
             description=attr_res.response.get("description", ""),
         )
         assert update_res.is_success
-    except Exception as e:
+    except DomoError as e:
         pytest.skip(f"Attribute update test skipped: {e}")
 
 

@@ -2,9 +2,6 @@
 
 __all__ = [
     "DomoDataset",
-    "DomoDatasetView",
-    "DomoDataset_Default",
-    "DomoSemanticModel",
 ]
 
 
@@ -13,7 +10,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from .dataset_default import DomoDataset_Default
 from .semantic_model import DomoSemanticModel
 from .view import DomoDatasetView

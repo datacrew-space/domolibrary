@@ -7,30 +7,37 @@ Tests require real API credentials via environment variables.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes.appdb import (
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import DomoError
+from domolibrary.routes.appdb.collections import (
     Collection_Permission_Enum,
     create_collection,
-    create_datastore,
-    create_document,
     get_collection_by_id,
-    get_collection_document_by_id,
     get_collections,
+    modify_collection_permissions,
+)
+from domolibrary.routes.appdb.datastores import (
+    create_datastore,
     get_collections_from_datastore,
     get_datastore_by_id,
     get_datastores,
+)
+from domolibrary.routes.appdb.documents import (
+    create_document,
+    get_collection_document_by_id,
     get_documents_from_collection,
-    modify_collection_permissions,
     update_document,
 )
-from dotenv import load_dotenv
 
 # Setup authentication for tests
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -54,7 +61,7 @@ async def test_cell_1(token_auth=token_auth):
     if not token_auth.domo_instance or not token_auth.domo_access_token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )
@@ -171,7 +178,7 @@ async def test_cell_8(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         # Permission modification may fail if collection/user doesn't exist or no permissions
         pytest.skip(f"Permission modification failed (may be expected): {e}")
 
@@ -228,7 +235,7 @@ async def test_create_datastore(token_auth=token_auth):
         assert res.is_success
         assert res.response is not None
         _created_datastore_id = res.response.get("id")
-    except Exception as e:
+    except DomoError as e:
         # Datastore creation may fail due to permissions
         pytest.skip(f"Datastore creation failed (may be expected): {e}")
 
@@ -257,7 +264,7 @@ async def test_create_collection(token_auth=token_auth):
         assert res.is_success
         assert res.response is not None
         _created_collection_id = res.response.get("id")
-    except Exception as e:
+    except DomoError as e:
         # Collection creation may fail due to permissions
         pytest.skip(f"Collection creation failed (may be expected): {e}")
 
@@ -290,7 +297,7 @@ async def test_create_document(token_auth=token_auth):
         assert res.is_success
         assert res.response is not None
         _created_document_id = res.response.get("id")
-    except Exception as e:
+    except DomoError as e:
         # Document creation may fail due to permissions
         pytest.skip(f"Document creation failed (may be expected): {e}")
 
@@ -323,6 +330,6 @@ async def test_update_document(token_auth=token_auth):
 
         assert res.is_success
         assert res.response is not None
-    except Exception as e:
+    except DomoError as e:
         # Document update may fail due to permissions
         pytest.skip(f"Document update failed (may be expected): {e}")

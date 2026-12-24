@@ -7,12 +7,23 @@ These correspond to the "Utility" category in the Domo ETL UI sidebar.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
+import sqlglot
+import sqlglot.expressions as sqlexp
+
 from ....utils import DictDot as util_dd
-from ...subentity import ColumnDirectness, ColumnRelationship, ColumnTransformationType
+from ....utils.logging.colored_logger import get_colored_logger
+from ...subentity.column_relationship import (
+    ColumnDirectness,
+    ColumnRelationship,
+    ColumnTransformationType,
+)
 from .base import DomoDataflow_Action_Base, register_action_type
+
+logger = get_colored_logger()
 
 __all__ = [
     "DomoDataflow_Action_Constant",
@@ -81,16 +92,15 @@ class DomoDataflow_Action_SQL(DomoDataflow_Action_Base):
             {"tables": sorted list of table names,
              "fields": sorted list of column names (empty for SELECT *)}
         """
-        import sqlglot
-        import sqlglot.expressions as sqlexp
-
         tables: set[str] = set()
         fields: set[str] = set()
 
         for stmt in self.statements or []:
             try:
                 tree = sqlglot.parse_one(stmt, dialect="spark")
-            except Exception:  # noqa: BLE001
+            except sqlglot.errors.SqlglotError as e:
+                # The parser message quotes the SQL, so only the type is logged.
+                logger.warning_sync(f"SQL statement not parsed: {type(e).__name__}")
                 continue
             tables.update(t.name for t in tree.find_all(sqlexp.Table) if t.name)
             fields.update(
@@ -371,8 +381,6 @@ class DomoDataflow_Action_ExpressionEvaluator(DomoDataflow_Action_Base):
 
             # Try to extract referenced columns from the expression
             # Simple approach: look for column references in backticks
-            import re
-
             referenced_cols = re.findall(r"`([^`]+)`", expression_str or "")
 
             if referenced_cols:

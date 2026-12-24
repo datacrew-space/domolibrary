@@ -16,7 +16,7 @@ __all__ = ["DomoVariable", "DomoVariables"]
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...client.context import RouteContext
 from ...routes import beastmode as beastmode_routes

@@ -42,13 +42,15 @@ def run_workflow(script: str) -> dict[str, Any]:
         The final graph state as a plain dict.
 
     Raises:
-        ScriptAnalysisError: If any graph node raises; the original error is chained.
+        ScriptAnalysisError: If a graph node raises ``SyntaxError`` or
+            ``ValueError``; the original error is chained. Any other error
+            propagates unwrapped.
     """
     graph = compile_script_analyzer_graph()
     initial: PythonAnalysisState = {"python_script": script}
     try:
         result = graph.invoke(initial)
-    except Exception as exc:
+    except (SyntaxError, ValueError) as exc:
         raise ScriptAnalysisError(
             message="Script analyzer graph failed",
             exception=exc,

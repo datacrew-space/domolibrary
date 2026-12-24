@@ -1,15 +1,3 @@
-from __future__ import annotations
-
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    get_colored_logger,
-    log_call,
-)
-
-logger = get_colored_logger()
-
 """
 CodeEngine CRUD Route Functions
 
@@ -28,14 +16,24 @@ Classes:
     CodeEnginePackageBuilder: Helper class for building packages (placeholder)
 """
 
+from __future__ import annotations
+
 from dataclasses import replace
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
+from ...utils.logging.colored_logger import (
+    LogDecoratorConfig,
+    get_colored_logger,
+    log_call,
+)
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from . import core as codeengine_routes
 from .exceptions import (
     CodeEngine_CRUD_Error,
@@ -43,6 +41,8 @@ from .exceptions import (
     CodeEngine_InvalidPackageError,
 )
 from .packages import generate_share_account_package
+
+logger = get_colored_logger()
 
 __all__ = [
     "CodeEnginePackageBuilder",

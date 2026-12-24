@@ -3,18 +3,20 @@ Test file for role routes.
 Tests role CRUD operations including creation, deletion, and default role setting.
 """
 
+import asyncio
 import os
-import time
+
+import pytest
+from dotenv import load_dotenv
 
 import domolibrary.auth as dmda
-import pytest
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes import role as role_routes
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -62,7 +64,7 @@ async def test_cell_2(token_auth=token_auth):
     assert "id" in role
 
     # Wait a bit for role to be fully created
-    time.sleep(3)
+    await asyncio.sleep(3)
 
     # Delete the role
     delete_res = await role_routes.delete_role(

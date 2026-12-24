@@ -1,11 +1,11 @@
 """Tests for DomoEntity dispatch registry (__init_subclass__, dispatch_get_by_id)."""
 
-import pytest
 from dataclasses import dataclass
 from typing import ClassVar
 
-from domolibrary.base.entities import DomoEntity, DomoEntity_w_Lineage
+import pytest
 
+from domolibrary.base.entities import DomoEntity, DomoEntity_w_Lineage
 
 # ---------------------------------------------------------------------------
 # Test fixtures: lightweight subclasses that don't require real auth/API

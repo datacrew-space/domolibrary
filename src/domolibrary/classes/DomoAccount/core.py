@@ -1,22 +1,23 @@
 __all__ = ["DomoAccount", "DomoAccounts", "DomoAccounts_NoAccount"]
 
 
+import contextlib
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
 from ...base.entities import DomoManager
 from ...client.context import RouteContext
-from ...routes import (
-    account as account_routes,
-    datacenter as datacenter_routes,
-)
+from ...routes.account import core as account_routes_core
+from ...routes.account import oauth as account_routes_oauth
+from ...routes.datacenter import core as datacenter_routes_core
 from ...routes.datacenter.exceptions import SearchDatacenterNoResultsFoundError
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .account_credential import DomoAccountCredential
 from .account_default import (
     DomoAccount_Default,
@@ -24,7 +25,6 @@ from .account_default import (
 )
 from .account_oauth import DomoAccount_OAuth
 from .config import AccountConfig
-import contextlib
 
 logger = get_colored_logger()
 
@@ -47,7 +47,7 @@ class DomoAccount(DomoAccount_Default, force_register=True):
         obj: dict[str, Any],
         is_admin_summary: bool = True,
         is_use_default_class: bool = False,
-        new_cls: Any = None,  # Keep for compatibility with parent signature
+        new_cls: Any = None,  # explicit class override; get_by_id passes cls
         **kwargs,
     ):
         """converts data_v1_accounts API response into an accounts class object"""
@@ -96,7 +96,7 @@ class DomoAccounts(DomoManager):
             **context_kwargs,
         )
 
-        res = await account_routes.get_accounts(
+        res = await account_routes_core.get_accounts(
             auth=self.auth,
             context=context,
         )
@@ -144,9 +144,9 @@ class DomoAccounts(DomoManager):
             **context_kwargs,
         )
 
-        res = await datacenter_routes.search_datacenter(
+        res = await datacenter_routes_core.search_datacenter(
             auth=self.auth,
-            entity_type=datacenter_routes.Datacenter_Enum.ACCOUNT.value,
+            entity_type=datacenter_routes_core.Datacenter_Enum.ACCOUNT.value,
             additional_filters_ls=additional_filters_ls,
             context=context,
         )
@@ -230,7 +230,7 @@ class DomoAccounts(DomoManager):
             **context_kwargs,
         )
 
-        res = await account_routes.get_oauth_accounts(
+        res = await account_routes_oauth.get_oauth_accounts(
             auth=self.auth,
             context=context,
         )
@@ -308,6 +308,32 @@ class DomoAccounts(DomoManager):
             cls=self.__class__,
             message=f"No account found with name '{account_name}'",
             domo_instance=self.auth.domo_instance,
+        )
+
+    @classmethod
+    async def upsert_target_account(
+        cls,
+        account: DomoAccount_Default,
+        target_auth: DomoAuth,  # valid auth for target destination
+        account_name: str | None = None,  # defaults to account.display_name or name
+        *,
+        context: RouteContext | None = None,
+        **context_kwargs,
+    ):
+        """Upsert `account` (with its Config) into the instance behind `target_auth`."""
+        context = RouteContext.build_context(context=context, **context_kwargs)
+
+        account_name = account_name or account.display_name or account.name
+        await logger.info(
+            f"Upserting account {account.id} ({account_name}) to {target_auth.domo_instance}"
+        )
+
+        return await cls.upsert_account(
+            auth=target_auth,
+            account_name=account_name,
+            account_config=deepcopy(account.Config),
+            data_provider_type=account.data_provider_type,
+            context=context,
         )
 
     @classmethod

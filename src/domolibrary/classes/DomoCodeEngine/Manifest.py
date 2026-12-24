@@ -7,6 +7,8 @@ from typing import Any
 from ...routes.codeengine.exceptions import CodeEngine_InvalidPackageError
 from ...utils import (
     convert as dmcv,
+)
+from ...utils import (
     files as dmfi,
 )
 from .Manifest_Function import CodeEngineManifest_Function
@@ -94,11 +96,13 @@ class CodeEngineManifest:
             python_file_path=file_path, return_str=True
         )
 
-        ast_module = dmcv.convert_python_to_ast(python_str=content, return_str=False)
+        ast_module = dmcv.convert_python_to_ast_module(python_str=content)
 
         return cls(
             functions=[
-                CodeEngineManifest_Function.from_ast_function(ast_fn, content=content)
+                CodeEngineManifest_Function.from_ast_function_def(
+                    ast_fn, original_module_string=content
+                )
                 for ast_fn in dmcv.extract_ast_functions(ast_module)
             ],
             configuration={"accountsMapping": accounts_mapping or []},
@@ -201,4 +205,3 @@ class CodeEngineManifest:
             fn.download_source_code(export_folder=export_folder)
             for fn in self.functions
         ]
-        # return file_name

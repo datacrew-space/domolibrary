@@ -15,13 +15,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import beastmode as beastmode_routes
 
 
 @pytest.fixture
 def mock_auth():
-    return dmda.DomoTokenAuth(
+    return dmda_token.DomoTokenAuth(
         domo_instance="test-instance",
         domo_access_token="test-token",
     )
@@ -308,10 +309,10 @@ async def test_get_by_page_returns_list_of_domo_beast_modes(mock_auth):
 @pytest.mark.asyncio
 async def test_card_beast_modes_manager_get_delegates_to_beastmodes(mock_auth):
     """DomoCard_BeastModesManager.get should call DomoBeastModes.get_by_card."""
+    from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
     from domolibrary.classes.DomoCard.manager_beastmodes import (
         DomoCard_BeastModesManager,
     )
-    from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
 
     fake_bm = DomoBeastMode(
         id="10",
@@ -387,7 +388,7 @@ async def test_get_page_beastmodes_deduplication(mock_auth):
 
     with (
         patch(
-            "domolibrary.routes.page.get_page_definition",
+            "domolibrary.routes.page.core.get_page_definition",
             new_callable=AsyncMock,
         ) as mock_page,
         patch(

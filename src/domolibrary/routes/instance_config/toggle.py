@@ -2,19 +2,20 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
 from ...utils.convert import convert_string_to_bool
-from ...utils.logging import (
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
-    LogDecoratorConfig,
     ResponseGetDataProcessor,
-    log_call,
 )
 from .exceptions import Config_CRUD_Error, Config_GET_Error
 
@@ -77,7 +78,6 @@ async def get_is_invite_social_users_enabled(
         Config_GET_Error: If the API request fails or returns an error status.
     """
     # must pass the customer as the short form API endpoint (without customer_id) does not support a GET request
-    # url = f"https://{auth.domo_instance}.domo.com/api/content/v3/customers/features/free-invite"
 
     url = f"https://{auth.domo_instance}.domo.com/api/content/v3/customers/{customer_id}/features/free-invite"
 

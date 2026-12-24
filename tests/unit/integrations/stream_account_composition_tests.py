@@ -6,8 +6,8 @@ sys.path.insert(0, "src")
 
 from dataclasses import fields
 
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.classes.DomoDataset.stream import DomoStream
-from domolibrary.auth import DomoTokenAuth
 
 
 def test_stream_account_field_definition():
@@ -191,13 +191,4 @@ if __name__ == "__main__":
         print("❌ TEST FAILED")
         print("=" * 80)
         print(f"Error: {e}")
-        sys.exit(1)
-    except Exception as e:
-        print("\n" + "=" * 80)
-        print("❌ UNEXPECTED ERROR")
-        print("=" * 80)
-        print(f"Error: {e}")
-        import traceback
-
-        traceback.print_exc()
         sys.exit(1)

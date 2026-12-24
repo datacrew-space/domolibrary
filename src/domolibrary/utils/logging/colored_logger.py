@@ -9,7 +9,7 @@ in console output.
 
 **Standard Usage (Recommended)**:
 ```python
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 # Get a logger with default settings (INFO level, colored output)
 logger = get_colored_logger()
@@ -22,7 +22,7 @@ await logger.error("Something went wrong")
 
 **Configuration for Scripts/Notebooks**:
 ```python
-from domolibrary.utils.logging import set_domolibrary_logger
+from domolibrary.utils.logging.colored_logger import set_domolibrary_logger
 
 # Configure logger with custom settings
 logger = set_domolibrary_logger(
@@ -46,7 +46,7 @@ current_level = logger.get_level()  # Returns 'DEBUG', 'INFO', etc.
 
 **For Route Functions (API calls)**:
 ```python
-from domolibrary.utils.logging import log_call, LogDecoratorConfig
+from domolibrary.utils.logging.colored_logger import log_call, LogDecoratorConfig
 
 @log_call(
     level_name="route",
@@ -75,10 +75,14 @@ async def my_route_function(auth, **kwargs):
 - Use `get_colored_logger()` within modules for local logger instances
 """
 
+import contextlib
+import inspect
 import os
 import sys
+import weakref
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import wraps
 from typing import Any
 
 from cl import (
@@ -172,20 +176,10 @@ def _get_global_logger(app_name: str = "domolibrary") -> CrewLogger:
     Uses cl's public ``get_logger`` API, which returns the existing
     global logger or initializes a default one when needed.
     """
-    # Outside the fallback below: a bad DOMOLIBRARY_LOG_STREAM must raise, not
-    # silently fall back to stdout.
+    # A bad DOMOLIBRARY_LOG_STREAM raises here. cl itself skips a handler it
+    # cannot open (for example an unwritable /logs) and says so on stderr.
     _install_stream_logger(app_name)
-    try:
-        return get_logger(app_name=app_name)
-    except Exception:  # noqa: BLE001
-        # Fallback for restricted environments where cl's default file handler
-        # cannot create /logs (e.g. CI and sandboxed test runners).
-        fallback = CrewLogger(
-            config=_console_config(LogLevel.INFO),
-            app_name=app_name,
-        )
-        set_global_logger(fallback)
-        return fallback
+    return get_logger(app_name=app_name)
 
 
 __all__ = [
@@ -201,9 +195,6 @@ __all__ = [
 
 # Registry of all ColoredLogger instances for level synchronization
 # Uses weak references so loggers can be garbage collected
-import weakref
-import contextlib
-
 _colored_logger_registry: list[weakref.ref] = []
 
 
@@ -308,7 +299,6 @@ class LogDecoratorConfig:
     result_processor: Any = None
 
 
-# Wrapper to handle old API compatibility
 def log_call(  # noqa: C901
     action_name: str | None = None,
     level_name: str | None = None,
@@ -319,25 +309,15 @@ def log_call(  # noqa: C901
     **kwargs: Any,
 ) -> Callable:
     """
-    Compatibility wrapper for log_call decorator.
+    log_call decorator wrapping cl's log_function_call.
 
-    Maps old API parameters to new log_function_call API.
+    Maps the parameters to the log_function_call API.
     Also filters out 'logger' parameter that log_function_call injects.
 
     Note: Route functions (level_name='route') default to DEBUG level for API operations.
     Business logic decisions should use INFO level explicitly in method implementations.
     """
-    import inspect
-    from functools import wraps
-
-    # Extract parameters from config if provided
-    if config and hasattr(config, "entity_extractor"):
-        pass
-    if config and hasattr(config, "result_processor"):
-        pass
-
-    # Map old parameters to new API
-    # Note: Some old parameters may not be supported in new API
+    # Map parameters to the log_function_call API
     decorator_kwargs = {
         "action_name": action_name,
         "logger": logger,
@@ -583,7 +563,7 @@ class ColoredLogger(CrewLogger):
         - CRITICAL: bold_red
 
     Usage:
-        >>> from domolibrary.utils.logging import get_colored_logger
+        >>> from domolibrary.utils.logging.colored_logger import get_colored_logger
         >>>
         >>> # Basic usage
         >>> logger = get_colored_logger()
@@ -898,7 +878,6 @@ def get_colored_logger(  # noqa: C901
     min_level: str | None = None,
     enable_datadog: bool | None = None,
     set_as_global: bool = False,
-    force: bool = False,
 ) -> ColoredLogger:
     """
     Get or create a colored logger instance with advanced features.
@@ -926,7 +905,6 @@ def get_colored_logger(  # noqa: C901
         enable_datadog: Enable Datadog handler (auto-detect from env if None)
         set_as_global: Set this as cl's global logger (default: False)
             Only set to True when configuring at entry points. Modules should leave as False.
-        force: Force setting as global even if user has configured logger (default: False)
 
     Returns:
         ColoredLogger instance with automatic color application
@@ -944,7 +922,7 @@ def get_colored_logger(  # noqa: C901
         ... )
         >>>
         >>> # For entry points, prefer set_domolibrary_logger() instead:
-        >>> from domolibrary.utils.logging import set_domolibrary_logger
+        >>> from domolibrary.utils.logging.colored_logger import set_domolibrary_logger
         >>> logger = set_domolibrary_logger(app_name="MyApp", min_level="DEBUG")
     """
     # Always get the current global logger
@@ -1100,7 +1078,7 @@ def set_domolibrary_logger(
 
     Example:
         >>> # Option 1: Use default colored logger
-        >>> from domolibrary.utils.logging import set_domolibrary_logger
+        >>> from domolibrary.utils.logging.colored_logger import set_domolibrary_logger
         >>> logger = set_domolibrary_logger()
         >>>
         >>> # Option 2: Create with custom colors
@@ -1114,7 +1092,7 @@ def set_domolibrary_logger(
         >>> set_domolibrary_logger(logger=my_logger)
     """
     if logger is None:
-        logger = get_colored_logger(set_as_global=True, force=True, **kwargs)
+        logger = get_colored_logger(set_as_global=True, **kwargs)
 
     if set_as_global:
         set_global_logger(logger)

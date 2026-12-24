@@ -35,7 +35,8 @@ import functools
 
 import httpx
 
-from ..utils.logging import get_colored_logger
+from ..base.exceptions import AuthError, DomoError, GetDataError
+from .logging.colored_logger import get_colored_logger
 
 # Initialize colored logger
 logger = get_colored_logger()
@@ -53,7 +54,8 @@ def run_with_retry(
     Args:
         max_retry (int): Maximum number of retry attempts (default: 1)
         errors_to_retry_tp (Tuple[type, ...], optional): Tuple of exception types
-            to retry on. If None, retries on any Exception except ConnectTimeout.
+            to retry on. If None, retries on ``DomoError`` and ``httpx.HTTPError``.
+            ``AuthError`` and ``GetDataError`` are never retried.
 
     Returns:
         Callable: Decorated function with retry logic
@@ -71,7 +73,7 @@ def run_with_retry(
         - Other errors retry immediately
         - All retry attempts are logged to stdout
     """
-    retryable_errors = errors_to_retry_tp or (Exception,)
+    retryable_errors = errors_to_retry_tp or (DomoError, httpx.HTTPError)
     allowed_errors_tp = (httpx.ConnectTimeout,)
     handled_errors = retryable_errors + allowed_errors_tp
 
@@ -84,9 +86,6 @@ def run_with_retry(
                     return await run_fn(*args, **kwargs)
 
                 except handled_errors as e:
-                    from domolibrary.base.exceptions import AuthError
-                    from domolibrary.client.get_data import GetDataError
-
                     if isinstance(e, GetDataError | AuthError):
                         raise
 

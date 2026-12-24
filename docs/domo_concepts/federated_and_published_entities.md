@@ -171,8 +171,8 @@ from domolibrary.utils.federation_utils import is_federated_dataset
 
 ```python
 import asyncio
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoCard import DomoCard
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoCard.core import DomoCard
 
 async def check_if_federated():
     auth = DomoTokenAuth(
@@ -267,7 +267,7 @@ async def get_publisher_entity():
 The `parent_auth_retrieval_fn` is critical for cross-instance operations. It must return a `DomoAuth` object for the publisher instance:
 
 ```python
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.auth.token import DomoTokenAuth
 
 # Synchronous retrieval function
 def get_parent_auth(publisher_domain: str) -> DomoAuth:
@@ -313,8 +313,8 @@ Published entities use `FederationContext` as a composition helper rather than a
 **Important**: When `parent_auth` or `parent_auth_retrieval_fn` is passed to `get_by_id()`, it is stored in the `Publish` helper's `_parent_auth` or `_parent_auth_fn` fields. This allows `Lineage.get()` to automatically access publisher authentication without requiring it to be passed again.
 
 ```python
-from domolibrary.classes.DomoCard import DomoCard
-from domolibrary.classes.subentity.lineage import FederationContext
+from domolibrary.classes.DomoCard.core import DomoCard
+from domolibrary.classes.subentity.lineage.federation_context import FederationContext
 
 # Federation support is automatically enabled in __post_init__ for all entities
 card = await DomoCard.get_by_id(auth=auth, card_id="123")
@@ -425,7 +425,7 @@ async def manual_publish_discovery():
 ### Creating FederationContext
 
 ```python
-from domolibrary.classes.subentity.lineage import FederationContext
+from domolibrary.classes.subentity.lineage.federation_context import FederationContext
 
 # Option 1: Attached to an entity (normal usage)
 card = await DomoCard.get_by_id(auth=auth, card_id="123")
@@ -629,7 +629,7 @@ sequenceDiagram
 ### Creating Publications
 
 ```python
-from domolibrary.classes.DomoInstanceConfig import DomoPublication
+from domolibrary.classes.DomoEverywhere.core import DomoPublication
 
 async def create_new_publication():
     """Create a publication on publisher instance"""
@@ -695,7 +695,7 @@ Lineage tracking in domolibrary follows a consistent pattern: **lineage tracing 
 All entities support lineage tracking through the `DomoEntity_w_Lineage` base class:
 
 ```python
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.classes.DomoDataset.core import DomoDataset
 
 async def trace_dataset_lineage():
     """Trace upstream and downstream dependencies"""
@@ -762,8 +762,8 @@ This design separates concerns:
 ```python
 import httpx
 from domolibrary.client.context import RouteContext
-from domolibrary.classes.DomoCard import DomoCard
-from domolibrary.auth import DomoTokenAuth
+from domolibrary.classes.DomoCard.core import DomoCard
+from domolibrary.auth.token import DomoTokenAuth
 
 async def full_lineage_trace(card_id: str, parent_auth_fn):
     """Complete lineage trace including federated and published sources."""
@@ -856,8 +856,8 @@ async def cross_instance_lineage_example(card_id: str, parent_auth_fn):
 
 ```python
 import asyncio
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoCard import DomoCard
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoCard.core import DomoCard
 
 async def classify_cards(card_ids: list[str]):
     """Classify multiple cards by federation status using composition pattern"""
@@ -887,7 +887,7 @@ asyncio.run(classify_cards([
 ### Example 2: Subscription Discovery
 
 ```python
-from domolibrary.classes.DomoEverywhere import DomoEverywhere
+from domolibrary.classes.DomoEverywhere.core import DomoEverywhere
 
 async def discover_subscription_content():
     """Discover all content from subscriptions"""
@@ -930,7 +930,7 @@ async def discover_subscription_content():
 ### Example 3: Validate Dataset Schema Across Instances
 
 ```python
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.classes.DomoDataset.core import DomoDataset
 
 async def validate_federated_schema(subscriber_dataset_id: str, parent_auth_fn):
     """Verify subscriber dataset schema matches publisher"""
@@ -995,7 +995,8 @@ async def validate_federated_schema(subscriber_dataset_id: str, parent_auth_fn):
 ### Example 4: Bulk Lineage Analysis
 
 ```python
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.classes.DomoDataset.core import DomoDataset
+from domolibrary.routes.dataset import core as dataset_routes_core
 
 async def analyze_all_federated_lineage():
     """Analyze lineage for all federated entities"""
@@ -1005,8 +1006,7 @@ async def analyze_all_federated_lineage():
     )
 
     # Get all datasets using the route directly
-    from domolibrary.routes import dataset as dataset_routes
-    res = await dataset_routes.search_datasets(auth=subscriber_auth)
+    res = await dataset_routes_core.search_datasets(auth=subscriber_auth)
 
     all_datasets = [
         DomoDataset.from_dict(auth=subscriber_auth, obj=obj)
@@ -1046,7 +1046,7 @@ async def analyze_all_federated_lineage():
 ### Example 5: Cross-Instance Data Quality Check
 
 ```python
-from domolibrary.classes.DomoDataset import DomoDataset
+from domolibrary.classes.DomoDataset.core import DomoDataset
 
 async def compare_data_freshness(dataset_id: str, parent_auth_fn):
     """Compare data update times between subscriber and publisher"""

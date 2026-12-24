@@ -7,22 +7,22 @@ through from_dict → apply_preset → get_body.
 import pytest
 
 from domolibrary.classes.DomoAppStudio.definition import AppStudioDefinition
-from domolibrary.classes.DomoAppStudio.styling_optimizer import (
-    AppStudioStylePreset,
+from domolibrary.classes.DomoAppStudio.style_presets import (
     DENSE,
     EXECUTIVE,
     MINIMAL_DARK,
     MINIMAL_LIGHT,
     PRESETS,
-    apply_preset_to_definition,
-    apply_preset_to_layout,
+    AppStudioStylePreset,
     get_preset_by_name,
+)
+from domolibrary.classes.DomoAppStudio.styling_optimizer import (
+    apply_preset_to_layout,
 )
 from domolibrary.classes.DomoPage.layout import (
     PageLayout,
 )
 from domolibrary.utils.DictDot import DictDot
-
 
 # ============================================================================
 # Fixtures: sample raw API data
@@ -276,13 +276,13 @@ class TestGetPresetByName:
 
 
 # ============================================================================
-# Tests: apply_preset_to_definition
+# Tests: AppStudioDefinition.apply_preset
 # ============================================================================
 
 
 @pytest.mark.unit
 class TestApplyPresetToDefinition:
-    """Test apply_preset_to_definition function."""
+    """Test AppStudioDefinition.apply_preset."""
 
     def _make_definition(self) -> AppStudioDefinition:
         dd = DictDot(DEFINITION_RAW)
@@ -290,30 +290,30 @@ class TestApplyPresetToDefinition:
 
     def test_sets_nav_orientation(self):
         definition = self._make_definition()
-        apply_preset_to_definition(definition, EXECUTIVE)
+        definition.apply_preset(EXECUTIVE)
         assert definition.nav_orientation == "LEFT"
 
     def test_sets_show_domo_navigation(self):
         definition = self._make_definition()
         assert definition.show_domo_navigation is True  # from raw
-        apply_preset_to_definition(definition, MINIMAL_LIGHT)
+        definition.apply_preset(MINIMAL_LIGHT)
         assert definition.show_domo_navigation is False
 
     def test_sets_show_logo(self):
         definition = self._make_definition()
         assert definition.show_logo is False  # from raw
-        apply_preset_to_definition(definition, EXECUTIVE)
+        definition.apply_preset(EXECUTIVE)
         assert definition.show_logo is True
 
     def test_sets_show_title(self):
         definition = self._make_definition()
-        apply_preset_to_definition(definition, DENSE)
+        definition.apply_preset(DENSE)
         assert definition.show_title is False
 
     def test_creates_theme_if_none(self):
         definition = self._make_definition()
         assert definition.theme is None
-        apply_preset_to_definition(definition, MINIMAL_LIGHT)
+        definition.apply_preset(MINIMAL_LIGHT)
         assert definition.theme is not None
         assert definition.theme["backgroundColor"] == "#FFFFFF"
         assert definition.theme["textColor"] == "#333333"
@@ -322,7 +322,7 @@ class TestApplyPresetToDefinition:
     def test_updates_existing_theme(self):
         definition = self._make_definition()
         definition.theme = {"backgroundColor": "#old", "textColor": "#old"}
-        apply_preset_to_definition(definition, MINIMAL_DARK)
+        definition.apply_preset(MINIMAL_DARK)
         assert definition.theme["backgroundColor"] == "#1A1A2E"
         assert definition.theme["textColor"] == "#E0E0E0"
         assert definition.theme["darkMode"] is True
@@ -330,23 +330,23 @@ class TestApplyPresetToDefinition:
     def test_preserves_other_theme_keys(self):
         definition = self._make_definition()
         definition.theme = {"backgroundColor": "#old", "customKey": "preserved"}
-        apply_preset_to_definition(definition, MINIMAL_LIGHT)
+        definition.apply_preset(MINIMAL_LIGHT)
         assert definition.theme["customKey"] == "preserved"
 
     def test_returns_same_definition(self):
         definition = self._make_definition()
-        result = apply_preset_to_definition(definition, MINIMAL_LIGHT)
+        result = definition.apply_preset(MINIMAL_LIGHT)
         assert result is definition
 
     def test_dark_mode_preset(self):
         definition = self._make_definition()
-        apply_preset_to_definition(definition, MINIMAL_DARK)
+        definition.apply_preset(MINIMAL_DARK)
         assert definition.theme["darkMode"] is True
         assert definition.theme["backgroundColor"] == "#1A1A2E"
 
     def test_get_body_after_apply_includes_changes(self):
         definition = self._make_definition()
-        apply_preset_to_definition(definition, EXECUTIVE)
+        definition.apply_preset(EXECUTIVE)
         body = definition.get_body()
         assert body["navOrientation"] == "LEFT"
         assert body["showDomoNavigation"] is False
@@ -517,7 +517,7 @@ class TestRoundTripAfterApplyPreset:
     def test_definition_round_trip_after_apply(self):
         dd = DictDot(DEFINITION_RAW)
         definition = AppStudioDefinition.from_dict(dd)
-        apply_preset_to_definition(definition, EXECUTIVE)
+        definition.apply_preset(EXECUTIVE)
 
         body1 = definition.get_body()
         dd2 = DictDot(body1)
@@ -567,10 +567,10 @@ class TestIdempotentApply:
     def test_definition_idempotent(self):
         dd = DictDot(DEFINITION_RAW)
         definition = AppStudioDefinition.from_dict(dd)
-        apply_preset_to_definition(definition, MINIMAL_LIGHT)
+        definition.apply_preset(MINIMAL_LIGHT)
         body1 = definition.get_body()
 
-        apply_preset_to_definition(definition, MINIMAL_LIGHT)
+        definition.apply_preset(MINIMAL_LIGHT)
         body2 = definition.get_body()
 
         assert body1 == body2
@@ -600,10 +600,10 @@ class TestSwitchPresets:
         dd = DictDot(DEFINITION_RAW)
         definition = AppStudioDefinition.from_dict(dd)
 
-        apply_preset_to_definition(definition, MINIMAL_LIGHT)
+        definition.apply_preset(MINIMAL_LIGHT)
         assert definition.theme["darkMode"] is False
 
-        apply_preset_to_definition(definition, MINIMAL_DARK)
+        definition.apply_preset(MINIMAL_DARK)
         assert definition.theme["darkMode"] is True
         assert definition.theme["backgroundColor"] == "#1A1A2E"
 

@@ -17,8 +17,8 @@ import pandas as pd
 from ...base.entities import DomoSubEntity
 from ...base.exceptions import ClassError
 from ...client.context import RouteContext
-from ...routes import dataset as dataset_routes
-from ...utils.logging import get_colored_logger
+from ...routes.dataset import schema as dataset_routes_schema
+from ...utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -37,6 +37,10 @@ class DatasetSchema_InvalidSchemaError(ClassError):
             f"Dataset schema is missing required columns: {', '.join(missing_columns)}"
         )
         super().__init__(message=message)
+
+
+class DatasetSchema_ColumnCountError(ClassError):
+    """The DataFrame and the dataset schema have different column counts."""
 
 
 @dataclass
@@ -64,7 +68,6 @@ class DomoDataset_Schema_Column:
 
     @classmethod
     def from_dict(cls, obj: dict[str, Any]):
-        # from . import DomoTag as dmtg
 
         return cls(
             name=obj.get("name"),
@@ -109,7 +112,7 @@ class DomoDataset_Schema(DomoSubEntity):
             **context_kwargs,
         )
 
-        res = await dataset_routes.get_schema(
+        res = await dataset_routes_schema.get_schema(
             auth=self.auth, dataset_id=self.parent_id, context=context
         )
 
@@ -125,26 +128,6 @@ class DomoDataset_Schema(DomoSubEntity):
 
         return self.columns
 
-    async def _test_missing_columns(
-        self,
-        df: pd.DataFrame,  # test dataframe to compare against
-        *,
-        context: RouteContext | None = None,
-    ):
-        await self.get(context=context)
-
-        missing_columns = [
-            col for col in df.columns if col not in [scol.name for scol in self.columns]
-        ]
-
-        if len(missing_columns) > 0:
-            raise DatasetSchema_InvalidSchemaError(
-                cls_instance=self.parent,
-                missing_columns=missing_columns,
-            )
-
-        return True
-
     async def change_col_order(
         self,
         df: pd.DataFrame,
@@ -158,8 +141,8 @@ class DomoDataset_Schema(DomoSubEntity):
         await self.get(context=context)
 
         if len(self.columns) != len(df.columns):
-            raise Exception(
-                f"Column count mismatch: schema has {len(self.columns)} columns, "
+            raise DatasetSchema_ColumnCountError(
+                message=f"Column count mismatch: schema has {len(self.columns)} columns, "
                 f"but DataFrame has {len(df.columns)} columns. "
                 f"Schema columns: {[col.name for col in self.columns]}, "
                 f"DataFrame columns: {list(df.columns)}"
@@ -243,7 +226,7 @@ class DomoDataset_Schema(DomoSubEntity):
 
         schema_obj = self.to_dict()
 
-        res = await dataset_routes.alter_schema(
+        res = await dataset_routes_schema.alter_schema(
             dataset_id=dataset_id,
             auth=auth,
             schema_obj=schema_obj,
@@ -279,7 +262,7 @@ class DomoDataset_Schema(DomoSubEntity):
         if return_raw:
             return schema_obj
 
-        await dataset_routes.alter_schema_descriptions(
+        await dataset_routes_schema.alter_schema_descriptions(
             dataset_id=dataset_id,
             auth=auth,
             schema_obj=schema_obj,

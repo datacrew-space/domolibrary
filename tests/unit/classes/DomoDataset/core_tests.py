@@ -6,22 +6,26 @@ Tests dataset CRUD operations, data queries, schema management, and manager oper
 import os
 from unittest.mock import AsyncMock
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoDataset import DomoDataset, DomoDatasets
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoDataset.core import DomoDataset
+from domolibrary.classes.DomoDataset.manager import DomoDatasets
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import dataset as dataset_routes
+from domolibrary.routes.dataset import core as dataset_routes_core
 from domolibrary.routes.dataset.exceptions import (
     Dataset_GET_Error,
     DatasetNotFoundError,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )
@@ -310,7 +314,7 @@ async def test_datasets_manager_get_with_data_provider_type(
         return ResponseGetData(status=200, response=[], is_success=True)
 
     monkeypatch.setattr(
-        dataset_routes,
+        dataset_routes_core,
         "search_datasets",
         AsyncMock(side_effect=fake_search_datasets),
     )

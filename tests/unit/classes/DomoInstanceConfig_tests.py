@@ -8,10 +8,12 @@ import os
 
 import pandas as pd
 import pytest
-from domolibrary.classes.DomoInstanceConfig import DomoInstanceConfig
-from domolibrary.classes.DomoUser import DomoUser, DomoUsers
-from domolibrary.auth import DomoFullAuth, DomoTokenAuth
 from dotenv import load_dotenv
+
+from domolibrary.auth.full import DomoFullAuth
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoInstanceConfig.core import DomoInstanceConfig
+from domolibrary.classes.DomoUser import DomoUser, DomoUsers
 
 load_dotenv()
 

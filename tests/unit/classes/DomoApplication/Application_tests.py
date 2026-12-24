@@ -5,15 +5,17 @@ Updated to work with current codebase.
 
 import os
 
-import domolibrary.auth as dmda
-import domolibrary.routes.application as application_routes
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.routes.application as application_routes
+from domolibrary.auth import token as dmda_token
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", "test-instance"),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", "test-token"),
 )
@@ -26,7 +28,7 @@ token_auth = dmda.DomoTokenAuth(
 )
 async def test_alpha_auth_creation(token_auth=token_auth):
     """Test that alpha authentication can be created."""
-    alpha_auth = dmda.DomoTokenAuth(
+    alpha_auth = dmda_token.DomoTokenAuth(
         domo_instance="alpha-instance",
         domo_access_token=os.environ["ALPHA_ACCESS_TOKEN"],
     )
@@ -59,7 +61,7 @@ async def test_get_applications(token_auth=token_auth):
 )
 async def test_get_application_jobs(token_auth=token_auth):
     """Test retrieving jobs for an application."""
-    from domolibrary.classes.DomoApplication import DomoApplication
+    from domolibrary.classes.DomoApplication.Application import DomoApplication
 
     application_id = os.environ["APPLICATION_ID_1"]
     application = await DomoApplication.get_by_id(

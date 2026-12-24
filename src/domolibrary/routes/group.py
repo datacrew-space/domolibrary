@@ -2,25 +2,28 @@ from __future__ import annotations
 
 from enum import Enum
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base import exceptions as dmde
 from ..base.base import DomoEnumMixin
 from ..client import (
     get_data as gd,
+)
+from ..client import (
     response as rgd,
 )
 from ..client.context import RouteContext
 from ..utils import (
     convert as dmcv,
+)
+from ..utils import (
     enums as dmue,
 )
-from ..utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
+from ..utils.logging.colored_logger import (
     LogDecoratorConfig,
     get_colored_logger,
     log_call,
 )
+from ..utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 
 logger = get_colored_logger()
 
@@ -478,13 +481,8 @@ async def get_group_owners(
     *,
     context: RouteContext | None = None,
     return_raw: bool = False,
-    # maximum: int = None,
-    # skip: int = 0,
-    # debug_loop: bool = False,
     **context_kwargs,
 ) -> rgd.ResponseGetData:
-    # url = f"https://{auth.domo_instance}.domo.com/api/content/v2/groups/access"
-    # url = f"https://{auth.domo_instance}.domo.com/api/content/v2/groups/users?group={group_id}"
     url = f"https://{auth.domo_instance}.domo.com/api/content/v2/groups/permissions?checkOwnership=true&includeUsers=false"
 
     res = await gd.get_data(
@@ -496,31 +494,6 @@ async def get_group_owners(
     )
 
     ## probably not paginated, headers would not make sence when checking owners
-
-    # def arr_fn(res):
-    #     return res.response[0].get("permissions").get("owners")
-
-    # res = await gd.looper(
-    #     auth=auth,
-    #     session=session,
-    #     url=url,
-    #     offset_params={"offset": "offset", "limit": "limit"},
-    #     arr_fn=arr_fn,
-    #     loop_until_end=(
-    #         True if maximum is None else False
-    #     ),  # usually you'll set this to true.  it will override maximum
-    #     method="POST",
-    #     body=[str(group_id)],
-    #     offset_params_in_body=False,
-    #     limit=50,
-    #     skip=skip,
-    #     maximum=maximum,
-    #     debug_api=debug_api,
-    #     debug_loop=debug_loop,
-    #     debug_num_stacks_to_drop=debug_num_stacks_to_drop + 1,
-    #     parent_class=parent_class,
-    #     return_raw=return_raw,
-    # )
 
     if return_raw:
         return res
@@ -551,22 +524,8 @@ async def get_group_membership(
     debug_loop: bool = False,
     **context_kwargs,
 ) -> rgd.ResponseGetData:
-    # url = f"https://{auth.domo_instance}.domo.com/api/content/v2/groups/access"
     url = f"https://{auth.domo_instance}.domo.com/api/content/v2/groups/users"
 
-    # res = await gd.get_data(
-    #     auth=auth,
-    #     url=url,
-    #     method="GET",
-    #     debug_api=debug_api,
-    #     session=session,
-    #     parent_class=parent_class,
-    #     debug_num_stacks_to_drop=debug_num_stacks_to_drop,
-    #     params = {
-    #         "offset" : 1,
-    #         "limit" : 1
-    #     }
-    # )
     def arr_fn(res):
         return res.response.get("groupUserList")
 

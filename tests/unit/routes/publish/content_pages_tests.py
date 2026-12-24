@@ -12,9 +12,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import publish as publish_routes
 from domolibrary.routes.publish import content as pcp
+from domolibrary.routes.publish import exceptions as publish_routes_exceptions
 
 CASES = [
     ("get_page_associations", {}, "/api/publish/v2/associations/pages"),
@@ -77,9 +79,9 @@ CASES = [
 
 
 @pytest.fixture
-def mock_auth() -> dmda.DomoTokenAuth:
+def mock_auth() -> dmda_token.DomoTokenAuth:
     """Return a token auth object that never touches the network."""
-    return dmda.DomoTokenAuth(
+    return dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 
@@ -119,7 +121,7 @@ async def test_route_raises_on_non_2xx(mock_auth, fn_name, kwargs, expected_path
         "domolibrary.routes.publish.content.gd.get_data", new_callable=AsyncMock
     ) as m:
         m.return_value = _response(False)
-        with pytest.raises(publish_routes.GET_Publish_Error):
+        with pytest.raises(publish_routes_exceptions.GET_Publish_Error):
             await getattr(pcp, fn_name)(auth=mock_auth, **kwargs)
 
 

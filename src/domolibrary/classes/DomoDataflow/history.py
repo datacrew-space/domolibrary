@@ -4,17 +4,19 @@ import datetime as dt
 from dataclasses import dataclass, field
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
-from ...routes import dataflow as dataflow_routes
 from ...utils import (
     chunk_execution as ce,
+)
+from ...utils import (
     convert as ct,
 )
 
 __all__ = ["DomoDataflow_History", "DomoDataflow_History_Execution"]
 
-from .action import DomoDataflow_ActionResult
+from ...routes.dataflow import core as dataflow_routes_core
+from .action.result import DomoDataflow_ActionResult
 
 
 @dataclass
@@ -97,7 +99,7 @@ class DomoDataflow_History_Execution:
         )
         context = RouteContext.build_context(context=context or base_context)
 
-        res = await dataflow_routes.get_dataflow_execution_by_id(
+        res = await dataflow_routes_core.get_dataflow_execution_by_id(
             auth=auth,
             dataflow_id=dataflow_id,
             execution_id=execution_id,
@@ -124,7 +126,7 @@ class DomoDataflow_History_Execution:
         )
         context = RouteContext.build_context(context=context or base_context)
 
-        res = await dataflow_routes.get_dataflow_execution_by_id(
+        res = await dataflow_routes_core.get_dataflow_execution_by_id(
             auth=self.auth,
             dataflow_id=self.dataflow_id,
             execution_id=self.id,
@@ -171,7 +173,7 @@ class DomoDataflow_History:
         )
         context = RouteContext.build_context(context=context or base_context)
 
-        res = await dataflow_routes.get_dataflow_execution_history(
+        res = await dataflow_routes_core.get_dataflow_execution_history(
             auth=auth,
             dataflow_id=self.dataflow_id,
             maximum=maximum,

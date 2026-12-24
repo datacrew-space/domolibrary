@@ -36,9 +36,11 @@ import os
 
 from dotenv import load_dotenv
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.routes import user as user_routes
-from domolibrary.routes.user import UserAttributes_IssuerType
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.routes.instance_config.user_attributes import UserAttributes_IssuerType
+from domolibrary.routes.user import core as user_routes_core
+from domolibrary.routes.instance_config import user_attributes as user_routes_user_attributes
+from domolibrary.routes.user import properties as user_routes_properties
 
 load_dotenv()  # copies the lines in .env into environment variables
 
@@ -50,7 +52,7 @@ USER_EMAIL = os.environ["DOMO_USER_EMAIL"]
 
 async def read_attribute(auth, user_id):
     """Ask Domo for one user and return the current value of ATTRIBUTE_KEY."""
-    res = await user_routes.search_users(
+    res = await user_routes_core.search_users(
         auth=auth,
         body={
             "includeDeleted": False,
@@ -76,13 +78,13 @@ async def main():
         domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
     ) as auth:
         # 1. List users. Each one is a dictionary.
-        res = await user_routes.get_all_users(auth=auth)
+        res = await user_routes_core.get_all_users(auth=auth)
         print(len(res.response), "users in this instance")
         for user in res.response[:3]:  # [:3] means "the first three"
             print(" ", user.get("id"), user.get("displayName"), user.get("emailAddress"))
 
         # 2. Find one user by email address.
-        res = await user_routes.search_users_by_email(
+        res = await user_routes_core.search_users_by_email(
             user_email_ls=[USER_EMAIL], auth=auth
         )
         # This list comprehension keeps only the users whose email matches exactly,
@@ -99,7 +101,7 @@ async def main():
         print("Found:", matches[0].get("displayName"), "- id", user_id)
 
         # 3. Check the attribute exists, and show its current value.
-        res = await user_routes.get_user_attributes(
+        res = await user_routes_user_attributes.get_user_attributes(
             auth=auth, issuer_type_ls=[UserAttributes_IssuerType.CUSTOM]
         )
         keys = [attribute["key"] for attribute in res.response]  # just the keys
@@ -116,7 +118,7 @@ async def main():
             return
 
         # 4. Write the new value, then read it back.
-        res = await user_routes.update_user(
+        res = await user_routes_properties.update_user(
             auth=auth,
             user_id=user_id,
             user_property_ls=[{"key": ATTRIBUTE_KEY, "values": [NEW_VALUE]}],

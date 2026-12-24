@@ -7,9 +7,13 @@ Tests require real API credentials via environment variables.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes.account import (
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import DomoError
+from domolibrary.routes.account.access import (
     AccountAccess,
     AccountAccess_v1,
     generate_share_account_payload,
@@ -18,13 +22,12 @@ from domolibrary.routes.account import (
     share_account,
     share_account_v1,
 )
-from dotenv import load_dotenv
 
 # Setup authentication for tests
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -128,7 +131,7 @@ async def test_share_account_v1(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         # Sharing may fail if account doesn't exist or no permissions
         pytest.skip(f"Account sharing failed (may be expected): {e}")
 
@@ -153,6 +156,6 @@ async def test_share_account_v2(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         # Sharing may fail if account doesn't exist or no permissions
         pytest.skip(f"Account sharing failed (may be expected): {e}")

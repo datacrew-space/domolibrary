@@ -10,13 +10,14 @@ from __future__ import annotations
 from typing import Any
 
 from ..base.exceptions import AuthError
+from ..client import get_data as gd
 from ..client import response as rgd
 from ..client.context import RouteContext
-from ..utils.logging import LogDecoratorConfig, ResponseGetDataProcessor, log_call
+from ..utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ..utils.logging.processors import ResponseGetDataProcessor
 
 __all__ = [
     "AccountLockedError",
-    "AuthError",
     "InvalidAuthTypeError",
     "InvalidCredentialsError",
     "InvalidInstanceError",
@@ -145,9 +146,6 @@ async def get_full_auth(
         NoAccessTokenReturnedError: If no access token is returned from the API
     """
 
-    from ..client import get_data as gd
-    from ..client.context import RouteContext
-
     domo_instance = domo_instance or (auth.domo_instance if auth else "")
 
     url = f"https://{domo_instance}.domo.com/api/content/v2/authentication"
@@ -238,9 +236,6 @@ async def get_developer_auth(
         InvalidCredentialsError: If the client credentials are invalid
     """
 
-    from ..client import get_data as gd
-    from ..client.context import RouteContext
-
     url = "https://api.domo.com/oauth/token?grant_type=client_credentials"
 
     context = RouteContext.build_context(context, **context_kwargs)
@@ -301,9 +296,6 @@ async def who_am_i(
         InvalidInstanceError: If the Domo instance is invalid (403 Forbidden)
         InvalidCredentialsError: If the authentication token is invalid
     """
-
-    from ..client import get_data as gd
-    from ..client.context import RouteContext
 
     url = f"https://{auth.domo_instance}.domo.com/api/content/v2/users/me"
 
@@ -373,8 +365,6 @@ async def elevate_user_otp(
         InvalidCredentialsError: If the OTP is invalid or elevation fails
     """
     context = RouteContext.build_context(context=context, **context_kwargs)
-
-    from ..client import get_data as gd
 
     # Get user_id from auth if not provided
     if not auth.user_id and not user_id:

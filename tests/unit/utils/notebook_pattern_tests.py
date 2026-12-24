@@ -1,9 +1,13 @@
 """Test that notebook import patterns work"""
 
-import domolibrary.auth as dmda
-import domolibrary.classes.DomoCard as dmdc
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoCard as dmdc
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCard import card_default as dmdc_card_default
+from domolibrary.classes.DomoCard import core as dmdc_core
 
 load_dotenv()
 
@@ -21,13 +25,13 @@ async def test_notebook_pattern():
     print("✓ import domolibrary.classes.DomoCard as dmdc")
 
     # Verify all expected classes are accessible
-    assert hasattr(dmdc, "DomoCard")
-    assert hasattr(dmdc, "DomoCard_Default")
-    assert hasattr(dmdc, "DomoCard_DatasetsManager")
-    print("✓ All classes accessible via dmdc namespace")
+    assert hasattr(dmdc_core, "DomoCard")
+    assert hasattr(dmdc_card_default, "DomoCard_Default")
+    assert hasattr(dmdc_card_default, "DomoCard_DatasetsManager")
+    print("✓ All classes accessible from their defining modules")
 
     # Test factory pattern (what notebooks use)
-    mock_auth = dmda.DomoTokenAuth(
+    mock_auth = dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 
@@ -37,7 +41,7 @@ async def test_notebook_pattern():
         "type": "kpi",
     }
 
-    card = dmdc.DomoCard.from_dict(auth=mock_auth, obj=card_data)
+    card = dmdc_core.DomoCard.from_dict(auth=mock_auth, obj=card_data)
     assert card.id == "test-card"
     print("✓ dmdc.DomoCard.from_dict() works")
 
@@ -46,7 +50,7 @@ async def test_notebook_pattern():
 
     # Test DomoCard_DatasetsManager access
     assert hasattr(card, "Datasets")
-    assert isinstance(card.Datasets, dmdc.DomoCard_DatasetsManager)
+    assert isinstance(card.Datasets, dmdc_card_default.DomoCard_DatasetsManager)
     print("✓ card.Datasets accessible")
 
     print("\n" + "=" * 80)

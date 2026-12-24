@@ -9,7 +9,9 @@ __all__ = [
     "DomoJupyterWorkspaces",
 ]
 
+import asyncio
 import datetime as dt
+import json as _json
 import os
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -17,34 +19,87 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import (
-    DomoAuth,
-    DomoFullAuth,
-    DomoJupyterAuth,
-    DomoJupyterFullAuth,
-    DomoJupyterTokenAuth,
-    DomoTokenAuth,
-)
+from ...auth.base import DomoAuth
+from ...auth.full import DomoFullAuth
+from ...auth.jupyter import DomoJupyterAuth, DomoJupyterFullAuth, DomoJupyterTokenAuth
+from ...auth.token import DomoTokenAuth
 from ...base.entities import DomoEntity, DomoManager
+from ...base.exceptions import DomoError
 from ...client import response as rgd
 from ...client.context import RouteContext
-from ...routes import jupyter as jupyter_routes
-from ...routes.jupyter import JupyterWorkspace_Error
+from ...routes.account.exceptions import AccountNoMatchError
+from ...routes.dataset import exceptions as dataset_route_exceptions
+from ...routes.jupyter import config as jupyter_routes_config
+from ...routes.jupyter import content as jupyter_routes_content
+from ...routes.jupyter import core as jupyter_routes_core
+from ...routes.jupyter.exceptions import JupyterWorkspace_Error
 from ...utils import (
     chunk_execution as dmce,
+)
+from ...utils import (
     files as defi,
 )
-from ...utils.logging import get_colored_logger
-from .. import DomoDataset as dmds
+from ...utils.logging.colored_logger import get_colored_logger
 from .. import DomoUser as dmdu
-from . import (
-    Account as dmac,
-)
+from ..DomoAccount import core as domo_account_classes_core
+from ..DomoAccount.account_default import DomoAccount_Default
+from ..DomoDataset import core as dmds_core
 from .Account import DomoJupyter_Account
 from .Content import DomoJupyter_Content, JupyterNotebook
 from .DataSource import DomoJupyter_DataSource
 
 logger = get_colored_logger()
+
+
+def _prepare_folder(dest: str, replace_folder: bool) -> None:
+    # Trailing sep so upsert_folder replaces ``dest`` itself, not its parent (see utils/files upsert_folder).
+    defi.upsert_folder(
+        f"{os.path.normpath(dest)}{os.sep}", replace_folder=replace_folder
+    )
+
+
+def _read_text(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def _collect_local_files(
+    target_folder: str,
+    prefix_norm: str,
+    ignore_folders: list[str],
+    included_filetypes: list[str],
+    exclude_hidden: bool,
+) -> tuple[list[tuple[str, str]], set[str]]:
+    """The (remote path, local path) of each file to upload, and the remote folders."""
+    file_entries: list[tuple[str, str]] = []
+    dirs_set: set[str] = set()
+    src = os.path.abspath(target_folder)
+    for root, dirs, files in os.walk(src):
+        if exclude_hidden:
+            dirs[:] = [d for d in dirs if not d.startswith(".")]
+        rel_root = os.path.relpath(root, src)
+        if rel_root == ".":
+            rel_root = ""
+        for name in files:
+            if exclude_hidden and name.startswith("."):
+                continue
+            if ignore_folders and any(
+                ig in os.path.normpath(os.path.join(rel_root, name)).split(os.sep)
+                for ig in ignore_folders
+            ):
+                continue
+            if included_filetypes and not any(
+                name.endswith(ext) for ext in included_filetypes
+            ):
+                continue
+            rel_path = os.path.join(rel_root, name)
+            rel_posix = rel_path.replace(os.sep, "/")
+            remote_path = _join_remote_path(prefix_norm, rel_posix)
+            file_entries.append((remote_path, os.path.join(root, name)))
+            parts = remote_path.split("/")[:-1]
+            for i in range(len(parts)):
+                dirs_set.add("/".join(parts[: i + 1]))
+    return file_entries, dirs_set
 
 
 def _normalize_remote_folder(remote_folder: str) -> str:
@@ -172,7 +227,7 @@ class DomoJupyterWorkspace(DomoEntity):
         """extracts service location and prefix from "instance" object"""
 
         if self.instances:
-            res = jupyter_routes.parse_instance_service_location_and_prefix(
+            res = jupyter_routes_core.parse_instance_service_location_and_prefix(
                 self.instances[0], self.auth.domo_instance
             )
             self.service_location = res["service_location"]
@@ -229,12 +284,12 @@ class DomoJupyterWorkspace(DomoEntity):
             owner=obj["owner"],
             memory=obj["memory"],
             cpu=obj["cpu"],
-            compute_tier=jupyter_routes.resolve_compute_tier(
+            compute_tier=jupyter_routes_config.resolve_compute_tier(
                 cpu=obj.get("cpu"),
                 memory=obj.get("memory"),
                 instance_types=obj.get("instanceTypes"),
             ),
-            python_version=jupyter_routes.resolve_python_version(
+            python_version=jupyter_routes_config.resolve_python_version(
                 obj.get("jupyterKernel")
             ),
             fileshare_configuration=obj["collectionConfiguration"],
@@ -288,7 +343,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        res = await jupyter_routes.get_jupyter_workspace_by_id(
+        res = await jupyter_routes_core.get_jupyter_workspace_by_id(
             workspace_id=workspace_id,
             auth=auth,
             context=context,
@@ -386,14 +441,10 @@ class DomoJupyterWorkspace(DomoEntity):
         )
 
         if self.raw.get("accountConfiguration"):
-            from ...base.exceptions import DomoError
-            from ...routes.account.exceptions import AccountNoMatchError
-            from .. import DomoAccount as dmac
-
             # Fetch accounts first
             async def fetch_account(ac, context):
                 try:
-                    return await dmac.DomoAccount.get_by_id(
+                    return await domo_account_classes_core.DomoAccount.get_by_id(
                         auth=self.auth,
                         account_id=ac["account_id"],
                         is_use_default_account_class=is_use_default_account_class,
@@ -442,19 +493,17 @@ class DomoJupyterWorkspace(DomoEntity):
         )
 
         if self.raw.get("inputConfiguration"):
-            import domolibrary.routes.dataset as dataset_route
-
             # Fetch datasets first
             async def fetch_dataset(ic, context):
                 try:
-                    return await dmds.DomoDataset.get_by_id(
+                    return await dmds_core.DomoDataset.get_by_id(
                         auth=self.auth,
                         dataset_id=ic["dataSourceId"],
                         is_suppress_no_config=is_suppress_errors,
                         context=context,
                         debug_api=debug_api,
                     )
-                except dataset_route.DatasetNotFoundError:
+                except dataset_route_exceptions.DatasetNotFoundError:
                     return None
 
             datasets = await dmce.gather_with_concurrency(
@@ -495,12 +544,10 @@ class DomoJupyterWorkspace(DomoEntity):
         )
 
         if self.raw.get("outputConfiguration"):
-            import domolibrary.routes.dataset as dataset_route
-
             # Fetch datasets first
             async def fetch_dataset(oc, context):
                 try:
-                    return await dmds.DomoDataset.get_by_id(
+                    return await dmds_core.DomoDataset.get_by_id(
                         auth=self.auth,
                         dataset_id=oc["dataSourceId"],
                         is_suppress_no_config=is_suppress_errors,
@@ -508,7 +555,7 @@ class DomoJupyterWorkspace(DomoEntity):
                         debug_api=debug_api,
                         context=context,
                     )
-                except dataset_route.DatasetNotFoundError:
+                except dataset_route_exceptions.DatasetNotFoundError:
                     return None
 
             datasets = await dmce.gather_with_concurrency(
@@ -531,7 +578,6 @@ class DomoJupyterWorkspace(DomoEntity):
         return self.output_configuration
 
     def _add_config(self, config, attribute):
-        # print(config.alias)
         config_ls = getattr(self, attribute)
 
         if config in config_ls:
@@ -548,7 +594,6 @@ class DomoJupyterWorkspace(DomoEntity):
         self,
         context: RouteContext,
         share_fn: Callable[[], Awaitable[None]],
-        operation_name: str,
     ):
         """Try update_config; on JupyterWorkspace_Error run share_fn() then retry once."""
         try:
@@ -687,7 +732,7 @@ class DomoJupyterWorkspace(DomoEntity):
     ) -> rgd.ResponseGetData:
         """Get dataflow (scheduling) config for a notebook. notebook_id is the UUID used by the dataflow API (e.g. from browser network tab or Domo)."""
         context = RouteContext.build_context(context=context, **context_kwargs)
-        return await jupyter_routes.get_notebook_dataflow(
+        return await jupyter_routes_content.get_notebook_dataflow(
             auth=self.auth,
             workspace_id=self.id,
             notebook_id=notebook_id,
@@ -710,7 +755,7 @@ class DomoJupyterWorkspace(DomoEntity):
         or Domo when available). body is the API-defined payload.
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
-        return await jupyter_routes.update_notebook_dataflow(
+        return await jupyter_routes_content.update_notebook_dataflow(
             auth=self.auth,
             workspace_id=self.id,
             notebook_id=notebook_id,
@@ -741,7 +786,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        res = await jupyter_routes.get_content(
+        res = await jupyter_routes_content.get_content(
             auth=self.auth,
             content_path=remote_folder,
             ignore_folders=ignore_folders,
@@ -842,9 +887,7 @@ class DomoJupyterWorkspace(DomoEntity):
         all_content = [
             content for content in all_content if content.file_type != "directory"
         ]
-        # Trailing sep so upsert_folder replaces ``dest`` itself, not its parent (see utils/files upsert_folder).
-        dest_norm = os.path.normpath(dest)
-        defi.upsert_folder(f"{dest_norm}{os.sep}", replace_folder=replace_target_folder)
+        await asyncio.to_thread(_prepare_folder, dest, replace_target_folder)
 
         written: list[str] = []
         for content in all_content:
@@ -857,7 +900,7 @@ class DomoJupyterWorkspace(DomoEntity):
             )
         return written
 
-    async def upload_folder(  # noqa: C901
+    async def upload_folder(
         self,
         target_folder: str,
         remote_folder: str = "",
@@ -887,8 +930,6 @@ class DomoJupyterWorkspace(DomoEntity):
         Returns:
             List of remote content paths that were created or updated.
         """
-        import json as _json
-
         context = RouteContext.build_context(
             context=context,
             session=session,
@@ -896,52 +937,35 @@ class DomoJupyterWorkspace(DomoEntity):
             debug_num_stacks_to_drop=2,
             **context_kwargs,
         )
-        src = os.path.abspath(target_folder)
         ignore_folders = ignore_folders or []
         included_filetypes = included_filetypes or []
         prefix_norm = _normalize_remote_folder(remote_folder)
 
-        file_entries: list[tuple[str, str]] = []
-        dirs_set: set[str] = set()
-        for root, dirs, files in os.walk(src):
-            if exclude_hidden:
-                dirs[:] = [d for d in dirs if not d.startswith(".")]
-            rel_root = os.path.relpath(root, src)
-            if rel_root == ".":
-                rel_root = ""
-            for name in files:
-                if exclude_hidden and name.startswith("."):
-                    continue
-                if ignore_folders and any(
-                    ig in os.path.normpath(os.path.join(rel_root, name)).split(os.sep)
-                    for ig in ignore_folders
-                ):
-                    continue
-                if included_filetypes and not any(
-                    name.endswith(ext) for ext in included_filetypes
-                ):
-                    continue
-                rel_path = os.path.join(rel_root, name)
-                rel_posix = rel_path.replace(os.sep, "/")
-                remote_path = _join_remote_path(prefix_norm, rel_posix)
-                file_entries.append((remote_path, os.path.join(root, name)))
-                parts = remote_path.split("/")[:-1]
-                for i in range(len(parts)):
-                    dirs_set.add("/".join(parts[: i + 1]))
+        file_entries, dirs_set = await asyncio.to_thread(
+            _collect_local_files,
+            target_folder,
+            prefix_norm,
+            ignore_folders,
+            included_filetypes,
+            exclude_hidden,
+        )
 
         for dir_path in sorted(dirs_set, key=lambda p: (p.count("/"), p)):
             try:
-                res = await jupyter_routes.get_jupyter_content(
+                res = await jupyter_routes_content.get_jupyter_content(
                     auth=self.auth,
                     content_path=dir_path,
                     include_content=False,
                     return_raw=True,
                     context=context,
                 )
-            except Exception:  # noqa: BLE001
+            except dmde.DomoError as e:
+                await logger.warning(
+                    f"folder {dir_path} not read, creating it: {type(e).__name__}: {e}"
+                )
                 res = None
             if not res or not res.is_success:
-                await jupyter_routes.create_folder(
+                await jupyter_routes_content.create_folder(
                     auth=self.auth,
                     folder_path=dir_path,
                     context=context,
@@ -949,29 +973,31 @@ class DomoJupyterWorkspace(DomoEntity):
 
         updated: list[str] = []
         for remote_path, full_path in file_entries:
-            with open(full_path, encoding="utf-8") as f:
-                raw = f.read()
+            raw = await asyncio.to_thread(_read_text, full_path)
             new_content = _json.loads(raw) if remote_path.endswith(".ipynb") else raw
 
             try:
-                res = await jupyter_routes.get_jupyter_content(
+                res = await jupyter_routes_content.get_jupyter_content(
                     auth=self.auth,
                     content_path=remote_path,
                     include_content=False,
                     return_raw=True,
                     context=context,
                 )
-            except Exception:  # noqa: BLE001
+            except dmde.DomoError as e:
+                await logger.warning(
+                    f"file {remote_path} not read, creating it: {type(e).__name__}: {e}"
+                )
                 res = None
             if res and res.is_success:
-                await jupyter_routes.update_jupyter_file(
+                await jupyter_routes_content.update_jupyter_file(
                     auth=self.auth,
                     content_path=remote_path,
                     new_content=new_content,
                     context=context,
                 )
             else:
-                await jupyter_routes.create_jupyter_obj(
+                await jupyter_routes_content.create_jupyter_obj(
                     auth=self.auth,
                     content_path=remote_path,
                     new_content=new_content,
@@ -1097,7 +1123,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
         config = config or self.to_dict()
         try:
-            return await jupyter_routes.update_jupyter_workspace_config(
+            return await jupyter_routes_config.update_jupyter_workspace_config(
                 auth=self.auth,
                 workspace_id=self.id,
                 config=config,
@@ -1117,7 +1143,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
     async def add_account(
         self,
-        domo_account: dmac.DomoAccount,
+        domo_account: domo_account_classes_core.DomoAccount,
         dja_account: Any = None,
         domo_user: dmdu.DomoUser = None,
         is_update_config: bool = True,
@@ -1135,7 +1161,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        if not dja_account and not isinstance(domo_account, dmac.DomoAccount_Default):
+        if not dja_account and not isinstance(domo_account, DomoAccount_Default):
             raise DJW_InvalidClass(
                 message="must pass domo_account as class DomoAccount", cls_instance=self
             )
@@ -1160,7 +1186,7 @@ class DomoJupyterWorkspace(DomoEntity):
                 context=context,
             )
 
-        res = await self._retry_config_after_share(context, do_share, "add_account")
+        res = await self._retry_config_after_share(context, do_share)
 
         if return_raw:
             return res
@@ -1179,7 +1205,7 @@ class DomoJupyterWorkspace(DomoEntity):
 
     async def add_input_dataset(
         self,
-        domo_dataset: dmds.DomoDataset,
+        domo_dataset: dmds_core.DomoDataset,
         domojupyter_ds: DomoJupyter_DataSource = None,
         domo_user: dmdu.DomoUser = None,
         is_update_config: bool = True,
@@ -1197,7 +1223,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        if not domojupyter_ds and not isinstance(domo_dataset, dmds.DomoDataset):
+        if not domojupyter_ds and not isinstance(domo_dataset, dmds_core.DomoDataset):
             raise DJW_InvalidClass(
                 message="must pass domo_dataset as class DomoDataset", cls_instance=self
             )
@@ -1229,13 +1255,11 @@ class DomoJupyterWorkspace(DomoEntity):
                 context=context,
             )
 
-        return await self._retry_config_after_share(
-            context, do_share, "add_input_dataset"
-        )
+        return await self._retry_config_after_share(context, do_share)
 
     async def add_output_dataset(
         self,
-        domo_dataset: dmds.DomoDataset,
+        domo_dataset: dmds_core.DomoDataset,
         domojupyter_ds: DomoJupyter_DataSource = None,
         domo_user: dmdu.DomoUser = None,
         is_update_config: bool = True,
@@ -1252,7 +1276,7 @@ class DomoJupyterWorkspace(DomoEntity):
             **context_kwargs,
         )
 
-        if not domojupyter_ds and not isinstance(domo_dataset, dmds.DomoDataset):
+        if not domojupyter_ds and not isinstance(domo_dataset, dmds_core.DomoDataset):
             raise DJW_InvalidClass(
                 message="must pass domo_dataset as class DomoDataset", cls_instance=self
             )
@@ -1283,9 +1307,7 @@ class DomoJupyterWorkspace(DomoEntity):
                 context=context,
             )
 
-        return await self._retry_config_after_share(
-            context, do_share, "add_output_dataset"
-        )
+        return await self._retry_config_after_share(context, do_share)
 
 
 @dataclass
@@ -1319,7 +1341,7 @@ class DomoJupyterWorkspaces(DomoManager):
             **context_kwargs,
         )
 
-        res = await jupyter_routes.get_jupyter_workspaces(
+        res = await jupyter_routes_core.get_jupyter_workspaces(
             auth=self.auth,
             context=context,
         )

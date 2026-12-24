@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
 )
@@ -14,18 +14,13 @@ from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import (
     CRUD_Publish_Error,
     GET_Publish_Error,
     GET_PublishSubscriptions_Error,
 )
-
 
 __all__ = [
     "accept_invite_by_id",
@@ -67,7 +62,12 @@ async def get_subscription_by_id(
     context: RouteContext | None = None,
     **context_kwargs,
 ) -> rgd.ResponseGetData:
-    """Retrieves a subscription by its ID"""
+    """Retrieves a subscription by its ID.
+
+    Observed on one publisher/subscriber pair, unverified elsewhere: Domo
+    answers this GET with 405. ``DomoSubscription.get_by_id`` reads the
+    summaries list instead.
+    """
 
     url = f"https://{auth.domo_instance}.domo.com/api/publish/v2/subscription/{subscription_id}"
 

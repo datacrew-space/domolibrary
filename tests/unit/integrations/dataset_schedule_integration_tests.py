@@ -6,6 +6,8 @@ Simple test of DomoDataset Schedule integration without external dependencies
 import os
 import sys
 
+from domolibrary.base.exceptions import DomoError
+
 # Add src to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
@@ -24,7 +26,9 @@ def test_imports():
 
         print("✓ Successfully imported schedule classes")
 
-        from domolibrary.classes.subentity import DomoSchedule_Base as DomoSched
+        from domolibrary.classes.subentity.schedule import (
+            DomoSchedule_Base as DomoSched,
+        )
 
         print("✓ Successfully imported DomoSchedule from subentity package")
 
@@ -89,12 +93,12 @@ def test_dataset_has_schedule_field():
 
 def test_dataset_schedule_initialization():
     """Test that Dataset initializes Schedule from raw data"""
+    from domolibrary.auth.token import DomoTokenAuth
     from domolibrary.classes.DomoDataset.dataset_default import DomoDataset_Default
     from domolibrary.classes.subentity.schedule import (
         DomoSchedule_Base,
         ScheduleFrequencyEnum,
     )
-    from domolibrary.auth import DomoTokenAuth
 
     # Create mock auth
     auth = DomoTokenAuth(domo_instance="test-instance", domo_access_token="test-token")
@@ -205,7 +209,7 @@ def main():
             else:
                 failed += 1
                 print(f"✗ {test_name} FAILED")
-        except Exception as e:
+        except (DomoError, AssertionError) as e:
             failed += 1
             print(f"✗ {test_name} FAILED with error: {e}")
             import traceback

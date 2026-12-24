@@ -9,10 +9,15 @@ from __future__ import annotations
 
 import os
 
-import domolibrary.auth as dmda
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.integrations.auth_utils import (
+    get_auth_from_codeengine,
+    get_auth_from_env,
+)
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
-from .core import AuthMethod
+from ...auth import base as dmda_base
+from .onepassword import get_auth_from_onepass
+from .types import AuthMethod
 
 logger = get_colored_logger()
 
@@ -29,7 +34,7 @@ class EnvironmentAuthProvider:
         domo_instance_env_var: str = "DOMO_INSTANCE",
         domo_token_env_var: str = "DOMO_ACCESS_TOKEN",
         **kwargs,
-    ) -> dmda.DomoAuth | None:
+    ) -> dmda_base.DomoAuth | None:
         """
         Try to authenticate from environment variables.
 
@@ -47,8 +52,6 @@ class EnvironmentAuthProvider:
         )
 
         try:
-            from domolibrary.integrations.auth_utils import get_auth_from_env
-
             # Temporarily override env var if target_instance provided
             original = None
             if target_instance:
@@ -82,7 +85,7 @@ class CodeEngineAuthProvider:
 
     async def try_auth(
         self,
-        sudo_function_instance_auth: dmda.DomoAuth | None = None,
+        sudo_function_instance_auth: dmda_base.DomoAuth | None = None,
         target_instance: str | None = None,
         account_name: str | None = None,
         sudo_package_id: str | None = None,
@@ -90,7 +93,7 @@ class CodeEngineAuthProvider:
         function_name: str = "get_account",
         debug_api: bool = False,
         **kwargs,
-    ) -> dmda.DomoAuth | None:
+    ) -> dmda_base.DomoAuth | None:
         """
         Try to authenticate via CodeEngine sudo.
 
@@ -107,8 +110,6 @@ class CodeEngineAuthProvider:
         Returns:
             DomoAuth if successful, None if prerequisites missing or auth fails
         """
-        from domolibrary.integrations.auth_utils import get_auth_from_codeengine
-
         if (
             not sudo_function_instance_auth
             or not sudo_package_id
@@ -158,7 +159,7 @@ class OnePasswordAuthProvider:
         client=None,
         debug_api: bool = False,
         **kwargs,
-    ) -> dmda.DomoAuth | None:
+    ) -> dmda_base.DomoAuth | None:
         """
         Try to authenticate via 1Password.
 
@@ -174,8 +175,6 @@ class OnePasswordAuthProvider:
         Returns:
             DomoAuth if successful, None if prerequisites missing or auth fails
         """
-
-        from .onepassword import get_auth_from_onepass
 
         if not vault_id:
             await logger.error("OnePassword auth requires vault_id")

@@ -5,15 +5,17 @@ Tests core functionality following domolibrary design patterns.
 
 import os
 
-import domolibrary.classes.DomoUser as dmdu
-import domolibrary.auth as dmda
 import pytest
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoUser as dmdu
+from domolibrary.auth import token as dmda_token
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )
@@ -243,24 +245,20 @@ async def test_exception_handling():
 
 @pytest.mark.asyncio
 async def test_exception_imports():
-    """Test that exceptions are properly imported from route modules."""
-    # Verify exceptions are available
-    assert hasattr(dmdu, "User_GET_Error"), "User_GET_Error should be exported"
-    assert hasattr(dmdu, "User_CRUD_Error"), "User_CRUD_Error should be exported"
-    assert hasattr(dmdu, "SearchUserNotFoundError"), (
-        "SearchUserNotFoundError should be exported"
-    )
-    assert hasattr(dmdu, "DeleteUserError"), "DeleteUserError should be exported"
+    """Test that the user route exceptions are defined in the route module."""
+    from domolibrary.base.exceptions import RouteError
+    from domolibrary.routes.user import exceptions as user_route_exceptions
 
-    # Verify they're from the route module
-    from domolibrary.routes.user.exceptions import RouteError
+    for name in (
+        "User_GET_Error",
+        "User_CRUD_Error",
+        "SearchUserNotFoundError",
+        "DeleteUserError",
+    ):
+        assert hasattr(user_route_exceptions, name), f"{name} should be defined"
 
-    assert issubclass(dmdu.User_GET_Error, RouteError), (
-        "User_GET_Error should inherit from RouteError"
-    )
-    assert issubclass(dmdu.User_CRUD_Error, RouteError), (
-        "User_CRUD_Error should inherit from RouteError"
-    )
+    assert issubclass(user_route_exceptions.User_GET_Error, RouteError)
+    assert issubclass(user_route_exceptions.User_CRUD_Error, RouteError)
 
 
 @pytest.mark.asyncio

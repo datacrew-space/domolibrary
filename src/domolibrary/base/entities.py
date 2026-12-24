@@ -21,8 +21,10 @@ from typing import Any, ClassVar
 import httpx
 
 from ..auth.base import DomoAuth
+from ..classes.subentity.lineage.base import _LINEAGE_TYPE_REGISTRY, DomoLineage
+from ..classes.subentity.lineage.federation_context import FederationContext
 from ..client.context import RouteContext
-from ..utils.logging import get_colored_logger, log_call
+from ..utils.logging.colored_logger import get_colored_logger, log_call
 from .base import DomoBase, DomoEnumMixin
 from .exceptions import DomoError
 
@@ -122,8 +124,6 @@ class DomoEntity(DomoBase):
 
         # --- Lineage type registry: ALL subclasses with lineage + non-empty entity_type ---
         if et and getattr(cls, "has_lineage", False):
-            from ..classes.subentity.lineage.base import _LINEAGE_TYPE_REGISTRY
-
             _LINEAGE_TYPE_REGISTRY[cls.__name__] = et
 
     @classmethod
@@ -483,8 +483,6 @@ class DomoEntity_w_Lineage(DomoEntity):
 
     def __post_init__(self):
         """Initialize lineage tracking after entity creation."""
-        from ..classes.subentity.lineage import DomoLineage
-
         # Registration is now guaranteed by __init_subclass__ — no validation needed.
         # __skip_lineage_registration__ is still respected for abstract bases.
         self.Lineage = DomoLineage.from_parent(auth=self.auth, parent=self)
@@ -538,10 +536,6 @@ class DomoEntity_w_Lineage(DomoEntity):
         returns FederationContext instance.
         """
         if self.Federation is None:
-            from ..classes.subentity.lineage.federation_context import (
-                FederationContext,
-            )
-
             self.Federation = FederationContext(parent=self)
         return self.Federation
 
@@ -577,8 +571,6 @@ class DomoEntity_w_Lineage(DomoEntity):
         Raises:
             ValueError: If class not registered with lineage type or missing auth
         """
-        from ..classes.subentity.lineage.federation_context import FederationContext
-
         # Use entity_type ClassVar (set by __init_subclass__ registration)
         entity_type = getattr(cls, "entity_type", "")
         if not entity_type:
@@ -637,33 +629,6 @@ class DomoEntity_w_Lineage(DomoEntity):
         )
 
         return probe
-
-    def _initialize_schedule_from_raw(self):
-        """Initialize Schedule from raw API data if schedule information is present.
-
-        This helper method checks for schedule-related fields in the raw API response
-        and creates a DomoSchedule instance if any are found. The DomoSchedule factory
-        method automatically determines the appropriate schedule type (Simple, Cron,
-        or Advanced).
-
-        This method should be called from subclass __post_init__ after setting self.raw.
-
-        Returns:
-            DomoSchedule | None: Schedule instance if schedule data exists, None otherwise
-        """
-        from ..classes.subentity.schedule import DomoSchedule
-
-        if self.raw and any(
-            key in self.raw
-            for key in [
-                "scheduleExpression",
-                "scheduleStartDate",
-                "advancedScheduleJson",
-            ]
-        ):
-            return DomoSchedule.from_dict(self.raw)
-
-        return None
 
 
 @dataclass

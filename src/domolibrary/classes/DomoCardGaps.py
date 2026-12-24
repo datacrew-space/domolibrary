@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-import httpx
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..auth import DomoAuth
+import httpx
+
+from ..auth.base import DomoAuth
 from ..client.context import RouteContext
 from ..routes import card as card_routes
 from ..routes import card_gaps as card_gaps_routes

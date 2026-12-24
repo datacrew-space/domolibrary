@@ -36,7 +36,12 @@ from enum import Enum
 from typing import Any
 
 from ...base.base import DomoBase, DomoEnumMixin
-from .schedule import DomoSchedule, DomoSchedule_Base
+from .schedule import (
+    DomoCronSchedule,
+    DomoSchedule,
+    DomoSchedule_Base,
+    ScheduleFrequencyEnum,
+)
 
 
 class TriggerEventType(DomoEnumMixin, Enum):
@@ -173,8 +178,6 @@ class DomoTriggerEvent_Schedule(DomoTriggerEvent_Base):
         """
         if self.schedule:
             # For custom cron schedules, show the expression instead of generic "Custom schedule"
-            from .schedule import DomoCronSchedule, ScheduleFrequencyEnum
-
             if (
                 self.schedule.frequency == ScheduleFrequencyEnum.CUSTOM_CRON
                 and isinstance(self.schedule, DomoCronSchedule)

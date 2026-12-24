@@ -17,10 +17,15 @@ from typing import Any
 
 from ...base.entities import DomoSubEntity
 from ...client.context import RouteContext
-from ...routes import page as page_routes
+from ...routes.page import core as page_routes_core
+from ...routes.page import crud as page_routes_crud
 from ...utils import (
     DictDot as util_dd,
+)
+from ...utils import (
     chunk_execution as dmce,
+)
+from ...utils import (
     convert as dmcv,
 )
 
@@ -514,7 +519,7 @@ class DomoPageLayout(DomoSubEntity):
 
         # First, get the layout ID from the page definition
         if not self.layout:
-            res = await page_routes.get_page_by_id(
+            res = await page_routes_core.get_page_by_id(
                 auth=self.parent.auth,
                 page_id=self.parent.id,
                 include_layout=True,
@@ -534,7 +539,7 @@ class DomoPageLayout(DomoSubEntity):
             )
 
         # Now fetch the full layout from the v4 endpoint (more complete than pageLayoutV4)
-        res = await page_routes.get_page_layout(
+        res = await page_routes_crud.get_page_layout(
             auth=self.parent.auth,
             layout_id=str(self.layout.id),
             context=context,
@@ -615,11 +620,10 @@ class DomoPageLayout(DomoSubEntity):
         Returns:
             list of DomoCard objects or ResponseGetData if return_raw=True
         """
-        from .. import DomoCard as dc
 
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await page_routes.get_page_definition(
+        res = await page_routes_core.get_page_definition(
             auth=self.parent.auth, page_id=self.parent.id, context=context
         )
 
@@ -629,12 +633,16 @@ class DomoPageLayout(DomoSubEntity):
         if len(res.response.get("cards")) == 0:
             return []
 
+        # Local import: DomoCard.card_default -> manager_page imports DomoPage.core, so a
+        # module-level import here closes a DomoCard <-> DomoPage cycle.
+        from ..DomoCard import core as dc_core
+
         check_publish = True if check_if_published is None else check_if_published
 
         self.cards = await dmce.gather_with_concurrency(
             n=60,
             *[  # noqa: B026
-                dc.DomoCard.get_by_id(
+                dc_core.DomoCard.get_by_id(
                     card_id=card["id"],
                     auth=self.parent.auth,
                     parent_auth_retrieval_fn=parent_auth_retrieval_fn,
@@ -680,7 +688,7 @@ class DomoPageLayout(DomoSubEntity):
         """
         context = RouteContext.build_context(context=context, **context_kwargs)
 
-        res = await page_routes.get_page_definition(
+        res = await page_routes_core.get_page_definition(
             auth=self.parent.auth, page_id=self.parent.id, context=context
         )
 
@@ -724,7 +732,7 @@ class DomoPageLayout(DomoSubEntity):
 
         if not self.layout:
             # Need layout ID - fetch it first
-            res = await page_routes.get_page_by_id(
+            res = await page_routes_core.get_page_by_id(
                 auth=self.parent.auth,
                 page_id=self.parent.id,
                 include_layout=True,
@@ -745,7 +753,7 @@ class DomoPageLayout(DomoSubEntity):
         datetime_now = dt.datetime.now()
         start_time_epoch = dmcv.convert_datetime_to_epoch_millisecond(datetime_now)
 
-        res_writelock = await page_routes.put_writelock(
+        res_writelock = await page_routes_crud.put_writelock(
             auth=self.parent.auth,
             layout_id=layout_id,
             user_id=self.parent.auth.user_id,
@@ -754,7 +762,7 @@ class DomoPageLayout(DomoSubEntity):
         )
 
         if res_writelock.status == 200:
-            res = await page_routes.update_page_layout(
+            res = await page_routes_crud.update_page_layout(
                 auth=self.parent.auth,
                 body=layout_body,
                 layout_id=layout_id,
@@ -764,7 +772,7 @@ class DomoPageLayout(DomoSubEntity):
             if not res.is_success:
                 return False
 
-            res_writelock = await page_routes.delete_writelock(
+            res_writelock = await page_routes_crud.delete_writelock(
                 auth=self.parent.auth, layout_id=layout_id, context=context
             )
             if res_writelock.status != 200:

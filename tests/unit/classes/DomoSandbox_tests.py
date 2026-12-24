@@ -5,16 +5,18 @@ Tests repository/sandbox retrieval and operations.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoSandbox import DomoRepository
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoSandbox.core import DomoRepository
 from domolibrary.client.context import RouteContext
 from domolibrary.routes.sandbox import Sandbox_GET_Error
-from dotenv import load_dotenv
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )

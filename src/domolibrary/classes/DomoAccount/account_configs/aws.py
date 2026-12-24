@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass, field
 
-from ..config import register_account_config
 from ._base import DomoAccount_Config
+from ._registry import register_account_config
 
 __all__ = [
     "DomoAccount_Config_AmazonS3",
@@ -24,8 +24,6 @@ class DomoAccount_Config_DomoToS3(DomoAccount_Config):
 
     client_id: str = None
     client_secret: str = field(repr=False, default=None)
-    # access_key: str = None
-    # secret_key: str = field(repr=False, default=None)
     bucket: str = None
     region: str = "us-west-2"
 

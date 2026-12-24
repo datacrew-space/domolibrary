@@ -195,4 +195,4 @@ section.
 
 **Import**
 :   Bringing code from a package into your script, such as
-    `from domolibrary.auth import DomoTokenAuth`.
+    `from domolibrary.auth.token import DomoTokenAuth`.

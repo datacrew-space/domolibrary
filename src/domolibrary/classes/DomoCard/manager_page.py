@@ -5,23 +5,22 @@ from __future__ import annotations
 __all__ = ["DomoCard_PageManager"]
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...utils import chunk_execution as dmce
+from ..DomoPage.core import DomoPage
 from ..subentity.Relationships import (
     DomoRelationshipController,
     EntityType,
     Relationship,
     RelationshipType,
 )
-
-if TYPE_CHECKING:
-    from .card_default import DomoCard_Default
+from .protocols import DomoCardPageParent
 
 
 @dataclass
@@ -29,11 +28,11 @@ class DomoCard_PageManager(DomoRelationshipController):
     """Manager for pages associated with a DomoCard."""
 
     auth: DomoAuth | None = field(repr=False, default=None)
-    parent: DomoCard_Default | None = field(repr=False, default=None)
+    parent: DomoCardPageParent | None = field(repr=False, default=None)
     pages: list[Any] = field(default_factory=list)
 
     @classmethod
-    def from_parent(cls, auth: DomoAuth, parent: DomoCard_Default):
+    def from_parent(cls, auth: DomoAuth, parent: DomoCardPageParent):
         return cls(auth=auth, parent=parent)
 
     async def get_direct_relationships(self) -> list[Relationship]:
@@ -102,8 +101,6 @@ class DomoCard_PageManager(DomoRelationshipController):
         **context_kwargs,
     ) -> list[Any]:  # Returns list[DomoPage]
         """Get pages that include this card."""
-        from ..DomoPage import DomoPage
-
         context = RouteContext.build_context(
             context=context,
             session=session,

@@ -1,13 +1,13 @@
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity, DomoManager
 from ...client import response as rgd
 from ...client.context import RouteContext
 from ...routes import group as group_routes
 from ...routes.group import Group_CRUD_Error, GroupType_Enum
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 from .exceptions import DomoGroupError
 
 logger = get_colored_logger()
@@ -82,21 +82,6 @@ class DomoGroup(DomoEntity):
             raw=obj,
         )
 
-    @classmethod
-    def _from_grouplist_json(cls, auth: DomoAuth, obj: dict[str, Any]):
-        return cls(
-            auth=auth,
-            id=obj.get("groupId"),
-            name=obj.get("name"),
-            description=obj.get("description"),
-            type=obj.get("groupType"),
-            owner_ls=obj.get("owners"),
-            owner_id_ls=[owner.id for owner in obj.get("owners", [])],
-            members_ls=obj.get("groupMembers", []),
-            members_id_ls=[member.id for member in obj.get("groupMembers", [])],
-            raw=obj,
-        )
-
     @staticmethod
     def _groups_to_domo_group(json_list, auth: DomoAuth) -> list[dict]:
         domo_groups = [DomoGroup.from_dict(auth=auth, obj=obj) for obj in json_list]
@@ -145,9 +130,6 @@ class DomoGroup(DomoEntity):
 
         dg = cls.from_dict(auth=auth, obj=res.response)
 
-        # await dg.Membership.get_owners()
-        # await dg.Membership.get_members() # disabled because causes recursion
-
         return dg  # noqa: RET504
 
     @classmethod
@@ -164,7 +146,6 @@ class DomoGroup(DomoEntity):
         group_name: str | None = None,
         group_type: GroupType_Enum | str = "open",  # use GroupType_Enum
         description: str | None = None,
-        is_include_manage_groups_role: bool = True,
         *,
         context: RouteContext | None = None,
         **context_kwargs: Any,
@@ -179,8 +160,6 @@ class DomoGroup(DomoEntity):
             group_type: The type of the group (e.g., "open", "system"). Defaults to "open".
                 Should use GroupType_Enum for type safety.
             description: Optional description for the group.
-            is_include_manage_groups_role: Whether to include the manage groups role.
-                Defaults to True. (This parameter is not passed to the API call.)
             context: Optional RouteContext for configuring the request.
             **context_kwargs: Additional keyword arguments passed to RouteContext.build_context().
 
@@ -631,7 +610,6 @@ class DomoGroups(DomoManager):
                 auth=self.auth,
                 group_id=domo_group.id,
                 group_name=group_name,
-                # group_type=group_type,
                 description=description,
                 additional_params=additional_params,
                 context=context,

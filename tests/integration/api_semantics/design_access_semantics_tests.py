@@ -11,6 +11,7 @@ Run: `uv run pytest tests/integration/api_semantics -m integration -v`
 from __future__ import annotations
 
 import pytest
+
 from domolibrary.client import get_data as gd
 
 

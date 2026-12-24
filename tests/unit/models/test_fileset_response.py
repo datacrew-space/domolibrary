@@ -3,14 +3,15 @@
 Tests validate the model against actual API responses from sandbox-instance.
 """
 
-import pytest
 import sys
+
+import pytest
 
 sys.path.insert(0, "src")
 
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.routes.filesets import search_filesets, get_fileset_by_id
+from domolibrary.auth.token import DomoTokenAuth
 from domolibrary.models.fileset import FilesetResponse
+from domolibrary.routes.filesets import get_fileset_by_id, search_filesets
 
 
 @pytest.fixture

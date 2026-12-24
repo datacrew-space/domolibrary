@@ -15,11 +15,11 @@ from typing import Any, Literal
 
 import httpx
 
-from ...auth import DomoAuth
-from ...base import DomoBase, DomoEnumMixin
+from ...auth.base import DomoAuth
+from ...base.base import DomoBase, DomoEnumMixin
 from ...client.context import RouteContext
 from ...routes.instance_config import scheduler_policies as instance_config_routes
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 

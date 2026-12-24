@@ -5,12 +5,12 @@ from __future__ import annotations
 import pytest
 
 from domolibrary.classes.DomoDataset.view_definition import (
+    ViewDefinition,
     ViewFromItem,
     ViewJoin,
-    ViewDefinition,
 )
-from domolibrary.integrations.osi import DsvConverter, OsiSemanticModel
-
+from domolibrary.integrations.osi.dsv_converter import DsvConverter
+from domolibrary.integrations.osi.models import OsiSemanticModel
 
 # ---------------------------------------------------------------------------
 # Fake helpers

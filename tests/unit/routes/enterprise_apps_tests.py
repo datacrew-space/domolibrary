@@ -5,16 +5,19 @@ Tests enterprise app design retrieval, version management, and permissions.
 
 import os
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
-import pytest
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import DomoError
 from domolibrary.routes import enterprise_apps as enterprise_apps_routes
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -35,7 +38,7 @@ async def test_cell_1(token_auth=token_auth):
         "DOMO_SECONDARY_ACCESS_TOKEN", token_auth.domo_access_token
     )
 
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=secondary_instance,
         domo_access_token=secondary_token,
     )
@@ -189,8 +192,8 @@ async def test_cell_6(token_auth=token_auth):
                 debug_api=True,
             )
             assert admin_res.is_success
-        except Exception as e:
+        except DomoError as e:
             # May fail due to permissions
             pytest.skip(f"Could not add admin: {e}")
-    except Exception as e:
+    except DomoError as e:
         pytest.skip(f"Test skipped: {e}")

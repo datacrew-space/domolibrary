@@ -2,20 +2,20 @@
 
 from __future__ import annotations
 
-
-from domolibrary.classes.subentity import (
+from domolibrary.classes.subentity.column_relationship import (
     ColumnDirectness,
     ColumnRelationship,
     ColumnTransformationType,
 )
-from domolibrary.integrations.graphs.mermaid import (
+from domolibrary.integrations.graphs.mermaid.column_relationship_erd_converter import (
     ColumnRelationshipERConverter,
+)
+from domolibrary.integrations.graphs.mermaid.mermaid_erd import (
     MermaidERColumn,
     MermaidERDiagram,
     MermaidEREntity,
     MermaidERRelationship,
 )
-
 
 # ---------------------------------------------------------------------------
 # MermaidERColumn tests

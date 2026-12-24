@@ -18,15 +18,33 @@ from typing import Any
 
 import httpx
 
-from ....auth import DomoAuth
+from ....auth.base import DomoAuth
 from ....base.exceptions import DomoError
 from ....client.context import RouteContext
-from ....routes import publish as publish_routes
-from ....utils.logging import get_colored_logger
+from ....routes.publish import content as publish_routes_content
+from ....routes.publish import subscriptions as publish_routes_subscriptions
+from ....utils.logging.colored_logger import get_colored_logger
 
 ContentType = str  # e.g. "CARD", "DATA_SOURCE", "PAGE", "DATA_APP"
 
 logger = get_colored_logger()
+
+
+def call_auth_retrieval_fn(
+    fn: Callable[..., Any], publisher_domain: str, **kwargs: Any
+) -> Any:
+    """Call a caller-supplied publisher auth function.
+
+    The documented signature is ``fn(publisher_domain)``. Keyword arguments such
+    as ``context`` are passed only when the function accepts them.
+
+    Returns:
+        Whatever ``fn`` returns: a ``DomoAuth`` or an awaitable of one.
+    """
+    parameters = inspect.signature(fn).parameters
+    if not any(p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters.values()):
+        kwargs = {key: value for key, value in kwargs.items() if key in parameters}
+    return fn(publisher_domain, **kwargs)
 
 
 @dataclass
@@ -51,8 +69,11 @@ class PublishResolver:
             **context_kwargs,
         )
         """Get auth for the publisher instance, supporting sync or async callbacks."""
-        auth_or_coro = self.parent_auth_retrieval_fn(
-            publisher_domain, context=context, **context_kwargs
+        auth_or_coro = call_auth_retrieval_fn(
+            self.parent_auth_retrieval_fn,
+            publisher_domain,
+            context=context,
+            **context_kwargs,
         )
         if inspect.isawaitable(auth_or_coro):
             return await auth_or_coro  # type: ignore[return-value]
@@ -87,7 +108,7 @@ class PublishResolver:
             parent_class=self.__class__.__name__,
         )
 
-        summaries_res = await publish_routes.get_subscription_summaries(
+        summaries_res = await publish_routes_subscriptions.get_subscription_summaries(
             auth=self.subscriber_auth,
             context=context,
         )
@@ -189,29 +210,18 @@ class PublishResolver:
                     },
                 )
                 continue
-            except (
-                Exception  # noqa: BLE001
-            ) as exc:  # pragma: no cover - unexpected error
-                await logger.error(
-                    f"❌ Unexpected error fetching auth for publisher {publisher_domain}: {exc}",
-                    extra={
-                        "publisher_domain": publisher_domain,
-                        "error": str(exc),
-                        "error_type": type(exc).__name__,
-                    },
-                    exc_info=True,
-                )
-                continue
 
             if not publisher_auth:
                 continue
 
             try:
-                content_res = await publish_routes.get_subscriber_content_details(
-                    auth=publisher_auth,
-                    publication_id=publication_id,
-                    subscriber_instance=subscriber_domain,
-                    context=context,
+                content_res = (
+                    await publish_routes_content.get_subscriber_content_details(
+                        auth=publisher_auth,
+                        publication_id=publication_id,
+                        subscriber_instance=subscriber_domain,
+                        context=context,
+                    )
                 )
 
             except DomoError as exc:  # pragma: no cover - best effort logging
@@ -222,19 +232,6 @@ class PublishResolver:
                         "error": str(exc),
                         "error_type": type(exc).__name__,
                     },
-                )
-                continue
-            except (
-                Exception  # noqa: BLE001
-            ) as exc:  # pragma: no cover - unexpected error
-                await logger.error(
-                    f"❌ Unexpected error fetching subscriber content for {subscription_id}: {exc}",
-                    extra={
-                        "subscription_id": subscription_id,
-                        "error": str(exc),
-                        "error_type": type(exc).__name__,
-                    },
-                    exc_info=True,
                 )
                 continue
 

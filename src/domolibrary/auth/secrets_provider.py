@@ -9,14 +9,14 @@ by an explicit argument, else the ``DOMOLIBRARY_SECRETS_PROVIDER`` setting, else
 import functools
 import importlib
 import os
-from contextvars import ContextVar
 from collections.abc import Callable
+from contextvars import ContextVar
 from pathlib import Path
 
 from dotenv import dotenv_values
 
 from ..base.exceptions import AuthError
-from ..utils.logging import get_colored_logger
+from ..utils.logging.colored_logger import get_colored_logger
 
 __all__ = [
     "PROVIDER_SETTING",

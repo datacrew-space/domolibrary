@@ -26,24 +26,23 @@ Exception Classes:
     DownloadAvatar_Error: Raised when avatar download fails
 """
 
+import asyncio
 import base64
 import os
 from enum import Enum
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.base import DomoEnumMixin
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
 from ...utils import images
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import (
     DownloadAvatar_Error,
     ResetPasswordPasswordUsedError,
@@ -450,13 +449,17 @@ async def download_avatar(
     if is_download_image is True:
         img_name = f"{user_id}.png" if img_name is None else img_name
 
-        if not os.path.exists(folder_path):
-            os.makedirs(folder_path)
-
-        with open(f"{folder_path}/{img_name}", "wb") as file:
-            file.write(res.response)
+        await asyncio.to_thread(_save_image, folder_path, img_name, res.response)
 
     return res
+
+
+def _save_image(folder_path: str, img_name: str, content: bytes) -> None:
+    if not os.path.exists(folder_path):
+        os.makedirs(folder_path)
+
+    with open(f"{folder_path}/{img_name}", "wb") as file:
+        file.write(content)
 
 
 def generate_avatar_bytestr(img_bytestr: bytes | str, img_type: str) -> str:

@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..auth import DomoAuth
+from ..auth.base import DomoAuth
 from ..base.exceptions import RouteError
 from ..client import (
     get_data as gd,
+)
+from ..client import (
     response as rgd,
 )
 from ..client.context import RouteContext

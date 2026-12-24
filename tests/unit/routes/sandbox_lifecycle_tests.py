@@ -11,8 +11,10 @@ The paginated search routes go through ``gd.looper``, which looks up
 
 from __future__ import annotations
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
 from domolibrary.models.sandbox import (
@@ -24,7 +26,9 @@ from domolibrary.models.sandbox import (
 )
 from domolibrary.routes import sandbox as sandbox_routes
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 _BASE = "https://test-instance.domo.com/api/version/v1"
 

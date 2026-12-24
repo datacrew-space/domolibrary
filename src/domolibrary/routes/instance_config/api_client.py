@@ -16,26 +16,24 @@ Enums:
 
 from __future__ import annotations
 
-
 import datetime as dt
 from enum import Enum
 
 from domolibrary.base.exceptions import AuthError
 
-from ...auth import DomoAuth, DomoFullAuth
+from ...auth.base import DomoAuth
+from ...auth.full import DomoFullAuth
 from ...base.base import DomoEnumMixin
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
 from ...utils import enums as dmue
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import ApiClient_CRUD_Error, ApiClient_GET_Error, ApiClient_RevokeError
 
 
@@ -114,7 +112,6 @@ async def get_api_clients(
         raise ApiClient_GET_Error(res=res)
 
     # API response change 6/10/2025
-    # res.response = res.response["entries"]
 
     return res
 

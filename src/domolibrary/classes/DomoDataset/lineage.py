@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__all__ = ["DomoLineageLink_Dataset", "DomoLineage_Dataset"]
+__all__ = ["DomoLineage_Dataset"]
 
 from dataclasses import dataclass
 from typing import Any
@@ -10,13 +10,12 @@ from typing import Any
 import httpx
 
 from ...client.context import RouteContext
-from ...routes import datacenter as datacenter_routes
+from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import chunk_execution as dmce
 from ..subentity.lineage.base import DomoLineage, register_lineage
 from ..subentity.lineage.lineage_link import (
     DomoLineage_Link,
     _get_lineage_link_class,
-    register_lineage_link,
 )
 
 
@@ -59,7 +58,7 @@ class DomoLineage_Dataset(DomoLineage):
         )
 
         # Always traverse upstream when called from get()
-        res = await datacenter_routes.get_lineage_upstream(
+        res = await datacenter_routes_core.get_lineage_upstream(
             auth=self.parent.auth,
             entity_type=self.parent_type,
             entity_id=self.parent.id,
@@ -117,35 +116,3 @@ class DomoLineage_Dataset(DomoLineage):
                 return item.entity
 
         return None
-
-
-@register_lineage_link("DATA_SOURCE")
-@register_lineage_link("DATASET")
-@dataclass
-class DomoLineageLink_Dataset(DomoLineage_Link):
-    async def get_entity(
-        self,
-        debug_api: bool = False,
-        session: httpx.AsyncClient | None = None,
-        *,
-        context=None,
-    ):
-        """
-        Get the entity associated with this lineage link.
-        This method should be implemented by subclasses to return the appropriate entity.
-        Uses DomoDataset factory to automatically detect views, federated datasets, etc.
-        """
-        from ...client.context import RouteContext
-        from .core import DomoDataset
-
-        if context is None:
-            context = RouteContext(
-                session=session,
-                debug_api=debug_api,
-            )
-
-        return await DomoDataset.get_by_id(
-            dataset_id=self.id,
-            auth=self.auth,
-            context=context,
-        )

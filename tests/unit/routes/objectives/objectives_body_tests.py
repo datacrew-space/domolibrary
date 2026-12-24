@@ -5,10 +5,10 @@ These tests do not call the live API - they verify the payload shape
 produced by the generate_* helper functions in domolibrary.routes.objectives.
 """
 
-from domolibrary.routes.objectives import (
+from domolibrary.routes.objectives.crud import generate_create_objective_body
+from domolibrary.routes.objectives.key_results import generate_create_key_result_body
+from domolibrary.routes.objectives.tags import (
     generate_create_category_body,
-    generate_create_key_result_body,
-    generate_create_objective_body,
     generate_create_tag_body,
 )
 

@@ -1,7 +1,3 @@
-from __future__ import annotations
-
-from typing import Any
-
 """
 Page CRUD Functions
 
@@ -16,21 +12,23 @@ Functions:
 
 """
 
-from ...auth import DomoAuth
+from __future__ import annotations
+
+from typing import Any
+
+from ...auth.base import DomoAuth
+from ...base.exceptions import RouteError
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...base.exceptions import RouteError
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from ..card_gaps import put_content_cards_bulk_pages
-from .exceptions import Page_CRUD_Error
+from .exceptions import Page_CRUD_Error, Page_GET_Error
 
 __all__ = [
     "bulk_add_cards_to_pages",
@@ -370,8 +368,6 @@ async def get_page_layout(
     Raises:
         Page_GET_Error: If layout retrieval fails
     """
-    from .exceptions import Page_GET_Error
-
     context = RouteContext.build_context(context=context, **context_kwargs)
 
     url = f"https://{auth.domo_instance}.domo.com/api/content/v4/pages/layouts/{layout_id}"

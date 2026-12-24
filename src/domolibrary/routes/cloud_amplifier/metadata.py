@@ -1,12 +1,3 @@
-from __future__ import annotations
-
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
-
 """
 Cloud Amplifier Metadata Functions
 
@@ -14,12 +5,18 @@ This module contains functions for managing Cloud Amplifier metadata including
 databases, schemas, tables, and federated source metadata.
 """
 
-from ...auth import DomoAuth
+from __future__ import annotations
+
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import CloudAmplifier_GET_Error, SearchCloudAmplifierNotFoundError
 
 __all__ = [

@@ -13,18 +13,18 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 
-from ....classes.subentity import (
+from ....classes.subentity.column_relationship import (
     ColumnDirectness,
     ColumnRelationship,
     ColumnTransformationType,
 )
 from .mermaid_erd import (
     CARDINALITY_ONE_TO_ONE,
+    TRANSFORMATION_CARDINALITY,
     MermaidERColumn,
     MermaidERDiagram,
     MermaidEREntity,
     MermaidERRelationship,
-    TRANSFORMATION_CARDINALITY,
 )
 
 __all__ = ["ColumnRelationshipERConverter"]
@@ -110,7 +110,7 @@ class ColumnRelationshipERConverter:
     graph — enabling the "where does this column come from?" use case.
 
     Example:
-        >>> from domolibrary.classes.subentity import ColumnRelationship
+        >>> from domolibrary.classes.subentity.column_relationship import ColumnRelationship
         >>> rels = {
         ...     ColumnRelationship(from_entity_id="ds-1", from_column="ID",
         ...                         to_entity_id="meta-1", to_column="ID"),

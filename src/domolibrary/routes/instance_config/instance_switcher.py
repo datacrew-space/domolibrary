@@ -1,18 +1,19 @@
 from __future__ import annotations
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import RouteError
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
-from ...utils.logging import (
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import (
     DomoEntityExtractor,
     DomoEntityResultProcessor,
-    LogDecoratorConfig,
     ResponseGetDataProcessor,
-    log_call,
 )
 
 __all__ = [
@@ -74,7 +75,7 @@ class InstanceSwitcher_CRUD_Error(RouteError):
 async def get_instance_switcher_mapping(
     auth: DomoAuth,
     return_raw: bool = False,
-    timeout: int = 20,
+    timeout_seconds: int = 20,
     *,
     context: RouteContext | None = None,
     **context_kwargs,
@@ -88,7 +89,7 @@ async def get_instance_switcher_mapping(
     Args:
         auth: Authentication object containing instance and credentials
         return_raw: Return raw API response without processing
-        timeout: Request timeout in seconds (default: 20)
+        timeout_seconds: Request timeout in seconds (default: 20)
 
     Returns:
         ResponseGetData object containing list of instance switcher mappings
@@ -104,7 +105,7 @@ async def get_instance_switcher_mapping(
         auth=auth,
         url=url,
         method="GET",
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         context=context,
     )
 
@@ -130,7 +131,7 @@ async def set_instance_switcher_mapping(
     auth: DomoAuth,
     mapping_payloads: list[dict],
     return_raw: bool = False,
-    timeout: int = 60,
+    timeout_seconds: int = 60,
     *,
     context: RouteContext | None = None,
     **context_kwargs,
@@ -146,7 +147,7 @@ async def set_instance_switcher_mapping(
         mapping_payloads: list of mapping configurations, each with format:
             {'userAttribute': 'attribute_name', 'instance': 'instance.domo.com'}
         return_raw: Return raw API response without processing
-        timeout: Request timeout in seconds (default: 60)
+        timeout_seconds: Request timeout in seconds (default: 60)
 
     Returns:
         ResponseGetData object with success message
@@ -170,7 +171,7 @@ async def set_instance_switcher_mapping(
         url=url,
         method="POST",
         body=mapping_payloads,
-        timeout=timeout,
+        timeout_seconds=timeout_seconds,
         context=context,
     )
 

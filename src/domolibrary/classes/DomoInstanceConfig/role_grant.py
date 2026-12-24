@@ -4,9 +4,9 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from domolibrary.base.entities import DomoBase, DomoManager
-
-from ...auth import DomoAuth as dmda
+from ...auth.base import DomoAuth as dmda
+from ...base.base import DomoBase
+from ...base.entities import DomoManager
 from ...client.context import RouteContext
 from ...routes import grant as grant_routes
 from ...utils import DictDot as util_dd

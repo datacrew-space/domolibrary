@@ -7,19 +7,37 @@ import base64
 import os
 from typing import get_args
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.base.exceptions as dmde
-import pytest
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes import filesets as filesets_routes
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
+
+
+def _read_sample_image() -> str:
+    """The sample image as base64, or skip the test when there is none."""
+    img_path = os.path.join(os.path.dirname(__file__), "..", "test", "route_sample.png")
+    if not os.path.exists(img_path):
+        # Try alternative path
+        img_path = os.path.join(
+            os.path.dirname(__file__), "..", "..", "test", "route_sample.png"
+        )
+
+    if not os.path.exists(img_path):
+        pytest.skip(f"Image file {img_path} does not exist for embedding test")
+
+    with open(img_path, "rb") as f:
+        return base64.b64encode(f.read()).decode("utf-8")
 
 
 @pytest.mark.integration
@@ -29,7 +47,7 @@ async def test_cell_1(token_auth=token_auth):
     if not token_auth.domo_instance or not token_auth.domo_access_token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
 
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     )
@@ -59,21 +77,9 @@ async def test_cell_3(token_auth=token_auth):
     assert "base64" in args
 
     # Test image embedding if image file exists
-    img_path = os.path.join(os.path.dirname(__file__), "..", "test", "route_sample.png")
-    if not os.path.exists(img_path):
-        # Try alternative path
-        img_path = os.path.join(
-            os.path.dirname(__file__), "..", "..", "test", "route_sample.png"
-        )
-
-    if not os.path.exists(img_path):
-        pytest.skip(f"Image file {img_path} does not exist for embedding test")
+    encoded_string = _read_sample_image()
 
     try:
-        with open(img_path, "rb") as f:
-            encoded_bytes = base64.b64encode(f.read())
-            encoded_string = encoded_bytes.decode("utf-8")
-
         res = await filesets_routes.embed_image(
             auth=token_auth,
             debug_api=True,

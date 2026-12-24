@@ -7,20 +7,33 @@ dataflow definitions including actions, triggers, GUI layout, and versioning.
 
 from __future__ import annotations
 
+import asyncio
+import os
 from dataclasses import dataclass, field
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
-from ...routes import dataflow as dataflow_routes
+from ...routes.dataflow import core as dataflow_routes_core
+from ...utils.files import upsert_folder
 from ..subentity.trigger import DomoTriggerSettings
-from .action import DomoDataflow_Actions
 from .action.base import DomoDataflow_Action_Base
+from .action.manager import DomoDataflow_Actions
+from .canvas import render_svg
 from .gui import CanvasElements
+from .layout_optimizer import optimize_canvas as _optimize
 from .protocols import DomoDataflowProtocol
 
 __all__ = ["DomoDataflow_Definition"]
+
+
+def _write_svg(svg_path: str, svg: str) -> str:
+    svg_path = os.path.normpath(svg_path)
+    upsert_folder(os.path.dirname(svg_path))
+    with open(svg_path, "w") as f:
+        f.write(svg)
+    return svg_path
 
 
 @dataclass
@@ -57,11 +70,6 @@ class DomoDataflow_Definition:
     Canvas: CanvasElements | None = None
     procedures: list | None = None
     raw: dict | None = field(default=None, repr=False)
-
-    @property
-    def gui(self) -> dict | None:
-        """Raw gui dict for backwards compatibility."""
-        return self.Canvas.to_dict() if self.Canvas else None
 
     @classmethod
     def from_parent(
@@ -134,7 +142,7 @@ class DomoDataflow_Definition:
             session=session, debug_api=debug_api, **context_kwargs
         )
 
-        res = await dataflow_routes.get_dataflow_by_id(
+        res = await dataflow_routes_core.get_dataflow_by_id(
             auth=self.auth,
             dataflow_id=self.dataflow_id,
             context=context,
@@ -214,7 +222,7 @@ class DomoDataflow_Definition:
             **context_kwargs,
         )
 
-        await dataflow_routes.update_dataflow_definition(
+        await dataflow_routes_core.update_dataflow_definition(
             auth=self.auth,
             dataflow_id=self.dataflow_id,
             dataflow_definition=new_definition,
@@ -350,8 +358,6 @@ class DomoDataflow_Definition:
             # or with auto-save:
             defn.optimize_canvas(save=True, version_note="Optimized layout")
         """
-        from .layout_optimizer import optimize_canvas as _optimize
-
         canvas = _optimize(self, add_sections=add_sections)
 
         if save:
@@ -368,8 +374,6 @@ class DomoDataflow_Definition:
 
     def to_svg(self, title: str | None = None) -> str:
         """Render the canvas as an SVG string (call get() first)."""
-        from .canvas import render_svg
-
         return render_svg(
             layout=self.canvas_layout(),
             edges=self.canvas_edges(),
@@ -417,12 +421,4 @@ class DomoDataflow_Definition:
             **context_kwargs,
         )
         svg = self.to_svg(title=title)
-        import os
-
-        from domolibrary.utils.files import upsert_folder
-
-        svg_path = os.path.normpath(svg_path)
-        upsert_folder(os.path.dirname(svg_path))
-        with open(svg_path, "w") as f:
-            f.write(svg)
-        return svg_path
+        return await asyncio.to_thread(_write_svg, svg_path, svg)

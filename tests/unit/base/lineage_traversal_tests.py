@@ -144,7 +144,7 @@ async def test_traverse_returns_lineage(simple_lineage):
     lineage, parent, expected_links = simple_lineage
 
     # Create a real DomoLineage instance to test _traverse_lineage
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
     real_lineage.lineage = expected_links
@@ -167,7 +167,7 @@ async def test_traversal_follows_chain(chain_lineage, monkeypatch):
     """Test that traversal follows dependency chains."""
     lineage, parent, all_links = chain_lineage
 
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
     real_lineage.lineage = [all_links[0]]  # Start with first link
@@ -207,7 +207,7 @@ async def test_cycle_detection_prevents_infinite_loop(circular_lineage):
     """Test that cycle detection prevents infinite loops."""
     lineage, parent, links = circular_lineage
 
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
     real_lineage.lineage = [links[0]]  # Start with first link
@@ -259,7 +259,7 @@ async def test_handles_invalid_links(simple_lineage):
     """Test that traversal handles invalid links gracefully."""
     lineage, parent, links = simple_lineage
 
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
 
@@ -293,7 +293,7 @@ async def test_handles_missing_entity_attribute(simple_lineage):
     """Test that traversal handles links without entity attribute."""
     lineage, parent, links = simple_lineage
 
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
 
@@ -326,7 +326,7 @@ async def test_seen_link_keys_tracks_entities(simple_lineage):
     """Test that _seen_link_keys properly tracks processed entities."""
     lineage, parent, links = simple_lineage
 
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
     real_lineage.lineage = links
@@ -358,7 +358,7 @@ async def test_traversal_updates_dependencies(chain_lineage):
     """Test that traversal updates link dependencies."""
     lineage, parent, all_links = chain_lineage
 
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
     real_lineage.lineage = [all_links[0]]  # Start with first link
@@ -398,7 +398,7 @@ async def test_empty_lineage_returns_empty_list(mock_auth):
     """Test that traversal with empty lineage returns empty list."""
     parent = _create_mock_entity("parent-1", "CARD")
 
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
     real_lineage.lineage = []
@@ -421,7 +421,7 @@ async def test_traversal_with_empty_child_lineage(simple_lineage):
     """Test traversal when child entities have empty lineage."""
     lineage, parent, links = simple_lineage
 
-    from domolibrary.classes.DomoDataset import DomoLineage_Dataset
+    from domolibrary.classes.DomoDataset.lineage import DomoLineage_Dataset
 
     real_lineage = DomoLineage_Dataset(auth=parent.auth, parent=parent)
     real_lineage.lineage = links

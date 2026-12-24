@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoInstanceConfig.toggle import (
     DomoToggle,
     Toggle_InstantiationError,
@@ -26,8 +27,8 @@ def _enabled(is_enabled: bool) -> ResponseGetData:
 
 
 @pytest.fixture
-def auth() -> dmda.DomoTokenAuth:
-    return dmda.DomoTokenAuth(
+def auth() -> dmda_token.DomoTokenAuth:
+    return dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 

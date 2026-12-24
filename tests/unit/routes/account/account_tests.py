@@ -8,32 +8,40 @@ Tests require real API credentials via environment variables.
 import datetime as dt
 import os
 
-import domolibrary.auth as dmda
 import pandas as pd
 import pytest
-from domolibrary.routes.account import (
-    AccountSharing_Error,
-    create_oauth_account,
-    delete_oauth_account,
+from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import DomoError
+from domolibrary.routes.account.access import (
+    AccountAccess,
     generate_share_account_v2_payload,
     get_account_accesslist,
-    get_account_by_id,
+    get_oauth_account_accesslist,
+    share_oauth_account,
+)
+from domolibrary.routes.account.config import (
     get_account_config,
+    get_oauth_account_config,
+    update_account_config,
+    update_oauth_account_config,
+)
+from domolibrary.routes.account.core import (
+    get_account_by_id,
     get_accounts,
     get_available_data_providers,
-    get_oauth_account_accesslist,
-    get_oauth_account_by_id,
-    get_oauth_account_config,
-    get_oauth_accounts,
-    share_oauth_account,
-    update_account_config,
+)
+from domolibrary.routes.account.crud import (
+    create_oauth_account,
+    delete_oauth_account,
     update_account_name,
-    update_oauth_account_config,
     update_oauth_account_name,
 )
-from domolibrary.routes.account.access import AccountAccess
-from domolibrary.utils.logging import get_colored_logger
-from dotenv import load_dotenv
+from domolibrary.routes.account.exceptions import AccountSharing_Error
+from domolibrary.routes.account.oauth import get_oauth_account_by_id, get_oauth_accounts
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 # Module-level variable to share state between test_cell_9 and test_cell_10
 _created_oauth_account_id = None
@@ -46,7 +54,7 @@ _valid_oauth_account_id = None
 
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -136,7 +144,7 @@ def discover_valid_accounts():
                 },
             )
 
-        except Exception as e:
+        except DomoError as e:
             await test_logger.error(
                 message="Error during account discovery",
                 data={"error": str(e), "error_type": type(e).__name__},
@@ -164,7 +172,7 @@ async def test_cell_1(token_auth=token_auth):
 
     await test_logger.info(message="Starting test_cell_1: Create authentication object")
 
-    auth = dmda.DomoTokenAuth(
+    auth = dmda_token.DomoTokenAuth(
         domo_instance=os.environ.get("DOMO_INSTANCE", ""),
         domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
     )
@@ -405,7 +413,7 @@ async def test_cell_11(token_auth=token_auth):
         )
         print(res.response)
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         print(e)
         # Some accounts may not allow config updates, so we allow exceptions
 
@@ -443,7 +451,7 @@ async def test_cell_12(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         await test_logger.warning(
             message="OAuth account config update failed (may be expected)",
             data={
@@ -468,7 +476,7 @@ async def test_cell_13(token_auth=token_auth):
         )
         print(res.response)
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         print(e)
         # Some accounts may not allow name updates, so we allow exceptions
 
@@ -507,7 +515,7 @@ async def test_cell_14(token_auth=token_auth):
         )
 
         assert res.is_success
-    except Exception as e:
+    except DomoError as e:
         await test_logger.warning(
             message="OAuth account name update failed (may be expected)",
             data={
@@ -592,7 +600,7 @@ async def test_cell_16(token_auth=token_auth):
                 f"OAuth account {account_id} not found (may not exist in test environment)"
             )
         raise
-    except Exception as e:
+    except DomoError as e:
         await test_logger.error(
             message="Error in test_cell_16",
             data={

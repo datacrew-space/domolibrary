@@ -15,8 +15,11 @@ import uuid
 
 import pandas as pd
 import pytest
-from domolibrary.classes.DomoDataset import DomoDataset
+
+from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.routes import dataset as dataset_routes
+from domolibrary.routes.dataset import core as dataset_routes_core
+from domolibrary.routes.dataset import upload as dataset_routes_upload
 from domolibrary.routes.dataset.exceptions import (
     Dataset_CRUD_Error,
     DatasetNotFoundError,
@@ -39,7 +42,7 @@ async def _throwaway_dataset(auth):
     The delete goes through the route by id, so it runs even when the lookup that
     builds the entity fails after the create.
     """
-    created = await dataset_routes.create(
+    created = await dataset_routes_core.create(
         auth=auth,
         dataset_name=f"POC_dataversion_{uuid.uuid4().hex[:8]}",
         schema=SCHEMA,
@@ -48,7 +51,7 @@ async def _throwaway_dataset(auth):
     try:
         yield await DomoDataset.get_by_id(auth=auth, dataset_id=dataset_id)
     finally:
-        await dataset_routes.delete(auth=auth, dataset_id=dataset_id)
+        await dataset_routes_core.delete(auth=auth, dataset_id=dataset_id)
 
 
 async def _wait_for_count(ds, expected: int, attempts: int = 40) -> int | None:
@@ -129,25 +132,27 @@ async def test_delete_nonexistent_data_id_is_noop_and_missing_dataset_raises(
         await _load_untagged_plus_one_tagged(ds)
         before = await ds.Data.list_data_versions()
 
-        res = await dataset_routes.delete_data_version(
+        res = await dataset_routes_upload.delete_data_version(
             auth=sandbox_auth, dataset_id=ds.id, data_id=999_999
         )
         assert res.status == 200
         assert await ds.Data.list_data_versions() == before
 
     with pytest.raises(ValueError):
-        await dataset_routes.delete_data_version(
+        await dataset_routes_upload.delete_data_version(
             auth=sandbox_auth, dataset_id=ds.id, data_id="1"
         )
 
     missing = "00000000-0000-0000-0000-000000000000"
     with pytest.raises(Dataset_CRUD_Error) as exc:
-        await dataset_routes.delete_data_version(
+        await dataset_routes_upload.delete_data_version(
             auth=sandbox_auth, dataset_id=missing, data_id=1
         )
     assert exc.value.res.status == 400
     # listing an unknown dataset is an empty list, not an error
-    res = await dataset_routes.list_data_versions(auth=sandbox_auth, dataset_id=missing)
+    res = await dataset_routes_upload.list_data_versions(
+        auth=sandbox_auth, dataset_id=missing
+    )
     assert res.response == []
 
 
@@ -158,7 +163,9 @@ async def test_index_dataset_returns_a_request_key_not_an_index_id(sandbox_auth)
             upload_method="REPLACE",
             is_index=False,
         )
-        res = await dataset_routes.index_dataset(auth=sandbox_auth, dataset_id=ds.id)
+        res = await dataset_routes_upload.index_dataset(
+            auth=sandbox_auth, dataset_id=ds.id
+        )
         assert isinstance(res.response, dict)
         assert "requestKey" in res.response
         assert "indexId" not in res.response
@@ -175,7 +182,7 @@ async def test_untagged_data_cannot_be_deleted_by_tag(sandbox_auth, tag):
         assert await _wait_for_count(ds, UNTAGGED_ROWS) == UNTAGGED_ROWS
 
         with pytest.raises(Dataset_CRUD_Error) as exc:
-            await dataset_routes.delete_partition_stage_1(
+            await dataset_routes_core.delete_partition_stage_1(
                 auth=sandbox_auth, dataset_id=ds.id, dataset_partition_id=tag
             )
         assert exc.value.res.status == 404

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import pytest
 import pytest_asyncio
-from domolibrary.classes.DomoCard import DomoCard
+
+from domolibrary.classes.DomoCard.core import DomoCard
 from domolibrary.classes.DomoDataset.core import DomoDataset
-from domolibrary.classes.DomoPage import DomoPage
+from domolibrary.classes.DomoPage.core import DomoPage
 
 DATASET_ID = "61398a73-485a-47d5-8aee-96b8e10a2597"
 DATASET_VIEW_ID = "491079cb-cea7-40a8-b2d9-67b0c3f1c5f3"

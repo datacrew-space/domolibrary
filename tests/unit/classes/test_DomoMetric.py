@@ -7,6 +7,7 @@ Tests are unit-level (no real Domo credentials required) — route calls are moc
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
 from domolibrary.client.response import ResponseGetData
 
 

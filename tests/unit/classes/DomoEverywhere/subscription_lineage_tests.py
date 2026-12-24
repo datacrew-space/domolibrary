@@ -11,14 +11,20 @@ from __future__ import annotations
 import types
 from unittest.mock import AsyncMock, create_autospec
 
-import domolibrary.auth as dmda
 import pytest
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoEverywhere.core import DomoPublication
 from domolibrary.classes.DomoEverywhere.lineage import DomoLineage_Subscription
 from domolibrary.client.context import RouteContext
 
-publisher_auth = dmda.DomoTokenAuth(domo_instance="publisher", domo_access_token="t")
-subscriber_auth = dmda.DomoTokenAuth(domo_instance="subscriber", domo_access_token="t")
+publisher_auth = dmda_token.DomoTokenAuth(
+    domo_instance="publisher", domo_access_token="t"
+)
+subscriber_auth = dmda_token.DomoTokenAuth(
+    domo_instance="subscriber", domo_access_token="t"
+)
 
 
 def _entity(entity_id: str, entity_type: str, upstream: list | None = None):

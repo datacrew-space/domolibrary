@@ -9,15 +9,17 @@ Covers:
 
 import os
 
-import domolibrary.auth as dmda
-import domolibrary.classes.DomoInstanceConfig.authentication_policies as auth_pol_cls
-import domolibrary.routes.instance_config.authentication_policies as auth_pol_routes
 import pytest
 from dotenv import load_dotenv
 
+import domolibrary.auth as dmda
+import domolibrary.classes.DomoInstanceConfig.authentication_policies as auth_pol_cls
+import domolibrary.routes.instance_config.authentication_policies as auth_pol_routes
+from domolibrary.auth import token as dmda_token
+
 load_dotenv()
 
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )

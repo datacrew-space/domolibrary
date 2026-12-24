@@ -12,7 +12,7 @@ Each builder accepts high-level parameters (dataset, title, measure, dimension,
 
 Usage::
 
-    from domolibrary.classes.DomoCard.kpi_builder import build_kpi_card_definition
+    from .kpi_builder import build_kpi_card_definition
 
     envelope = build_kpi_card_definition(
         "bar",
@@ -69,11 +69,10 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
+from ..DomoBeastMode.formula import ColumnRef, Formula
 from .kpi_definition import (
     ColumnMapping,
-    ColumnRef,
     Filter,
-    Formula,
     GroupByColumn,
     KpiDefinition,
     SortColumn,

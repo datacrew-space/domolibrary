@@ -1,11 +1,12 @@
 import os
 
-import domolibrary.auth as dmda
+from domolibrary.auth import base as dmda_base
+from domolibrary.auth import token as dmda_token
 from domolibrary.base.exceptions import DomoError
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes import codeengine as ce_routes
-from domolibrary.utils.logging import get_colored_logger, log_call
+from domolibrary.routes.codeengine import core as ce_routes_core
+from domolibrary.utils.logging.colored_logger import get_colored_logger, log_call
 
 """
 CodeEngine Auth Utility
@@ -77,7 +78,7 @@ async def get_auth_from_env(
             f"Retrieving DomoTokenAuth from environment variables - {domo_instance_env_var}, {domo_token_env_var}",
         )
 
-        auth = dmda.DomoTokenAuth(
+        auth = dmda_token.DomoTokenAuth(
             domo_instance=os.environ[domo_instance_env_var],
             domo_access_token=os.environ[domo_token_env_var],
         )
@@ -101,7 +102,7 @@ async def get_auth_from_env(
 
 @log_call(level_name="integration", color="cyan", log_level="info")
 async def get_auth_from_codeengine(
-    config_auth: dmda.DomoAuth,
+    config_auth: dmda_base.DomoAuth,
     sudo_package_id: str,
     sudo_package_version: str,
     retrieval_account_name: str,
@@ -113,7 +114,7 @@ async def get_auth_from_codeengine(
     return_raw: bool = False,
     context: RouteContext | None = None,
     **context_kwargs,
-) -> dmda.DomoTokenAuth | ResponseGetData:
+) -> dmda_token.DomoTokenAuth | ResponseGetData:
     """
     Retrieve account object in clear text using a CodeEngine package.
     optionally converts to DomoTokenAuth.
@@ -138,7 +139,7 @@ async def get_auth_from_codeengine(
         context=context, debug=debug_api, **context_kwargs
     )
 
-    res = await ce_routes.execute_codeengine_function(
+    res = await ce_routes_core.execute_codeengine_function(
         auth=config_auth,
         package_id=sudo_package_id,
         version=sudo_package_version,
@@ -161,7 +162,7 @@ async def get_auth_from_codeengine(
     await logger.info(
         f"Retrieved auth response for account '{retrieval_account_name}' from Code Engine - generating DomoTokenAuth"
     )
-    target_auth = dmda.DomoTokenAuth(
+    target_auth = dmda_token.DomoTokenAuth(
         domo_access_token=res.response["properties"]["domoAccessToken"],
         domo_instance=target_instance,
     )

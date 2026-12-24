@@ -20,9 +20,11 @@ from __future__ import annotations
 
 import asyncio
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client import (
     get_data as gd,
+)
+from ...client import (
     response as rgd,
 )
 from ...client.context import RouteContext
@@ -30,19 +32,18 @@ from ...utils import (
     chunk_execution as dmce,
 )
 from ...utils.convert import is_valid_email
-from ...utils.logging import (
-    DomoEntityExtractor,
-    DomoEntityResultProcessor,
+from ...utils.logging.colored_logger import (
     LogDecoratorConfig,
+    get_colored_logger,
     log_call,
 )
+from ...utils.logging.processors import DomoEntityExtractor, DomoEntityResultProcessor
 from .exceptions import (
     DeleteUserError,
     SearchUserNotFoundError,
     User_CRUD_Error,
     User_GET_Error,
 )
-from ...utils.logging import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -67,8 +68,6 @@ def process_v1_search_users(
     clean_users = []
 
     for obj in v1_user_ls:
-        # dd_user = dd.DictDot(obj_user)
-
         attributes = obj.pop("attributes", [])
 
         clean_users.append(

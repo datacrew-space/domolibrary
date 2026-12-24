@@ -11,7 +11,11 @@ from dataclasses import dataclass, field
 
 from ...utils import (
     compare as dmcp,
+)
+from ...utils import (
     convert as dmcv,
+)
+from ...utils import (
     files as defi,
 )
 from .Manifest_Argument import CodeEngineManifest_Argument
@@ -162,7 +166,6 @@ class CodeEngineManifest_Function:
             if ast_fn.end_lineno
             else []
         )
-        # content = original_module_string[editor_start_index:editor_end_index] if editor_end_index else None
 
         return cls(
             ast_fn=ast_fn,

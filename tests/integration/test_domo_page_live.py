@@ -7,9 +7,11 @@ tests/unit/classes/collections_are_managers_tests.py.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.classes.DomoPage import DomoPage, DomoPages
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoPage.core import DomoPage, DomoPages
 from domolibrary.client.context import RouteContext
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.page.exceptions import Page_GET_Error
@@ -20,12 +22,12 @@ TEST_PAGE_ID = os.environ.get("PAGE_ID_1")
 
 
 @pytest.fixture
-def token_auth() -> dmda.DomoTokenAuth:
+def token_auth() -> dmda_token.DomoTokenAuth:
     instance = os.environ.get("DOMO_INSTANCE", "")
     token = os.environ.get("DOMO_ACCESS_TOKEN", "")
     if not instance or not token:
         pytest.skip("DOMO_INSTANCE and DOMO_ACCESS_TOKEN not set in environment")
-    return dmda.DomoTokenAuth(domo_instance=instance, domo_access_token=token)
+    return dmda_token.DomoTokenAuth(domo_instance=instance, domo_access_token=token)
 
 
 async def test_page_get_by_id_success(token_auth):

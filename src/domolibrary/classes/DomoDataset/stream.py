@@ -7,27 +7,35 @@ import httpx
 from sqlglot import exp, parse_one
 from sqlglot.errors import ParseError
 
-from ...auth import DomoAuth
-from ...base import (
-    DomoEntity,
-    DomoManager,
-)
+from ...auth.base import DomoAuth
 from ...base import exceptions as dmde
+from ...base.entities import DomoEntity, DomoManager
 from ...client.context import RouteContext
+from ...routes.datacenter import core as datacenter_routes_core
+from ...routes.dataset import core as dataset_routes_core
 from ...routes.dataset import stream as stream_routes
-from ...routes.dataset.stream import Stream_CRUD_Error, Stream_GET_Error
 from ...utils import chunk_execution as dmce
-from ...utils.logging import get_colored_logger
+from ...utils.logging.colored_logger import get_colored_logger
+from ..DomoAccount.core import DomoAccount
 from ..subentity.schedule import DomoSchedule
-from .stream_configs import StreamConfig_Base
+from .stream_configs import _default, aws, domo, google, other, snowflake
+from .stream_configs._base import _CONFIG_REGISTRY, StreamConfig_Base
+from .stream_configs._conformed import CONFORMED_PROPERTIES
+from .stream_configs._repr import (
+    create_stream_repr,
+    get_available_config_keys,
+    get_missing_mappings,
+)
 
 __all__ = [
     "DomoStream",
     "DomoStreams",
-    "Stream_CRUD_Error",
     # Stream Route Exceptions
-    "Stream_GET_Error",
 ]
+
+# Importing the platform modules runs their @register_stream_config decorators,
+# which fill _CONFIG_REGISTRY before `_get_config_class` looks a provider up.
+_PLATFORM_MODULES = (_default, aws, domo, google, other, snowflake)
 
 logger = get_colored_logger()
 
@@ -130,8 +138,6 @@ class DomoStream(DomoEntity):
         """Resolve the typed config class for a provider key."""
         if not provider_key:
             return None
-
-        from .stream_configs._base import _CONFIG_REGISTRY
 
         direct = _CONFIG_REGISTRY.get(provider_key)
         if direct:
@@ -468,8 +474,6 @@ class DomoStream(DomoEntity):
             >>> stream
             DomoStream(id='123', provider='snowflake', sql='SELECT...', database='SA_PRD')
         """
-        from .stream_configs._repr import create_stream_repr
-
         return create_stream_repr(self)
 
     @property
@@ -491,8 +495,6 @@ class DomoStream(DomoEntity):
             >>> stream._missing_mappings
             ['report_id', 'spreadsheet']  # Analytics properties not supported
         """
-        from .stream_configs._repr import get_missing_mappings
-
         return get_missing_mappings(self)
 
     @property
@@ -519,8 +521,6 @@ class DomoStream(DomoEntity):
             >>> # Add missing keys to CONFORMED_PROPERTIES registry
             >>> # Then they'll disappear from _available_config_keys
         """
-        from .stream_configs._repr import get_available_config_keys
-
         return get_available_config_keys(self)
 
     def __post_init__(self):
@@ -551,8 +551,6 @@ class DomoStream(DomoEntity):
             >>> stream._get_conformed_value("query")
             "SELECT * FROM my_table"
         """
-        from .stream_configs._conformed import CONFORMED_PROPERTIES
-
         typed = self.typed_config
         if typed is None:
             return None
@@ -1048,8 +1046,6 @@ class DomoStream(DomoEntity):
         if self.Account is not None and not force_refresh:
             return self.Account
 
-        from ..DomoAccount import DomoAccount
-
         try:
             self.Account = await DomoAccount.get_by_id(
                 auth=self.auth,
@@ -1083,7 +1079,6 @@ class DomoStreams(DomoManager):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from ...routes import dataset as dataset_routes
 
         context = RouteContext.build_context(
             context=context,
@@ -1092,7 +1087,7 @@ class DomoStreams(DomoManager):
             **context_kwargs,
         )
 
-        res = await dataset_routes.search_datasets(
+        res = await dataset_routes_core.search_datasets(
             auth=self.auth,
             search_text=search_dataset_name,
             context=context,
@@ -1121,7 +1116,6 @@ class DomoStreams(DomoManager):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from ...routes import datacenter as datacenter_routes
 
         context = RouteContext.build_context(
             context=context,
@@ -1130,9 +1124,9 @@ class DomoStreams(DomoManager):
             **context_kwargs,
         )
 
-        res = await datacenter_routes.search_datacenter(
+        res = await datacenter_routes_core.search_datacenter(
             auth=auth or self.auth,
-            entity_type=datacenter_routes.Datacenter_Enum.DATASET,
+            entity_type=datacenter_routes_core.Datacenter_Enum.DATASET,
             search_text=match_name,
             context=context,
         )

@@ -8,6 +8,7 @@ All tests are unit tests (no real Domo credentials required) — API calls are m
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.metrics import (
     Metric_CRUD_Error,

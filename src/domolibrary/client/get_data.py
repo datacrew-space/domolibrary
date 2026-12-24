@@ -60,6 +60,7 @@ and the [Query Dataset API](https://developer.domo.com/portal/daf88698611f8-quer
 """
 
 import asyncio
+import inspect
 import json
 from collections.abc import Callable
 from contextlib import asynccontextmanager
@@ -68,23 +69,21 @@ from typing import Any
 
 import httpx
 
-from ..auth import (
-    base as dmda,
-)
-from ..base.exceptions import DomoError, TransportError
+from ..base.exceptions import DomoError, GetDataError, TransportError
 from ..utils import chunk_execution as dmce
-from ..utils.logging import (
+from ..utils.logging.colored_logger import (
     LogDecoratorConfig,
-    ResponseGetDataProcessor,
     get_colored_logger,
     log_call,
 )
 from ..utils.logging.expected_status import is_expected_status
+from ..utils.logging.processors import ResponseGetDataProcessor
 from . import response as rgd
+from .cached_transport import CachedAsyncHTTPTransport
 from .context import RouteContext
+from .protocols import AuthProtocol
 
 __all__ = [
-    "GetDataError",
     "LooperError",
     "RouteFunctionResponseTypeError",
     "get_data",
@@ -101,19 +100,6 @@ logger = get_colored_logger()
 DEFAULT_TIMEOUT = 20
 DEFAULT_STREAM_TIMEOUT = 10
 STREAM_BODY_PEEK_MAX = 65536
-
-
-class GetDataError(DomoError):
-    """Raised for Domo-specific ``get_data`` failures (e.g. VPN / allowlist HTML)."""
-
-    def __init__(
-        self,
-        message: str,
-        url: str,
-        response: rgd.ResponseGetData | None = None,
-    ) -> None:
-        super().__init__(message=message, domo_instance=url)
-        self.response = response
 
 
 def _body_may_contain_domo_html_block_page(content_type: str, text: str) -> bool:
@@ -228,7 +214,7 @@ _SENSITIVE_HEADER_NAMES = frozenset(
 )
 
 
-def _headers_for_log(headers: dict, auth: "dmda.DomoAuth | None" = None) -> dict:
+def _headers_for_log(headers: dict, auth: AuthProtocol | None = None) -> dict:
     """Copy of ``headers`` with auth and credential headers masked."""
     sensitive = set(_SENSITIVE_HEADER_NAMES)
     if auth is not None:
@@ -241,7 +227,7 @@ def _headers_for_log(headers: dict, auth: "dmda.DomoAuth | None" = None) -> dict
 async def _log_debug_request(
     method: str,
     request_metadata: rgd.RequestMetadata,
-    auth: "dmda.DomoAuth | None",
+    auth: AuthProtocol | None,
 ) -> None:
     """DEBUG record for an outgoing request (``debug_api``), credentials masked."""
     await logger.debug(
@@ -339,7 +325,7 @@ async def _log_transport_failure(
 
 
 def create_headers(
-    auth: "dmda.DomoAuth" = None,  # The authentication object containing the Domo API token.
+    auth: AuthProtocol = None,  # The authentication object containing the Domo API token.
     content_type: (
         str | None
     ) = None,  # The content type for the request. Defaults to None.
@@ -406,8 +392,6 @@ async def httpx_session_context(
     else:
         # Create new session with optional caching
         if cache_responses:
-            from .cached_transport import CachedAsyncHTTPTransport
-
             # Filter cache_config to only include valid CachedAsyncHTTPTransport parameters
             valid_transport_params = {
                 "cache_size",
@@ -488,8 +472,6 @@ def _create_httpx_session(
         is_close_session = True
 
         if cache_responses:
-            from .cached_transport import CachedAsyncHTTPTransport
-
             valid_transport_params = {
                 "cache_size",
                 "default_ttl",
@@ -554,7 +536,7 @@ def _is_session_usable(session: httpx.AsyncClient | None) -> bool:
 async def get_data(  # noqa: C901
     url: str,
     method: str,
-    auth: "dmda.DomoAuth" = None,
+    auth: AuthProtocol = None,
     content_type: str | None = None,
     headers: dict | None = None,
     body: dict | list | str | None = None,
@@ -564,7 +546,7 @@ async def get_data(  # noqa: C901
     session: httpx.AsyncClient | None = None,
     return_raw: bool | None = None,
     is_follow_redirects: bool | None = None,
-    timeout: int | None = None,
+    timeout_seconds: int | None = None,
     parent_class: str | None = None,
     debug_num_stacks_to_drop: int | None = None,
     is_verify: bool | None = None,
@@ -587,7 +569,7 @@ async def get_data(  # noqa: C901
         session: Optional httpx client session (overridden by context if provided)
         return_raw: Attach the ``httpx.Response`` on ``ResponseGetData.raw_response`` (does not suppress errors).
         is_follow_redirects: Follow HTTP redirects
-        timeout: Request timeout in seconds
+        timeout_seconds: Request timeout in seconds
         parent_class: Optional parent class name for debugging (overridden by context if provided)
         debug_num_stacks_to_drop: Number of stack frames to drop in debug output (overridden by context if provided)
         is_verify: SSL verification flag
@@ -613,7 +595,7 @@ async def get_data(  # noqa: C901
     )
 
     # Set defaults for params not in RouteContext
-    timeout = timeout or DEFAULT_TIMEOUT
+    timeout_seconds = timeout_seconds or DEFAULT_TIMEOUT
     return_raw = return_raw if return_raw is not None else False
     return_on_domo_block = (
         return_on_domo_block if return_on_domo_block is not None else False
@@ -716,7 +698,7 @@ async def get_data(  # noqa: C901
             "headers": headers,
             "params": params,
             "follow_redirects": context.is_follow_redirects,
-            "timeout": timeout,
+            "timeout": timeout_seconds,
         }
 
         if isinstance(body, dict | list):
@@ -800,14 +782,14 @@ async def get_data(  # noqa: C901
 )
 async def get_data_stream(  # noqa: C901
     url: str,
-    auth: dmda.DomoAuth,
+    auth: AuthProtocol,
     method: str = "GET",
     content_type: str | None = "application/json",
     headers: dict | None = None,
     params: dict | None = None,
     context: RouteContext | None = None,
     debug_api: bool | None = None,
-    timeout: int = DEFAULT_STREAM_TIMEOUT,
+    timeout_seconds: int = DEFAULT_STREAM_TIMEOUT,
     parent_class: str | None = None,
     session: httpx.AsyncClient | None = None,
     is_verify: bool | None = None,
@@ -825,7 +807,7 @@ async def get_data_stream(  # noqa: C901
         params: Query parameters for the request.
         context: Optional RouteContext with debug/session settings (takes precedence over individual params)
         debug_api: Enable debugging information (overridden by context if provided).
-        timeout: Maximum time to wait for a response (in seconds).
+        timeout_seconds: Maximum time to wait for a response (in seconds).
         parent_class: (Optional) Name of the calling class (overridden by context if provided).
         session: Optional HTTPX session to be used (overridden by context if provided).
         is_verify: SSL verification flag.
@@ -889,7 +871,7 @@ async def get_data_stream(  # noqa: C901
                 url=url,
                 headers=headers,
                 follow_redirects=context.is_follow_redirects,
-                timeout=timeout,
+                timeout=timeout_seconds,
             ) as res:
                 resp_headers = dict(res.headers) if res.headers else {}
                 elapsed = None
@@ -1045,7 +1027,7 @@ class LooperError(DomoError):
 
 @log_call(action_name="looper", level_name="client", log_level="DEBUG")
 async def looper(  # noqa: C901
-    auth: dmda.DomoAuth,
+    auth: AuthProtocol,
     session: httpx.AsyncClient | None = None,
     url: str | None = None,
     offset_params: dict | None = None,
@@ -1064,7 +1046,7 @@ async def looper(  # noqa: C901
     debug_loop: bool = False,
     debug_num_stacks_to_drop: int = 1,
     parent_class: str | None = None,
-    timeout: int = 10,
+    timeout_seconds: int = 10,
     wait_sleep: int = 0,
     is_verify: bool = False,
     return_raw: bool = False,
@@ -1096,7 +1078,7 @@ async def looper(  # noqa: C901
         debug_loop: Enable debugging output for the looping process.
         debug_num_stacks_to_drop: Number of stack frames to drop in traceback for debugging (overridden by context if provided).
         parent_class: (Optional) Name of the calling class (overridden by context if provided).
-        timeout: Request timeout value.
+        timeout_seconds: Request timeout value.
         wait_sleep: Time to wait between consecutive requests (in seconds).
         is_verify: SSL verification flag.
         return_raw: Flag to return the raw response instead of processed data.
@@ -1214,7 +1196,7 @@ async def looper(  # noqa: C901
             method=method,
             params=params,
             body=body,
-            timeout=timeout,
+            timeout_seconds=timeout_seconds,
             debug_api=debug_api,
             debug_num_stacks_to_drop=debug_num_stacks_to_drop,
             session=session,
@@ -1361,8 +1343,6 @@ def route_function(func: Callable[..., Any]) -> Callable[..., Any]:  # noqa: C90
         context (RouteContext, optional): A pre-built route context object. Defaults to None.
         **kwargs (Any): Additional keyword arguments for the decorated function.
     """
-    import inspect
-
     # Check if the function accepts 'context' parameter
     sig = inspect.signature(func)
     is_accepts_context = "context" in sig.parameters or any(

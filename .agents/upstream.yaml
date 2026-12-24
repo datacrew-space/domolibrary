@@ -1,0 +1,6 @@
+# Where to look before you build or name something. The find-upstream skill and its hooks live in
+# datacrew-space/ci-workflows. This file names the parent for a repository that has no `.scaffold.lock`.
+repo: datacrew-space/domolibrary
+upstream:
+  - datacrew-space/app-baseline
+downstream: []

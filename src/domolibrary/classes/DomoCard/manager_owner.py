@@ -5,11 +5,11 @@ from __future__ import annotations
 __all__ = ["DomoCard_OwnerManager"]
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ..subentity.Relationships import (
@@ -18,9 +18,8 @@ from ..subentity.Relationships import (
     Relationship,
     RelationshipType,
 )
-
-if TYPE_CHECKING:
-    from .card_default import DomoCard_Default
+from .access_controller import DomoCardAccessController
+from .protocols import DomoCardOwnerParent
 
 
 @dataclass
@@ -28,18 +27,16 @@ class DomoCard_OwnerManager(DomoRelationshipController):
     """Manager for owners associated with a DomoCard."""
 
     auth: DomoAuth | None = field(repr=False, default=None)
-    parent: DomoCard_Default | None = field(repr=False, default=None)
+    parent: DomoCardOwnerParent | None = field(repr=False, default=None)
     owners: list[Any] = field(default_factory=list)
 
     @classmethod
-    def from_parent(cls, auth: DomoAuth, parent: DomoCard_Default):
+    def from_parent(cls, auth: DomoAuth, parent: DomoCardOwnerParent):
         return cls(auth=auth, parent=parent)
 
     async def get_direct_relationships(self) -> list[Relationship]:
         """Get owner relationships for this card."""
         if not self.parent.Access:
-            from .access_controller import DomoCardAccessController
-
             self.parent.Access = DomoCardAccessController.from_parent(
                 parent=self.parent
             )
@@ -133,8 +130,6 @@ class DomoCard_OwnerManager(DomoRelationshipController):
         )
 
         if not self.parent.Access:
-            from .access_controller import DomoCardAccessController
-
             self.parent.Access = DomoCardAccessController.from_parent(
                 parent=self.parent
             )
@@ -145,7 +140,6 @@ class DomoCard_OwnerManager(DomoRelationshipController):
         )
 
         self.owners = owners
-        self.parent.owners = owners
 
         return owners
 

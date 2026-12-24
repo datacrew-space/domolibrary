@@ -13,6 +13,7 @@ from __future__ import annotations
 import copy
 
 import pytest
+
 from domolibrary.client import get_data as gd
 
 

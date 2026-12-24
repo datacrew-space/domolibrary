@@ -6,12 +6,14 @@ __all__ = ["DomoCardAccessController"]
 
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
 from ...routes.datacenter.core import ShareResource_Enum, share_resource
 from ...utils import chunk_execution as dmce
+from ..DomoGroup.core import DomoGroup
+from ..DomoUser import DomoUser
 from ..subentity.Relationships import (
     DomoAccessRelationshipController,
     EntityType,
@@ -244,9 +246,6 @@ class DomoCardAccessController(DomoAccessRelationshipController):
         Returns:
             list of DomoUser/DomoGroup entities
         """
-        from ..DomoGroup.core import DomoGroup
-        from ..DomoUser import DomoUser
-
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         relationships = await self.get_owners(context=context)

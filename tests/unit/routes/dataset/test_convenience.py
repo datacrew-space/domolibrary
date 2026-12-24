@@ -1,13 +1,17 @@
 from __future__ import annotations
 
-import domolibrary.auth as dmda
 import pandas as pd
 import pytest
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes.dataset import convenience as conv
 from domolibrary.routes.dataset.exceptions import DatasetNotFoundError
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 
 def _res(response=None, is_success=True, status=200):

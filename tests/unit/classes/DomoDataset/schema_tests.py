@@ -5,18 +5,21 @@ Following the DomoUser.py test pattern
 
 import os
 
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.base.exceptions import DomoError
 from domolibrary.classes.DomoDataset.schema import (
     DatasetSchema_Types,
     DomoDataset_Schema,
     DomoDataset_Schema_Column,
 )
-from dotenv import load_dotenv
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ["DOMO_INSTANCE"],
     domo_access_token=os.environ["DOMO_ACCESS_TOKEN"],
 )
@@ -186,7 +189,7 @@ async def main(token_auth=token_auth):
         try:
             await fn(token_auth=token_auth)
             print(f"✓ {fn.__name__} passed")
-        except Exception as e:
+        except DomoError as e:
             print(f"✗ {fn.__name__} failed: {e}")
             raise
 

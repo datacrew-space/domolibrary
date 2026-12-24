@@ -6,9 +6,11 @@ session, so the real route, AppDbCollections manager and entity builders run.
 
 import asyncio
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoAppDb import AppDbCollection
 from domolibrary.classes.DomoCard.card_default import DomoCard_Default
 from domolibrary.client.context import RouteContext
@@ -38,7 +40,7 @@ def _session() -> httpx.AsyncClient:
 
 @pytest.fixture
 def card():
-    auth = dmda.DomoTokenAuth(domo_access_token="tok", domo_instance=INSTANCE)
+    auth = dmda_token.DomoTokenAuth(domo_access_token="tok", domo_instance=INSTANCE)
     return DomoCard_Default(id="1", auth=auth, datastore_id="ds-1", raw={})
 
 

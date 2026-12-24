@@ -2,10 +2,15 @@
 
 __all__ = ["calc_role", "extract_role_hierarchy", "get_roles_w_hierarchy"]
 
+from ..base.exceptions import ClassError
 from ..classes.DomoInstanceConfig.role import DomoRole, DomoRoles
-from ..utils.logging import get_colored_logger
+from ..utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
+
+
+class RoleHierarchy_RoleNotFoundError(ClassError):
+    """No role of the requested name exists in the instance."""
 
 
 def extract_role_hierarchy(
@@ -66,7 +71,9 @@ async def calc_role(
     )
 
     if not expected_role:
-        raise Exception(f"{new_role_name} not found in {auth.domo_instance}")
+        raise RoleHierarchy_RoleNotFoundError(
+            message=f"{new_role_name} not found in {auth.domo_instance}"
+        )
 
     if current_role.hierarchy >= expected_role.hierarchy:
         return current_role

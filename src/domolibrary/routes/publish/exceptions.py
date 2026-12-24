@@ -9,7 +9,6 @@ from __future__ import annotations
 from ...base import exceptions as de
 from ...client import response as rgd
 
-
 __all__ = [
     "CRUD_Publish_Error",
     "GET_PublishContent_Error",

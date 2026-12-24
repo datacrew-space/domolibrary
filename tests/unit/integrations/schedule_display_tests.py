@@ -1,6 +1,6 @@
 """Test improved humanReadable for schedules"""
 
-from domolibrary.classes.subentity import DomoTriggerSettings
+from domolibrary.classes.subentity.trigger import DomoTriggerSettings
 
 # Test data with cron schedule
 test_data = {

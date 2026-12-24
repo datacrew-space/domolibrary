@@ -1,11 +1,11 @@
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.utils.logging import get_colored_logger
 from dotenv import load_dotenv
 
-# import domolibrary.routes.access_token as access_token_routes
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 load_dotenv()
 
@@ -24,14 +24,10 @@ async def test_logger():
 
     logger.info("Starting test_logger function.")
 
-    dmda.DomoTokenAuth(
+    dmda_token.DomoTokenAuth(
         domo_access_token=domo_access_token,
         domo_instance=domo_instance,
     )
-
-    # res = await access_token_routes.get_access_tokens(auth=domo_auth)
-    # logger.info(f"Completed get_access_tokens request: {res.response}")
-    # return res.is_success
 
 
 def main():

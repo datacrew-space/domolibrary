@@ -15,7 +15,7 @@ in 1Password vaults via the 1Password Connect API.
 
 Basic authentication from 1Password:
 ```python
-from domolibrary.integrations.onepassword import get_auth_from_onepass
+from domolibrary.integrations.auth.onepassword import get_auth_from_onepass
 
 auth = await get_auth_from_onepass(
     vault_id="your-vault-id",
@@ -26,7 +26,7 @@ auth = await get_auth_from_onepass(
 
 Working with 1Password items directly:
 ```python
-from domolibrary.integrations.onepassword import (
+from domolibrary.integrations.auth.onepassword import (
     generate_client,
     get_item_by_title,
     format_item
@@ -43,12 +43,13 @@ from __future__ import annotations
 import os
 from socket import gaierror
 
+from dotenv import load_dotenv
 from httpx import ConnectError
 from onepasswordconnectsdk.client import Client
 from onepasswordconnectsdk.models import Item
 
-import domolibrary.auth as dmda
-from domolibrary.utils.logging import get_colored_logger
+from domolibrary.auth import token as dmda_token
+from domolibrary.utils.logging.colored_logger import get_colored_logger
 
 logger = get_colored_logger()
 
@@ -109,8 +110,6 @@ async def generate_client(
     """
 
     if env_path:
-        from dotenv import load_dotenv
-
         assert load_dotenv(env_path, override=True), (
             f"Failed to load environment variables from {env_path}"
         )
@@ -275,7 +274,7 @@ async def get_auth_from_onepass(
     domo_instance: str | None = None,
     client: Client | None = None,
     debug_api: bool = False,
-) -> dmda.DomoTokenAuth | None:
+) -> dmda_token.DomoTokenAuth | None:
     """
     Retrieve Domo auth from 1Password.
 
@@ -319,7 +318,7 @@ async def get_auth_from_onepass(
             await logger.warning("Domo token or instance not found in 1Password item")
             return None
 
-        auth = dmda.DomoTokenAuth(
+        auth = dmda_token.DomoTokenAuth(
             domo_instance=domo_instance, domo_access_token=domo_access_token
         )
 

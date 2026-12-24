@@ -12,7 +12,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-
 # ---------------------------------------------------------------------------
 # Sentinel for "explicitly None entity" (distinct from default-None param)
 # ---------------------------------------------------------------------------
@@ -123,7 +122,7 @@ class TestGetDatacenterLineageTraverseDown:
         mock_response.response = {}
 
         with patch(
-            "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+            "domolibrary.routes.datacenter.core.get_lineage_upstream",
             new_callable=AsyncMock,
             return_value=mock_response,
         ) as mock_api:
@@ -147,7 +146,7 @@ class TestGetDatacenterLineageTraverseDown:
         mock_response.response = {}
 
         with patch(
-            "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+            "domolibrary.routes.datacenter.core.get_lineage_upstream",
             new_callable=AsyncMock,
             return_value=mock_response,
         ) as mock_api:
@@ -169,7 +168,7 @@ class TestGetDatacenterLineageTraverseDown:
         mock_response.response = {}
 
         with patch(
-            "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+            "domolibrary.routes.datacenter.core.get_lineage_upstream",
             new_callable=AsyncMock,
             return_value=mock_response,
         ) as mock_api:
@@ -194,7 +193,7 @@ class TestGetDatacenterLineageTraverseDown:
         mock_response.response = {}
 
         with patch(
-            "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+            "domolibrary.routes.datacenter.core.get_lineage_upstream",
             new_callable=AsyncMock,
             return_value=mock_response,
         ) as mock_api:
@@ -232,7 +231,7 @@ class TestGetDatacenterLineageTraverseDown:
 
         with (
             patch(
-                "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 return_value=mock_response,
             ),
@@ -281,7 +280,7 @@ class TestGetDatacenterLineageTraverseDown:
 
         with (
             patch(
-                "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 return_value=mock_response,
             ),
@@ -329,7 +328,7 @@ class TestGetDatacenterLineageTraverseDown:
 
         with (
             patch(
-                "domolibrary.classes.subentity.lineage.base.datacenter_routes.get_lineage_upstream",
+                "domolibrary.routes.datacenter.core.get_lineage_upstream",
                 new_callable=AsyncMock,
                 return_value=mock_response,
             ),
@@ -812,7 +811,7 @@ class TestCardGetImmediateDependents:
     async def test_returns_page_links(self):
         """Verify it returns DomoLineageLink_Page objects."""
         from domolibrary.classes.DomoCard.lineage import DomoLineage_Card
-        from domolibrary.classes.DomoPage.lineage import DomoLineageLink_Page
+        from domolibrary.classes.subentity.lineage.links import DomoLineageLink_Page
 
         parent = _make_mock_entity("card-1", "CARD")
         lineage = DomoLineage_Card(auth=parent.auth, parent=parent)
@@ -1227,10 +1226,10 @@ class TestConnectFederatedDependents:
         # Patch the lazy imports at the source module where they are defined
         with (
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Publication",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Publication",
             ) as MockPubLink,
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Subscription",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Subscription",
             ) as MockSubLink,
         ):
             # Create mock link instances
@@ -1361,10 +1360,10 @@ class TestConnectFederatedDependents:
 
         with (
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Publication",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Publication",
             ),
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Subscription",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Subscription",
             ),
         ):
             result = await lineage._connect_federated_dependents(
@@ -1399,10 +1398,10 @@ class TestConnectFederatedDependents:
 
         with (
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Publication",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Publication",
             ),
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Subscription",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Subscription",
             ),
         ):
             result = await lineage._connect_federated_dependents(
@@ -1453,10 +1452,10 @@ class TestConnectFederatedDependents:
 
         with (
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Publication",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Publication",
             ) as MockPubLink,
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Subscription",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Subscription",
             ) as MockSubLink,
         ):
             mock_pub_link = _make_mock_link("pub-1", "PUBLICATION")
@@ -1527,10 +1526,10 @@ class TestConnectFederatedDependents:
 
         with (
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Publication",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Publication",
             ) as MockPubLink,
             patch(
-                "domolibrary.classes.DomoEverywhere.lineage.DomoLineageLink_Subscription",
+                "domolibrary.classes.subentity.lineage.links.DomoLineageLink_Subscription",
             ) as MockSubLink,
         ):
             mock_pub_link = _make_mock_link("pub-1", "PUBLICATION")

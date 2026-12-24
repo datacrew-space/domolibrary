@@ -142,7 +142,7 @@ def _missing_mappings(self) -> list[str]:
 ### Helper Function
 
 ```python
-from domolibrary.classes.DomoDataset.stream_configs import get_missing_mappings
+from domolibrary.classes.DomoDataset.stream_configs._repr import get_missing_mappings
 
 # Get missing mappings for any stream-like object
 missing = get_missing_mappings(stream)
@@ -170,7 +170,7 @@ DomoStream(id='...', provider='snowflake',
 
 >>> repr(sheets_stream)
 DomoStream(id='...', provider='google-sheets',
-           spreadsheet='1A2B3C4D5E')
+           spreadsheet='1A2B3C4D5E6F7G8H9I')
 # ✅ Shows: spreadsheet
 # ❌ Missing: all SQL properties (not applicable)
 ```
@@ -190,7 +190,7 @@ DomoStream(id='...', provider='adobe-analytics-v2',
 ## Optional: Show Missing Mappings in Repr
 
 ```python
-from domolibrary.classes.DomoDataset.stream_configs import create_stream_repr
+from domolibrary.classes.DomoDataset.stream_configs._repr import create_stream_repr
 
 # Include missing mappings count in repr
 custom_repr = create_stream_repr(stream, include_missing_mappings=True)

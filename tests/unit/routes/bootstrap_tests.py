@@ -6,10 +6,13 @@ Note: Bootstrap routes require DomoFullAuth, not DomoTokenAuth.
 
 import os
 
-import domolibrary.auth as dmda
 import pytest
-from domolibrary.routes import bootstrap as bootstrap_routes
 from dotenv import load_dotenv
+
+import domolibrary.auth as dmda
+from domolibrary.auth import full as dmda_full
+from domolibrary.auth import token as dmda_token
+from domolibrary.routes import bootstrap as bootstrap_routes
 
 load_dotenv()
 
@@ -21,7 +24,7 @@ domo_password = os.environ.get("DOMO_PASSWORD", "")
 
 # Try to create FullAuth if credentials are available
 if domo_instance and domo_username and domo_password:
-    full_auth = dmda.DomoFullAuth(
+    full_auth = dmda_full.DomoFullAuth(
         domo_instance=domo_instance,
         domo_username=domo_username,
         domo_password=domo_password,
@@ -30,7 +33,7 @@ else:
     full_auth = None
 
 # Also create token auth for tests that don't need bootstrap
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=domo_instance,
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )

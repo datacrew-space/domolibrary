@@ -1,9 +1,5 @@
 __all__ = [
-    "AccountNoMatchError",
-    "Account_CRUD_Error",
-    "Account_Config_Error",
     # Route exceptions
-    "Account_GET_Error",
     "DomoAccountOAuth_Config_JiraOnPremOauth",
     "DomoAccountOAuth_Config_SnowflakeOauth",
     "DomoAccount_OAuth",
@@ -16,23 +12,21 @@ from typing import Any
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.base import DomoEnumMixin
 from ...base.exceptions import DomoError
 from ...client.context import RouteContext
-from ...routes import account as account_routes
-from ...routes.account import AccountAccess, generate_share_account_v2_payload
-from ...routes.account.exceptions import (
-    Account_Config_Error,
-    Account_CRUD_Error,
-    Account_GET_Error,
-    AccountNoMatchError,
-)
-from ...utils.logging import get_colored_logger
+from ...routes.account import access as account_routes_access
+from ...routes.account import config as account_routes_config
+from ...routes.account import core as account_routes_core
+from ...routes.account import crud as account_routes_crud
+from ...routes.account import oauth as account_routes_oauth
+from ...routes.account.access import AccountAccess, generate_share_account_v2_payload
+from ...utils.logging.colored_logger import get_colored_logger
+from .account_configs._base import DomoAccount_Config
 
 # Import base account module directly to avoid package-level circular imports
 from .account_default import DomoAccount_Default
-from .config import DomoAccount_Config
 
 logger = get_colored_logger()
 
@@ -132,7 +126,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
 
         if not self.data_provider_type:
             try:
-                res = await account_routes.get_account_by_id(
+                res = await account_routes_core.get_account_by_id(
                     auth=self.auth,
                     account_id=self.id,
                     context=context,
@@ -149,7 +143,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
                     raise
 
         try:
-            res = await account_routes.get_oauth_account_config(
+            res = await account_routes_config.get_oauth_account_config(
                 auth=self.auth,
                 account_id=self.id,
                 data_provider_type=self.data_provider_type,
@@ -219,7 +213,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
             **context_kwargs,
         )
 
-        res = await account_routes.get_oauth_account_by_id(
+        res = await account_routes_oauth.get_oauth_account_by_id(
             auth=auth,
             account_id=account_id,
             context=context,
@@ -286,7 +280,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
             **context_kwargs,
         )
 
-        res = await account_routes.create_oauth_account(
+        res = await account_routes_crud.create_oauth_account(
             auth=auth,
             account_name=account_name,
             data_provider_type=oauth_config.data_provider_type,
@@ -333,7 +327,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
             **context_kwargs,
         )
 
-        return await account_routes.delete_oauth_account(
+        return await account_routes_crud.delete_oauth_account(
             auth=self.auth,
             account_id=self.id,
             context=context,
@@ -373,7 +367,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
             **context_kwargs,
         )
 
-        await account_routes.update_oauth_account_name(
+        await account_routes_crud.update_oauth_account_name(
             auth=self.auth,
             account_id=self.id,
             account_name=account_name,
@@ -417,7 +411,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
             **context_kwargs,
         )
 
-        await account_routes.update_oauth_account_config(
+        await account_routes_config.update_oauth_account_config(
             auth=self.auth,
             account_id=self.id,
             config_body=oauth_config.to_dict() or self.Config.to_dict(),
@@ -461,7 +455,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
             AccountSharing_Error: If the sharing request fails
 
         Example:
-            >>> from domolibrary.routes.account import AccountAccess
+            >>> from domolibrary.routes.account.access import AccountAccess
             >>> account = await DomoAccount_OAuth.get_by_id(auth=auth, account_id=123)
             >>> await account.share(
             ...     user_id=456,
@@ -494,7 +488,7 @@ class DomoAccount_OAuth(DomoAccount_Default):
             group_id=group_id,
         )
 
-        res = await account_routes.share_oauth_account(
+        res = await account_routes_access.share_oauth_account(
             auth=self.auth,
             account_id=self.id,
             share_payload=share_payload,

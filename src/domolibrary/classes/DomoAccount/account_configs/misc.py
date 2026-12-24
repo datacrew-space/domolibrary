@@ -14,8 +14,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..config import register_account_config
 from ._base import DomoAccount_Config
+from ._registry import register_account_config
 
 __all__ = [
     "DomoAccount_Config_Bls",

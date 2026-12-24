@@ -8,6 +8,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+from domolibrary.base.exceptions import DomoError
+
 # Add the tests/classes directory to the path so we can import the test modules
 sys.path.insert(0, str(Path(__file__).parent / "classes"))
 
@@ -52,7 +54,7 @@ async def run_test_module(file_name: str, file_path: Path):
     except AttributeError as e:
         print(f"❌ Module error in {file_name}: {e}")
         raise
-    except Exception as e:
+    except (DomoError, AssertionError, ImportError) as e:
         print(f"❌ {file_name} tests failed: {e}")
         import traceback
 
@@ -109,7 +111,7 @@ async def main(test_pattern: str | None = None, test_dir="./tests/classes"):
             await run_test_module(test_name, test_path)
             results[test_name] = "✅ PASSED"
             print(f"✅ {test_name} test suite completed successfully!")
-        except Exception as e:
+        except (DomoError, AssertionError, ImportError) as e:
             results[test_name] = f"❌ FAILED: {e}"
             print(f"❌ {test_name} test suite failed: {e}")
 

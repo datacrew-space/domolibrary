@@ -10,16 +10,17 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
-import domolibrary.routes.dataset as dataset_routes
 import pytest
-from domolibrary.classes.DomoDataset import (
-    DataModelTemplate,
-    DomoDataset,
-    DomoDatasetView,
-    DomoSemanticModel,
-)
+
+import domolibrary.routes.dataset as dataset_routes
+from domolibrary.classes.DomoDataset.core import DomoDataset
+from domolibrary.classes.DomoDataset.data_model_definition import DataModelTemplate
+from domolibrary.classes.DomoDataset.semantic_model import DomoSemanticModel
+from domolibrary.classes.DomoDataset.view import DomoDatasetView
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes.datacenter import generate_semantic_model_search_body
+from domolibrary.routes.datacenter.core import generate_semantic_model_search_body
+from domolibrary.routes.dataset import core as dataset_routes_core
+from domolibrary.routes.dataset import dataset_views as dataset_routes_dataset_views
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -181,7 +182,9 @@ class TestUpdateDelegation:
             captured.update(kwargs)
             return ResponseGetData(status=200, response={}, is_success=True)
 
-        monkeypatch.setattr(dataset_routes, "update_view", fake_update_view)
+        monkeypatch.setattr(
+            dataset_routes_dataset_views, "update_view", fake_update_view
+        )
 
         view = DomoDatasetView.from_dict(
             auth=_auth(), obj=_load("dataset_view_meta.json")
@@ -202,7 +205,9 @@ class TestUpdateDelegation:
             captured.update(kwargs)
             return ResponseGetData(status=200, response={}, is_success=True)
 
-        monkeypatch.setattr(dataset_routes, "update_view", fake_update_view)
+        monkeypatch.setattr(
+            dataset_routes_dataset_views, "update_view", fake_update_view
+        )
 
         view = DomoDatasetView.from_dict(
             auth=_auth(), obj=_load("dataset_view_meta.json")
@@ -229,7 +234,7 @@ class TestUpdateDelegation:
             return ResponseGetData(status=200, response={}, is_success=True)
 
         monkeypatch.setattr(
-            dataset_routes, "update_dataset_properties", fake_update_props
+            dataset_routes_core, "update_dataset_properties", fake_update_props
         )
 
         ds = DomoDataset.from_dict(auth=_auth(), obj=_load("dataset_view_meta.json"))
@@ -242,7 +247,7 @@ class TestUpdateDelegation:
 
     @pytest.mark.asyncio
     async def test_datasets_get_by_ids_returns_typed(self, monkeypatch):
-        from domolibrary.classes.DomoDataset import DomoDatasets
+        from domolibrary.classes.DomoDataset.manager import DomoDatasets
 
         async def fake_bulk(**kwargs):
             return ResponseGetData(
@@ -254,7 +259,7 @@ class TestUpdateDelegation:
                 is_success=True,
             )
 
-        monkeypatch.setattr(dataset_routes, "get_datasets_by_ids", fake_bulk)
+        monkeypatch.setattr(dataset_routes_core, "get_datasets_by_ids", fake_bulk)
 
         items = await DomoDatasets(auth=_auth()).get_by_ids(["a", "b"])
         kinds = sorted(type(i).__name__ for i in items)
@@ -269,7 +274,9 @@ class TestUpdateDelegation:
             captured.update(kwargs)
             return ResponseGetData(status=200, response={}, is_success=True)
 
-        monkeypatch.setattr(dataset_routes, "update_semantic_model", fake_update_sm)
+        monkeypatch.setattr(
+            dataset_routes_dataset_views, "update_semantic_model", fake_update_sm
+        )
 
         model = DomoSemanticModel.from_dict(
             auth=_auth(), obj=_load("data_model_meta.json")

@@ -26,10 +26,11 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.base import DomoBase, DomoEnumMixin
 from ...base.entities import DomoEntity
 from ...client.context import RouteContext
+from ...routes import group as group_routes
 
 
 class EntityType(DomoEnumMixin, Enum):
@@ -340,16 +341,6 @@ class DomoRelationshipManager:
 
         return None
 
-    async def get_entity_relationships(
-        self,
-        entity_id: str,
-        entity_type: EntityType,
-        relationship_types: list[RelationshipType] | None = None,
-    ) -> list[Relationship]:
-        """Get all relationships for an entity across all objects."""
-        # This would query relationships across all object types
-        # Implementation depends on available APIs and indexing
-
 
 # Concrete implementations for specific object types
 
@@ -393,8 +384,6 @@ class DomoMembershipRelationshipController(DomoRelationshipController):
         **context_kwargs,
     ) -> list[Relationship]:
         """Get direct membership relationships for the group."""
-        from ...routes import group as group_routes
-
         context = RouteContext.build_context(context=context, **context_kwargs)
 
         # Get owners and members

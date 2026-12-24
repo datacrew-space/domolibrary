@@ -3,11 +3,10 @@
 __all__ = ["share_domo_account_with_domo_group"]
 
 
-from ..auth import DomoAuth
-from ..classes import (
-    DomoAccount as dmacc,
-)
+from ..auth.base import DomoAuth
+from ..classes.DomoAccount import core as dmacc_core
 from ..classes.DomoGroup import core as dmdg
+from ..routes.group import SearchGroups_Error
 
 
 async def share_domo_account_with_domo_group(
@@ -31,7 +30,7 @@ async def share_domo_account_with_domo_group(
             domo_group for domo_group in domo_groups if domo_group.name == group_name
         )
 
-    except dmdg.SearchGroups_Error:
+    except SearchGroups_Error:
         is_upsert_group = True
 
     if is_upsert_group:
@@ -47,7 +46,7 @@ async def share_domo_account_with_domo_group(
             is_search_system_accounts=is_search_system_accounts,
         )
 
-    domo_accounts = await dmacc.DomoAccounts.get_accounts(
+    domo_accounts = await dmacc_core.DomoAccounts.get_accounts(
         auth=auth, account_name=account_name
     )
 

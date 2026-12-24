@@ -14,13 +14,15 @@ import inspect
 import pkgutil
 from unittest.mock import MagicMock
 
+import pytest
+
 import domolibrary.auth as dmda
 import domolibrary.classes as dmcl
-import pytest
+from domolibrary.auth import token as dmda_token
 from domolibrary.base.entities import DomoEntity
-from domolibrary.classes.DomoAccount.core import DomoAccount
 from domolibrary.classes.DomoAccount.account_default import DomoAccount_Default
 from domolibrary.classes.DomoAccount.account_oauth import DomoAccount_OAuth
+from domolibrary.classes.DomoAccount.core import DomoAccount
 from domolibrary.classes.DomoBeastMode.core import DomoBeastMode
 
 
@@ -67,7 +69,9 @@ GENERIC_EQ = [c for c in ENTITY_CLASSES if c not in CUSTOM_EQ]
 
 @pytest.fixture
 def auth():
-    return dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+    return dmda_token.DomoTokenAuth(
+        domo_instance="test-instance", domo_access_token="t"
+    )
 
 
 def _dummy(annotation: object) -> object:
@@ -145,8 +149,8 @@ def test_custom_equality_has_a_consistent_hash(cls, auth):
 
 @pytest.mark.parametrize("cls", [DomoAccount_Default, DomoAccount, DomoAccount_OAuth])
 def test_account_equality_includes_the_instance(cls):
-    here = dmda.DomoTokenAuth(domo_instance="here", domo_access_token="t")
-    there = dmda.DomoTokenAuth(domo_instance="there", domo_access_token="t")
+    here = dmda_token.DomoTokenAuth(domo_instance="here", domo_access_token="t")
+    there = dmda_token.DomoTokenAuth(domo_instance="there", domo_access_token="t")
 
     assert _build(cls, here, "1") == _build(cls, here, "1")
     assert _build(cls, here, "1") != _build(cls, there, "1")

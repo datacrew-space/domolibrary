@@ -12,9 +12,11 @@ network is required.
 
 import asyncio
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.cached_transport import CachedAsyncHTTPTransport
 from domolibrary.client.context import RouteContext
@@ -35,8 +37,8 @@ def _mock_client() -> httpx.AsyncClient:
     return client
 
 
-def _auth() -> dmda.DomoTokenAuth:
-    return dmda.DomoTokenAuth(domo_access_token="tok", domo_instance="test")
+def _auth() -> dmda_token.DomoTokenAuth:
+    return dmda_token.DomoTokenAuth(domo_access_token="tok", domo_instance="test")
 
 
 # --- axis defaults --------------------------------------------------------

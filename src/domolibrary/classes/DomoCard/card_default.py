@@ -4,14 +4,10 @@ from __future__ import annotations
 
 __all__ = [
     "Card_DownloadSourceCodeError",
-    "DomoCardAccessController",
-    "DomoCard_BeastModesManager",
-    "DomoCard_DatasetsManager",
     "DomoCard_Default",
-    "DomoCard_OwnerManager",
-    "DomoCard_PageManager",
 ]
 
+import asyncio
 import json
 import os
 from collections.abc import Callable
@@ -21,27 +17,35 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
+from ...auth.base import DomoAuth
 from ...base.entities import DomoEntity_w_Lineage
-from ...base.exceptions import ClassError, DomoError
+from ...base.exceptions import ClassError
 from ...client.context import RouteContext
 from ...routes import card as card_routes
+from ...routes.datacenter import core as datacenter_routes_core
 from ...utils import files as dmfi
-from ...utils.logging import (
-    DomoEntityObjectProcessor,
-    LogDecoratorConfig,
-    log_call,
-)
+from ...utils.logging.colored_logger import LogDecoratorConfig, log_call
+from ...utils.logging.processors import DomoEntityObjectProcessor
 from ..DomoAppDb import AppDbCollections
 from ..DomoGroup.core import DomoGroup
 from ..DomoUser import DomoUser
-from ..subentity.lineage import DomoLineage
+from ..subentity.lineage.base import DomoLineage
+from ..subentity.lineage.federation_context import FederationContext
+from ..subentity.lineage.links import (
+    DomoLineageLink_Card,
+    DomoLineageLink_Dataset,
+    DomoLineageLink_Page,
+)
+from . import lineage
 from .access_controller import DomoCardAccessController
 from .manager_beastmodes import DomoCard_BeastModesManager
-from .manager_definition import DomoCard_DefinitionManager
 from .manager_dataset import DomoCard_DatasetsManager
+from .manager_definition import DomoCard_DefinitionManager
 from .manager_owner import DomoCard_OwnerManager
 from .manager_page import DomoCard_PageManager
+
+# Imported only to register its classes, so no name is kept here.
+del lineage
 
 
 @dataclass
@@ -76,13 +80,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
     certification: dict | None = None
     _init_owners: InitVar[list[Any] | None] = None
     pages: list[Any] = field(default_factory=list, repr=False)
-
-    @property
-    def datasets(self) -> list[Any]:  # DomoDataset
-        """Legacy property access - prefer using Datasets.get() for async operations"""
-        # This property can't be async, so it returns empty list if not already fetched
-        # Users should call await card.Datasets.get() to populate datasets
-        return []
 
     @property
     def name(self) -> str:
@@ -336,43 +333,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
                 card.raw.setdefault("metadata", {}).update(metadata)
 
     @classmethod
-    async def _check_if_published(
-        cls,
-        auth: DomoAuth,
-        card_id: str,
-        session: httpx.AsyncClient | None = None,
-        debug_api: bool = False,
-    ) -> bool:
-        """Check if a card is part of a publish/subscribe relationship.
-
-        Simplified approach: If the instance has subscriptions and the card is federated,
-        it's likely published. Detailed content checking is expensive and error-prone.
-
-        Args:
-            auth: Authentication object
-            card_id: Card ID to check
-            session: Optional HTTP session
-            debug_api: Enable debug logging
-
-        Returns:
-            True if card is likely published (instance has subscriptions), False otherwise
-        """
-        from ...classes.DomoEverywhere import DomoEverywhere
-
-        try:
-            # Get all subscriptions for this instance
-            domo_everywhere = DomoEverywhere(auth=auth)
-            await domo_everywhere.get_subscriptions()
-
-            # If this instance has any subscriptions, federated cards are likely published
-            # More detailed checking requires publication entity matching which is expensive
-            return len(domo_everywhere.subscriptions) > 0
-
-        except (DomoError, httpx.HTTPError, RuntimeError, ValueError):
-            # If check fails completely, default to not published
-            return False
-
-    @classmethod
     @log_call(
         level_name="entity",
         config=LogDecoratorConfig(result_processor=DomoEntityObjectProcessor()),
@@ -466,12 +426,12 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             and (parent_auth_retrieval_fn or parent_auth)
         ):
             # Create a retrieval function from parent_auth if only parent_auth was provided
+            def parent_auth_for(_domain, **_kwargs):
+                return parent_auth
+
             effective_retrieval_fn = parent_auth_retrieval_fn
             if not effective_retrieval_fn and parent_auth:
-                effective_retrieval_fn = lambda _domain: parent_auth  # noqa: E731
-
-            # Local import to avoid circular dependency
-            from ..subentity.lineage.federation_context import FederationContext
+                effective_retrieval_fn = parent_auth_for
 
             probe = FederationContext.from_entity_id(
                 auth=auth,
@@ -508,10 +468,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             )
 
         if domo_card.Lineage and (resolve_pages or resolve_datasources):
-            from ..DomoDataset.lineage import DomoLineageLink_Dataset
-            from ..DomoPage.lineage import DomoLineageLink_Page
-            from .lineage import DomoLineageLink_Card
-
             card_link = DomoLineageLink_Card(
                 auth=domo_card.auth,
                 id=str(domo_card.id),
@@ -685,8 +641,6 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         context: RouteContext | None = None,
         **context_kwargs,
     ):
-        from ...routes import datacenter as datacenter_routes
-
         context = RouteContext.build_context(
             session=session,
             debug_api=debug_api,
@@ -701,10 +655,10 @@ class DomoCard_Default(DomoEntity_w_Lineage):
         if domo_users:
             domo_users = domo_users if isinstance(domo_users, list) else [domo_users]
 
-        res = await datacenter_routes.share_resource(
+        res = await datacenter_routes_core.share_resource(
             auth=auth or self.auth,
             resource_ids=[self.id],
-            resource_type=datacenter_routes.ShareResource_Enum.CARD,
+            resource_type=datacenter_routes_core.ShareResource_Enum.CARD,
             group_ids=[group.id for group in domo_groups] if domo_groups else None,
             user_ids=[user.id for user in domo_users] if domo_users else None,
             message=message,
@@ -807,9 +761,8 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             )
             dmfi.upsert_folder(download_path)
 
-            with open(download_path, "w+", encoding="utf-8") as f:
-                f.write(json.dumps(doc.content))
-                return doc
+            await asyncio.to_thread(_write_text, download_path, json.dumps(doc.content))
+            return doc
 
         ddx_type = next(iter(doc.content))
 
@@ -828,10 +781,14 @@ class DomoCard_Default(DomoEntity_w_Lineage):
             )
             dmfi.upsert_folder(download_path)
 
-            with open(download_path, "w+", encoding="utf-8") as f:
-                f.write(value)
+            await asyncio.to_thread(_write_text, download_path, value)
 
         return doc
+
+
+def _write_text(path: str, text: str) -> None:
+    with open(path, "w+", encoding="utf-8") as f:
+        f.write(text)
 
 
 @dataclass

@@ -1,7 +1,10 @@
 """Comprehensive test of DomoCard module structure"""
 
-import domolibrary.classes.DomoCard as dmdc
 import domolibrary.auth as dmda
+import domolibrary.classes.DomoCard as dmdc
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoCard import card_default as dmdc_card_default
+from domolibrary.classes.DomoCard import core as dmdc_core
 
 
 def test_module_structure():
@@ -11,18 +14,18 @@ def test_module_structure():
     print("TEST: Module Structure")
     print("=" * 80)
 
-    # Check __all__ exports
-    expected = [
-        "DomoCard",
-        "DomoCard_Default",
-        "DomoCard_DatasetsManager",
-        "Card_DownloadSourceCodeError",
-    ]
+    # Each name is defined in one module; the package itself re-exports nothing.
+    expected = {
+        "DomoCard": dmdc_core,
+        "DomoCard_Default": dmdc_card_default,
+        "DomoCard_DatasetsManager": dmdc_card_default,
+        "Card_DownloadSourceCodeError": dmdc_card_default,
+    }
 
-    for name in expected:
-        assert name in dmdc.__all__, f"{name} should be in __all__"
-        assert hasattr(dmdc, name), f"{name} should be accessible"
-        print(f"✓ {name} exported and accessible")
+    for name, module in expected.items():
+        assert hasattr(module, name), f"{name} should be defined in {module.__name__}"
+        assert not hasattr(dmdc, name), f"{name} must not be re-exported by the package"
+        print(f"✓ {name} defined in {module.__name__}")
 
     print("\n" + "=" * 80)
     print("✓ All module structure tests passed!")
@@ -37,7 +40,7 @@ async def test_backwards_compatibility():
     print("=" * 80)
 
     # Create mock auth
-    mock_auth = dmda.DomoTokenAuth(
+    mock_auth = dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 
@@ -48,17 +51,15 @@ async def test_backwards_compatibility():
         "type": "kpi",
     }
 
-    card = dmdc.DomoCard.from_dict(auth=mock_auth, obj=card_data)  # Not async
+    card = dmdc_core.DomoCard.from_dict(auth=mock_auth, obj=card_data)  # Not async
     assert card.id == "card-123"
     assert card.title == "Test Card"
     print("✓ DomoCard.from_dict() works")
 
     # Test 2: Can import specific classes
-    from domolibrary.classes.DomoCard import (
-        DomoCard,
-        DomoCard_DatasetsManager,
-        DomoCard_Default,
-    )
+    from domolibrary.classes.DomoCard.card_default import DomoCard_Default
+    from domolibrary.classes.DomoCard.core import DomoCard
+    from domolibrary.classes.DomoCard.manager_dataset import DomoCard_DatasetsManager
 
     assert DomoCard is not None
     assert DomoCard_Default is not None
@@ -66,7 +67,7 @@ async def test_backwards_compatibility():
     print("✓ Specific class imports work")
 
     # Test 3: DomoCard_DatasetsManager still works
-    card_with_datasets = dmdc.DomoCard_Default(
+    card_with_datasets = dmdc_card_default.DomoCard_Default(
         id="card-456",
         auth=mock_auth,
         raw={},
@@ -121,18 +122,19 @@ def test_class_locations():
 
     # card_default.py classes
     assert (
-        dmdc.DomoCard_Default.__module__ == "domolibrary.classes.DomoCard.card_default"
+        dmdc_card_default.DomoCard_Default.__module__
+        == "domolibrary.classes.DomoCard.card_default"
     )
     print("✓ DomoCard_Default in card_default.py")
 
     assert (
-        dmdc.DomoCard_DatasetsManager.__module__
+        dmdc_card_default.DomoCard_DatasetsManager.__module__
         == "domolibrary.classes.DomoCard.manager_dataset"
     )
     print("✓ DomoCard_DatasetsManager in manager_dataset.py")
 
     # core.py classes
-    assert dmdc.DomoCard.__module__ == "domolibrary.classes.DomoCard.core"
+    assert dmdc_core.DomoCard.__module__ == "domolibrary.classes.DomoCard.core"
     print("✓ DomoCard in core.py")
 
     print("\n" + "=" * 80)

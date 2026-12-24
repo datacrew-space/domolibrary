@@ -9,13 +9,14 @@ from __future__ import annotations
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoDataset.dataset_default import DomoDataset_Default
 from domolibrary.classes.DomoDataset.manager_formulas import DomoDataset_FormulasManager
 
 
 @pytest.fixture
 def mock_auth():
-    return dmda.DomoTokenAuth(
+    return dmda_token.DomoTokenAuth(
         domo_instance="test-instance",
         domo_access_token="test-token",
     )

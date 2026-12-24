@@ -12,12 +12,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ....base.base import DomoBase
-from ....routes.dataset.stream import Stream_CRUD_Error, Stream_GET_Error
 
 __all__ = [
     "StreamConfig_Base",
-    "Stream_CRUD_Error",
-    "Stream_GET_Error",
     "register_stream_config",
 ]
 

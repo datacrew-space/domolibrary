@@ -55,7 +55,6 @@ __all__ = [
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-
 # ---------------------------------------------------------------------------
 # Registry and decorator (mirrors kpi_builder)
 # ---------------------------------------------------------------------------

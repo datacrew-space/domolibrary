@@ -7,19 +7,19 @@ with route functions according to domolibrary design patterns.
 
 import os
 
+import pytest
+from dotenv import load_dotenv
+
 import domolibrary.auth as dmda
 import domolibrary.routes.account as account_routes
-import pytest
-from domolibrary.classes.DomoAccount import (
-    DomoAccount,
-    DomoAccounts,
-)
-from dotenv import load_dotenv
+from domolibrary.auth import token as dmda_token
+from domolibrary.classes.DomoAccount.core import DomoAccount, DomoAccounts
+from domolibrary.routes.account import core as account_routes_core
 
 load_dotenv()
 
 # Setup authentication for tests
-token_auth = dmda.DomoTokenAuth(
+token_auth = dmda_token.DomoTokenAuth(
     domo_instance=os.environ.get("DOMO_INSTANCE", ""),
     domo_access_token=os.environ.get("DOMO_ACCESS_TOKEN", ""),
 )
@@ -35,7 +35,7 @@ async def test_cell_0() -> str:
         pytest.skip("DOMO_INSTANCE not configured")
 
     # Get first few accounts to validate API connection
-    res = await account_routes.get_accounts(
+    res = await account_routes_core.get_accounts(
         auth=token_auth,
         debug_api=False,
         return_raw=True,

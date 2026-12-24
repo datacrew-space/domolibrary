@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.classes.DomoInstanceConfig.brandkit import ColorPalette, DomoBrandKit
 from domolibrary.client.response import ResponseGetData
 from domolibrary.routes import brandkit as brandkit_routes
@@ -26,8 +27,8 @@ def _palette_payload(palette_id: str, name: str) -> dict:
 
 
 @pytest.fixture
-def auth() -> dmda.DomoTokenAuth:
-    return dmda.DomoTokenAuth(
+def auth() -> dmda_token.DomoTokenAuth:
+    return dmda_token.DomoTokenAuth(
         domo_instance="test-instance", domo_access_token="test-token"
     )
 

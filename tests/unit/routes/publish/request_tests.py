@@ -5,12 +5,15 @@ from __future__ import annotations
 import pytest
 
 import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.client import get_data as gd
 from domolibrary.client.response import ResponseGetData
-from domolibrary.routes.publish import CRUD_Publish_Error, GET_Publish_Error
 from domolibrary.routes.publish._request import publish_request
+from domolibrary.routes.publish.exceptions import CRUD_Publish_Error, GET_Publish_Error
 
-token_auth = dmda.DomoTokenAuth(domo_instance="test-instance", domo_access_token="t")
+token_auth = dmda_token.DomoTokenAuth(
+    domo_instance="test-instance", domo_access_token="t"
+)
 
 
 def _fake(captured: dict, *, is_success=True, status=200):
@@ -36,7 +39,7 @@ async def test_builds_publish_v2_url_and_defaults_to_get(monkeypatch):
     )
     assert "body" not in captured
     assert "params" not in captured
-    assert "timeout" not in captured
+    assert "timeout_seconds" not in captured
 
 
 @pytest.mark.unit
@@ -51,13 +54,13 @@ async def test_forwards_params_body_timeout_and_method(monkeypatch):
         method="POST",
         body={"a": 1},
         params={"limit": 5},
-        timeout=30,
+        timeout_seconds=30,
     )
 
     assert captured["method"] == "POST"
     assert captured["body"] == {"a": 1}
     assert captured["params"] == {"limit": 5}
-    assert captured["timeout"] == 30
+    assert captured["timeout_seconds"] == 30
 
 
 @pytest.mark.unit

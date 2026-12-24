@@ -7,11 +7,13 @@ The HTTP layer is an ``httpx.MockTransport``; log records are captured at
 ``CrewLogger.log``, the one choke point every layer ends at.
 """
 
-import domolibrary.auth as dmda
 import httpx
 import pytest
 from cl import CrewLogger
 from cl.client.enums import LogLevel
+
+import domolibrary.auth as dmda
+from domolibrary.auth import token as dmda_token
 from domolibrary.routes.dataset import query as dataset_query
 from domolibrary.routes.dataset.exceptions import (
     DatasetNotFoundError,
@@ -37,8 +39,8 @@ def _session(status: int, text: str) -> httpx.AsyncClient:
     )
 
 
-def _auth() -> dmda.DomoTokenAuth:
-    return dmda.DomoTokenAuth(domo_access_token="tok", domo_instance="test")
+def _auth() -> dmda_token.DomoTokenAuth:
+    return dmda_token.DomoTokenAuth(domo_access_token="tok", domo_instance="test")
 
 
 def _query(session: httpx.AsyncClient):

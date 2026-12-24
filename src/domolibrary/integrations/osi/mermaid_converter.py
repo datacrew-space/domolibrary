@@ -87,7 +87,7 @@ class OsiMermaidConverter:
     lines with cardinality and join-field labels.
 
     Example:
-        >>> from domolibrary.integrations.osi import OsiMermaidConverter
+        >>> from domolibrary.integrations.osi.mermaid_converter import OsiMermaidConverter
         >>> diagram = OsiMermaidConverter().convert(osi_models, title="DomoStats")
         >>> print(diagram.export_to_markdown())
     """

@@ -1,8 +1,9 @@
 import os
 
 import pytest
-from domolibrary.auth import DomoTokenAuth
-from domolibrary.classes.DomoAppStudio import DomoAppStudio
+
+from domolibrary.auth.token import DomoTokenAuth
+from domolibrary.classes.DomoAppStudio.core import DomoAppStudio
 
 APPSTUDIO_SUBSCRIBER_ID = "804587909"
 

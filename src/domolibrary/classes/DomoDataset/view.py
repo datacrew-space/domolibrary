@@ -5,8 +5,8 @@ from typing import Any, ClassVar
 
 import httpx
 
-from ...auth import DomoAuth
-from ...classes.subentity.lineage import register_lineage_type
+from ...auth.base import DomoAuth
+from ..subentity.lineage.base import register_lineage_type
 from .dataset_default import DomoDataset_Default
 from .manager_view_definition import DomoDatasetView_DefinitionManager
 
@@ -32,29 +32,6 @@ class DomoDatasetView(DomoDataset_Default):
     def __post_init__(self):
         super().__post_init__()
         self.Definition = DomoDatasetView_DefinitionManager.from_parent(parent=self)
-
-    @staticmethod
-    def _is_view(obj: dict[str, Any]) -> bool:
-        """Check if a dataset JSON represents a view (dataset-view).
-
-        Args:
-            obj: Dataset metadata dictionary
-
-        Returns:
-            True if the dataset is a view, False otherwise
-        """
-        display_type = obj.get("displayType", "").lower()
-        data_type = obj.get("dataType", "").lower()
-        provider_type = obj.get("providerType", "").lower()
-
-        return any(
-            "dataset-view" in dt for dt in [display_type, data_type, provider_type]
-        )
-
-    @property
-    def is_view(self) -> bool:
-        """Check if this dataset is a view."""
-        return self._is_view(self.raw) if self.raw else False
 
     async def get_parent_dataset(
         self,
