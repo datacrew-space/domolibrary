@@ -20,6 +20,8 @@ ignore = ["ARG001", "ARG002", "ARG003", "ERA001"]
 "logging.config".msg = "Log through the organisation's logging package, not the standard library."
 "loguru".msg = "Log through the organisation's logging package, not a third-party logger."
 "structlog".msg = "Log through the organisation's logging package, not a third-party logger."
+# Ours, not a base entry: one package wraps cl, and everything else uses that wrapper.
+"cl".msg = "Use domolibrary.utils.logging (get_colored_logger, log_call); only that package wraps cl."
 
 [lint.mccabe]
 max-complexity = 12
@@ -28,3 +30,5 @@ max-complexity = 12
 # Legacy test files; F821 is not ignored (undefined names must be fixed)
 "tests/**/*.py" = ["T20", "TID251", "F401", "B018", "F811", "BLE001", "RET504", "RUF059", "ARG005", "B017", "RUF003", "RUF009", "SIM"]
 "scripts/**/*.py" = ["T20", "TID251", "B", "F811", "SIM", "RET", "C901", "BLE001", "RUF", "PIE"]
+# The one package that wraps cl.
+"src/domolibrary/utils/logging/**/*.py" = ["TID251"]
