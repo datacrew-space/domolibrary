@@ -19,44 +19,26 @@ permissions:
   contents: read
 
 jobs:
-  # Picks the runner for every job below: the self-hosted label in the repository variable CI_RUNS_ON
-  # for accounts listed in CI_TRUSTED_ACTORS, on a same-repository branch of a private repository;
-  # GitHub-hosted ubuntu-latest otherwise. These are the rules of ci-workflows docs/select-runner.md
-  # written as an expression, because the shared selector always starts on a hosted machine, which a
-  # private repository without hosted minutes cannot start.
-  # Never attach self-hosted runners to a public repository: a pull request there can edit this file.
+  # Picks the runner for every job below with the shared selector (ci-workflows docs/select-runner.md):
+  # the label in the repository variable CI_RUNS_ON for accounts in CI_TRUSTED_ACTORS, else GitHub-hosted.
   runner:
-    name: runner / select
-    runs-on: >-
-      ${{ fromJSON(
-        github.event.repository.visibility == 'private'
-        && contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.actor)
-        && contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.triggering_actor)
-        && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-          || (github.event_name == 'pull_request'
-            && contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.event.pull_request.user.login)
-            && github.event.pull_request.head.repo.full_name == github.repository))
-        && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: 5
-    permissions: {}
-    outputs:
-      runs-on: ${{ steps.pick.outputs.runs-on }}
-    steps:
-      - name: Report the runner
-        id: pick
-        env:
-          PICK: ${{ runner.environment == 'self-hosted' && vars.CI_RUNS_ON || '"ubuntu-latest"' }}
-        run: echo "runs-on=$PICK" >> "$GITHUB_OUTPUT"
+    uses: datacrew-space/ci-workflows/.github/workflows/select-runner.yml@07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+    permissions:
+      contents: read
+    with:
+      tooling-ref: 07b94895cbc7edd9a052c419d6f0ca5359b60e0e
+      select-runs-on: ${{ vars.CI_RUNS_ON }}
+      trusted-runs-on: ${{ vars.CI_RUNS_ON }}
+      trusted-actors: ${{ vars.CI_TRUSTED_ACTORS || '[]' }}
 
   python:
     needs: runner
-    uses: datacrew-space/ci-workflows/.github/workflows/python-ci.yml@bf6614864af505d3f3a7f8a61814cca637b3fbb8
+    uses: datacrew-space/ci-workflows/.github/workflows/python-ci.yml@07b94895cbc7edd9a052c419d6f0ca5359b60e0e
     with:
       runs-on: ${{ needs.runner.outputs.runs-on }}
       sync-args: --locked --extra mcp --extra analysis
       pytest-args: tests -m "not integration" -q
-      tooling-ref: bf6614864af505d3f3a7f8a61814cca637b3fbb8
-
+      tooling-ref: 07b94895cbc7edd9a052c419d6f0ca5359b60e0e
 
   # The shared workflow has no build step, so the package build is a local job.
   build:
