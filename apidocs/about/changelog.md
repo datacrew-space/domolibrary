@@ -31,7 +31,7 @@ many APIs that Domo does not document.
   on the routes.
 - Auth classes for access tokens, username and password, OAuth client
   credentials and Jupyter workspaces.
-- Failures raise errors derived from `DomoError`
+- Failed Domo API calls raise errors derived from `DomoError`
   (`domolibrary.base.exceptions`).
 - Lineage tracing across DataSets, dataflows, cards, pages and publications.
 - A local [MCP server](mcp-server.md), in the `mcp` extra.
@@ -1491,3 +1491,14 @@ they were before the change.
 - `classes.subentity.lineage.registry`; import `PublisherResolution` and
   `FederatedLineageAuthRequiredError` from `lineage.base`
 - `DomoLineage.get_publish_lineage()`; use `trace_publish_lineage()`
+
+#### The rewrite from 4.x
+
+A rewrite with breaking changes from 4.x.
+
+- Python 3.13 or newer.
+- New package layout: `domolibrary.auth`, `domolibrary.routes`,
+  `domolibrary.classes`, `domolibrary.integrations`.
+- Module paths, class names and signatures differ from 4.x. There is no
+  compatibility layer.
+- Logging goes through [crew-logger](https://github.com/datacrew-space/crew-logger).
