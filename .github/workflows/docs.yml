@@ -1,0 +1,87 @@
+# Builds the documentation site and publishes it to https://domolibrary.datacrew.space
+# (Cloudflare Pages project `domolibrary-docs`).
+#
+# It runs when a release is published, so the site describes the version people install from PyPI, or by
+# hand from `main` or a tag, for a docs fix between releases. It never runs on pull requests, so no fork
+# code reaches it. The build job runs the documentation tools and holds no credentials.
+#
+# The Cloudflare token comes from Infisical at run time. It must be a token of its own that can edit
+# Cloudflare Pages and nothing else.
+#
+# Runner: runs started by accounts in the repository variable CI_TRUSTED_ACTORS use the runner in
+# CI_RUNS_ON; every other run uses GitHub-hosted ubuntu-latest. The shared selector is not used because
+# it does not accept `release` events.
+name: Docs
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# One deployment at a time, and one in progress is never cancelled.
+concurrency:
+  group: docs
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    if: ${{ github.ref == 'refs/heads/main' || github.ref_type == 'tag' }}
+    runs-on: >-
+      ${{ fromJSON(
+        contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.actor)
+        && contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.triggering_actor)
+        && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked --group docs --extra mcp --extra analysis
+      - run: uv run --no-sync mkdocs build --clean
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: site
+          path: site/
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: >-
+      ${{ fromJSON(
+        contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.actor)
+        && contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.triggering_actor)
+        && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      # A new directory per run: a self-hosted runner can keep files from an earlier one.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site
+          path: site-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Fetch the Cloudflare token and account id from Infisical
+        uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+        with:
+          method: universal
+          client-id: ${{ secrets.INFISICAL_CLIENT_ID }}
+          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          domain: ${{ vars.INFISICAL_DOMAIN }}
+          project-slug: ${{ vars.INFISICAL_PROJECT_SLUG }}
+          env-slug: prod
+          secret-path: /datacrew-space/domolibrary
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ env.CLOUDFLARE_PAGES_TOKEN }}
+          accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: npm
+          command: pages deploy site-${{ github.run_id }}-${{ github.run_attempt }} --project-name=domolibrary-docs --branch=main
