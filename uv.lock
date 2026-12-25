@@ -383,12 +383,16 @@ wheels = [
 
 [[package]]
 name = "crew-logger"
-version = "1.7.0"
-source = { git = "https://github.com/datacrew-space/crew-logger?rev=71e9825ba7bb48764c68df2972069a667c089394#71e9825ba7bb48764c68df2972069a667c089394" }
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
     { name = "requests" },
     { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/1d/2d/8a3d0449bcfacd0d12522ea001757a9cbde9405f55be27fe56a4e3fe459b/crew_logger-2.0.0.tar.gz", hash = "sha256:c823a783357e369dcb540e4c9213d7b609002a908867796fe2dfb6e1641574aa", size = 76942, upload-time = "2026-12-25T16:02:14.157Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/78/9e/e8dbc78e57cb0eb28ff45e1bd53e47d5eb4190e27ef74ded4df55cc3e91b/crew_logger-2.0.0-py3-none-any.whl", hash = "sha256:b8d19dc1834adfe4ca0ab1ff5d29d326ba250bf9418cf72aad073960821373f2", size = 83815, upload-time = "2026-12-25T16:02:12.978Z" },
 ]
 
 [[package]]
@@ -552,7 +556,7 @@ docs = [
 requires-dist = [
     { name = "aenum" },
     { name = "beautifulsoup4" },
-    { name = "crew-logger", git = "https://github.com/datacrew-space/crew-logger?rev=71e9825ba7bb48764c68df2972069a667c089394" },
+    { name = "crew-logger", specifier = ">=2.0.0" },
     { name = "fastmcp", marker = "extra == 'mcp'", specifier = ">=3.0.0" },
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "ipython" },

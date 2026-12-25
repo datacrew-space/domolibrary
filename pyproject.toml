@@ -21,7 +21,7 @@ dependencies = [
     "pandas",
     "numpy",
     "httpx>=0.27.0",
-    "crew-logger>=1.7.0",
+    "crew-logger>=2.0.0",
     "requests",
     "orjson",
     "python-dotenv",
@@ -61,10 +61,6 @@ include = ["domolibrary*"]
 
 [tool.setuptools.package-data]
 "domolibrary.classes.DomoDataflow.action" = ["*.yaml"]
-
-[tool.uv.sources]
-# Remove this source once crew-logger is on PyPI.
-crew-logger = { git = "https://github.com/datacrew-space/crew-logger", rev = "71e9825ba7bb48764c68df2972069a667c089394" }  # pragma: allowlist secret
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
