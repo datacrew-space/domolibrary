@@ -1,7 +1,7 @@
 """
 Colored logger wrapper that automatically applies colors to log levels.
 
-This module provides a ColoredLogger class that wraps cl and automatically
+This module provides a ColoredLogger class that wraps crew_logger and automatically
 applies appropriate colors to different log levels for better visual distinction
 in console output.
 
@@ -68,8 +68,8 @@ async def my_route_function(auth, **kwargs):
 - CRITICAL (50) - Most severe only
 
 **Important Notes**:
-- ALWAYS import from `domolibrary.utils.logging`, NEVER from cl directly
-- NEVER import `cl` in domolibrary code
+- ALWAYS import from `domolibrary.utils.logging`, NEVER from crew_logger directly
+- NEVER import `crew_logger` in domolibrary code
 - Logger methods are async: use `await logger.info()`, not `logger.info()`
 - Use `set_domolibrary_logger()` at script entry points for global configuration
 - Use `get_colored_logger()` within modules for local logger instances
@@ -85,7 +85,7 @@ from dataclasses import dataclass
 from functools import wraps
 from typing import Any
 
-from cl import (
+from crew_logger import (
     ConsoleLogConfig,
     CrewLogger,
     DatadogLogConfig,
@@ -93,13 +93,13 @@ from cl import (
     get_logger,
     set_global_logger,
 )
-from cl.client.enums import LogLevel
-from cl.configs.multi_handler import HandlerConfig
-from cl.decorators import log_function_call
+from crew_logger.client.enums import LogLevel
+from crew_logger.configs.multi_handler import HandlerConfig
+from crew_logger.decorators import log_function_call
 
 from .expected_status import is_expected_status, status_of_log_context
 
-# Backwards-compatibility alias (cl renamed Logger → CrewLogger in 1.3.0)
+# Backwards-compatibility alias (crew_logger renamed Logger → CrewLogger in 1.3.0)
 Logger = CrewLogger
 
 
@@ -139,7 +139,7 @@ def _console_config(level: LogLevel) -> ConsoleLogConfig:
 
     Every place domolibrary builds a console handler goes through here, so the
     stream choice and the requested level agree on every construction path.
-    cl's console handler ``print``s to stdout; with the variable set the same
+    crew_logger's console handler ``print``s to stdout; with the variable set the same
     text lines go to stderr or a file instead.
     """
     destination = _log_stream_destination()
@@ -150,7 +150,7 @@ def _console_config(level: LogLevel) -> ConsoleLogConfig:
     )
 
 
-# Set once domolibrary has installed the DOMOLIBRARY_LOG_STREAM logger as cl's global.
+# Set once domolibrary has installed the DOMOLIBRARY_LOG_STREAM logger as crew_logger's global.
 _stream_logger_installed = False
 
 
@@ -158,7 +158,7 @@ def _install_stream_logger(app_name: str) -> None:
     """Install a stream-configured global logger the first time one is needed.
 
     With ``DOMOLIBRARY_LOG_STREAM`` set, domolibrary owns the default global logger:
-    it is installed once, before cl's stdout default can be created. A host app
+    it is installed once, before crew_logger's stdout default can be created. A host app
     that wants its own logger calls ``set_global_logger`` afterwards.
     """
     global _stream_logger_installed
@@ -171,12 +171,12 @@ def _install_stream_logger(app_name: str) -> None:
 
 
 def _get_global_logger(app_name: str = "domolibrary") -> CrewLogger:
-    """Return the current global cl instance.
+    """Return the current global crew_logger instance.
 
-    Uses cl's public ``get_logger`` API, which returns the existing
+    Uses crew_logger's public ``get_logger`` API, which returns the existing
     global logger or initializes a default one when needed.
     """
-    # A bad DOMOLIBRARY_LOG_STREAM raises here. cl itself skips a handler it
+    # A bad DOMOLIBRARY_LOG_STREAM raises here. crew_logger itself skips a handler it
     # cannot open (for example an unwritable /logs) and says so on stderr.
     _install_stream_logger(app_name)
     return get_logger(app_name=app_name)
@@ -276,11 +276,20 @@ class _ExpectedStatusLogger:
 
     async def log(self, level: Any, message: str, **context: Any) -> bool:
         """Forward to the wrapped logger, demoting an expected-status ERROR to DEBUG."""
+        level = self._demote(level, context)
+        return await self._inner.log(level, message, **context)
+
+    def log_sync(self, level: Any, message: str, **context: Any) -> None:
+        """Sync counterpart of `log`; ``log_call`` uses it for sync functions."""
+        self._inner.log_sync(self._demote(level, context), message, **context)
+
+    @staticmethod
+    def _demote(level: Any, context: dict[str, Any]) -> Any:
         if level == LogLevel.ERROR and is_expected_status(
             status_of_log_context(context)
         ):
-            level = LogLevel.DEBUG
-        return await self._inner.log(level, message, **context)
+            return LogLevel.DEBUG
+        return level
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
@@ -290,7 +299,8 @@ def _expected_status_logger() -> _ExpectedStatusLogger:
     return _ExpectedStatusLogger(_get_global_logger())
 
 
-# Compatibility shim for LogDecoratorConfig (not available in current cl version)
+# domolibrary's own two-field LogDecoratorConfig. crew_logger has a fuller class
+# of the same name; this one is what domolibrary's public API exposes.
 @dataclass
 class LogDecoratorConfig:
     """Compatibility shim for LogDecoratorConfig."""
@@ -309,7 +319,7 @@ def log_call(  # noqa: C901
     **kwargs: Any,
 ) -> Callable:
     """
-    log_call decorator wrapping cl's log_function_call.
+    log_call decorator wrapping crew_logger's log_function_call.
 
     Maps the parameters to the log_function_call API.
     Also filters out 'logger' parameter that log_function_call injects.
@@ -552,7 +562,7 @@ class ColoredLogger(CrewLogger):
     """
     Logger that automatically colorizes messages by log level.
 
-    This class wraps cl's Logger and adds automatic coloring and
+    This class wraps crew_logger's CrewLogger and adds automatic coloring and
     level filtering. It's the standard logger for all domolibrary code.
 
     Default colors:
@@ -580,7 +590,7 @@ class ColoredLogger(CrewLogger):
 
     Note:
         - All log methods are ASYNC - must use `await`
-        - Level filtering happens at this layer before passing to cl
+        - Level filtering happens at this layer before passing to crew_logger
         - Use `set_domolibrary_logger()` for global configuration
         - Use `get_colored_logger()` for module-level instances
     """
@@ -609,7 +619,7 @@ class ColoredLogger(CrewLogger):
         Initialize colored logger wrapper.
 
         Args:
-            base_logger: The underlying cl Logger instance
+            base_logger: The underlying crew_logger CrewLogger instance
             debug_color: Color for debug messages (default: cyan)
             info_color: Color for info messages (default: green)
             warning_color: Color for warning messages (default: yellow)
@@ -729,7 +739,7 @@ class ColoredLogger(CrewLogger):
         )
 
     async def log(self, level: Any, message: str, **context: Any) -> bool:
-        """Log with automatic coloring for cl log() usage."""
+        """Log with automatic coloring for crew_logger log() usage."""
 
         if isinstance(level, LogLevel):
             level_name = level.name
@@ -757,7 +767,7 @@ class ColoredLogger(CrewLogger):
         return await self._logger.log(level=level_enum, message=colored_msg, **context)
 
     # Sync variants. Use these from non-async code; async code uses `await logger.x(...)`.
-    # They delegate to the `cl` logger's `*_sync` methods and apply
+    # They delegate to the `crew_logger` logger's `*_sync` methods and apply
     # the same level filtering and coloring as the coroutine methods. They return None.
     def _log_sync(
         self, level_name: str, message: str, color: str, **context: Any
@@ -807,18 +817,24 @@ class ColoredLogger(CrewLogger):
         self._log_sync("CRITICAL", message, color or self.critical_color, **context)
 
     def log_sync(self, level: Any, message: str, **context: Any) -> None:
-        """Sync counterpart of `log`."""
+        """Sync counterpart of `log`.
+
+        Keywords go to crew_logger unchanged, including ``color`` and
+        ``level_name``, which its ``log_call`` passes for sync functions.
+        """
         name = getattr(level, "name", str(level)).upper()
+        if name not in self._LEVEL_HIERARCHY:
+            name = "INFO"
+        if not self._should_log(name, message):
+            return
         color = {
             "DEBUG": self.debug_color,
             "INFO": self.info_color,
             "WARNING": self.warning_color,
             "ERROR": self.error_color,
             "CRITICAL": self.critical_color,
-        }.get(name, self.info_color)
-        self._log_sync(
-            name if name in self._LEVEL_HIERARCHY else "INFO", message, color, **context
-        )
+        }[name]
+        self._logger.log_sync(LogLevel[name], colorize(message, color), **context)
 
     # Delegate all other methods to the underlying logger
     def __getattr__(self, name):
@@ -903,7 +919,7 @@ def get_colored_logger(  # noqa: C901
         exclude_patterns: List of message patterns to filter out (default: None)
         min_level: Minimum log level to display (default: inherit from global logger or INFO)
         enable_datadog: Enable Datadog handler (auto-detect from env if None)
-        set_as_global: Set this as cl's global logger (default: False)
+        set_as_global: Set this as crew_logger's global logger (default: False)
             Only set to True when configuring at entry points. Modules should leave as False.
 
     Returns:
@@ -990,7 +1006,7 @@ def get_colored_logger(  # noqa: C901
                 except (ImportError, AttributeError):
                     # stderr, not the logger: bootstrap code, see above.
                     sys.stderr.write(
-                        "[WARNING] Datadog handler not available. Install cl with Datadog support."
+                        "[WARNING] Datadog handler not available. Install crew-logger[datadog]."
                         + "\n"
                     )
 
@@ -1040,11 +1056,11 @@ def get_colored_logger(  # noqa: C901
         exclude_patterns=exclude_patterns,
     )
 
-    # Enable DEBUG output on underlying cl if min_level is DEBUG
+    # Enable DEBUG output on underlying crew_logger if min_level is DEBUG
     if min_level.upper() == "DEBUG":
         current_global.show_debugging = True
         colored.show_debugging = True
-        # Also lower the handler levels: cl filters each record against
+        # Also lower the handler levels: crew_logger filters each record against
         # ``handler.config.level``, so without this DEBUG never reaches a sink.
         if hasattr(current_global, "handlers"):
             for handler in current_global.handlers:
@@ -1070,7 +1086,7 @@ def set_domolibrary_logger(
 
     Args:
         logger: Existing ColoredLogger instance, or None to create a new one
-        set_as_global: Set this as cl's global logger (default: True)
+        set_as_global: Set this as crew_logger's global logger (default: True)
         **kwargs: Arguments to pass to get_colored_logger if creating a new instance
 
     Returns:
@@ -1105,13 +1121,14 @@ def set_domolibrary_logger(
 
 
 async def flush_logs() -> None:
-    """Write out every buffered log record now.
+    """Send every queued log record now.
 
-    ``cl`` buffers records (a batch of 100, or a 30 s timer), so a short script
-    that ends right after a route call exits before anything is printed, and
-    ``debug_api=True`` output never appears. ``async with`` on a ``DomoAuth``
-    calls this on exit; call it yourself at the end of a script that does not
-    use ``async with``::
+    crew_logger writes console and file lines before an awaited or ``*_sync``
+    log call returns. Handlers that do network I/O (Datadog and other cloud
+    sinks) queue records and send them at 100 entries, every 30 s, on
+    ``flush()``/``close()`` and at interpreter exit. This call sends them
+    without waiting. ``async with`` on a ``DomoAuth`` calls it on exit; a script
+    that does not use ``async with`` can call it at the end::
 
         set_domolibrary_logger(min_level="DEBUG")
         ...

@@ -9,8 +9,8 @@ The HTTP layer is an ``httpx.MockTransport``; log records are captured at
 
 import httpx
 import pytest
-from cl import CrewLogger
-from cl.client.enums import LogLevel
+from crew_logger import CrewLogger
+from crew_logger.client.enums import LogLevel
 
 import domolibrary.auth as dmda
 from domolibrary.auth import token as dmda_token

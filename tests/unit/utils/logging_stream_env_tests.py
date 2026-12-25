@@ -19,7 +19,10 @@ _SCRIPT = (
 def _run(env_value: str | None, tmp_path) -> subprocess.CompletedProcess:
     import os
 
-    env = {**os.environ, "CL_DEFAULT_LOG_PATH": str(tmp_path / "cl.log")}
+    env = {
+        **os.environ,
+        "CREW_LOGGER_DEFAULT_LOG_PATH": str(tmp_path / "crew_logger.log"),
+    }
     env.pop("DOMOLIBRARY_LOG_STREAM", None)
     if env_value is not None:
         env["DOMOLIBRARY_LOG_STREAM"] = env_value
@@ -76,7 +79,7 @@ def test_stderr_survives_set_domolibrary_logger_at_debug(tmp_path, kwargs):
 
     env = {
         **os.environ,
-        "CL_DEFAULT_LOG_PATH": str(tmp_path / "cl.log"),
+        "CREW_LOGGER_DEFAULT_LOG_PATH": str(tmp_path / "crew_logger.log"),
         "DOMOLIBRARY_LOG_STREAM": "stderr",
     }
     res = subprocess.run(

@@ -8,38 +8,41 @@ Workflows and semantic models.
 This is a community library. It is not an official Domo product, and it calls
 many APIs that Domo does not document.
 
+## Documentation
+
+The documentation is at [domolibrary.datacrew.space](https://domolibrary.datacrew.space):
+
+- [Home](https://domolibrary.datacrew.space/)
+- [Install](https://domolibrary.datacrew.space/getting-started/install/)
+- [Authenticating to Domo](https://domolibrary.datacrew.space/guides/authenticating-to-domo/)
+- [Changelog](https://domolibrary.datacrew.space/about/changelog/)
+- [Using an AI agent and reporting bugs](https://domolibrary.datacrew.space/guides/ai-agents/)
+
 ## 5.0.0 is a rewrite
 
-Version 5.0.0 is a rewrite with **breaking changes from 4.x**. Treat it as a new
-library that kept its name:
+Version 5.0.0 has **breaking changes from 4.x**. Treat it as a new library that
+kept its name:
 
-- Python 3.13 or newer is required (4.x supported older versions).
+- Python 3.13 or newer is required.
 - Module paths, class names and function signatures changed. For example, the
   auth classes now live in `domolibrary.auth`.
 - There is no compatibility layer for 4.x code.
 
-If your scripts depend on 4.x, keep them pinned below 5 until you have ported
-them.
+If your scripts depend on 4.x, keep them on `domolibrary<5` until you have ported
+them. The [changelog](https://domolibrary.datacrew.space/about/changelog/) says how to move.
 
 ## Install
 
-Python 3.13 or newer. Until the packages are on PyPI, install from GitHub with
-[uv](https://docs.astral.sh/uv/):
+Python 3.13 or newer. With [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv add "cl @ git+https://github.com/datacrew-space/crew-logger@85291f8713ac6881b35c950020ef504f276d28f7" \
-       "domolibrary @ git+https://github.com/datacrew-space/domolibrary"
+uv add domolibrary
 ```
 
-**`cl` on PyPI is an unrelated project.** The logger domolibrary needs is
-[crew-logger](https://github.com/datacrew-space/crew-logger), whose import and
-distribution name is `cl` at the commit pinned below. Always install it from
-GitHub, at that commit: later commits renamed the package to `crew_logger`, which
-this release does not import yet. With pip:
+With pip:
 
 ```bash
-pip install "cl @ git+https://github.com/datacrew-space/crew-logger@85291f8713ac6881b35c950020ef504f276d28f7"
-pip install "domolibrary @ git+https://github.com/datacrew-space/domolibrary"
+pip install domolibrary
 ```
 
 ## Quickstart
@@ -67,20 +70,25 @@ asyncio.run(main())
 `DomoTokenAuth` takes an access token from *Admin > Authentication > Access
 tokens*. `DomoFullAuth` (username and password), `DomoDeveloperAuth` (OAuth
 client credentials) and Jupyter workspace variants cover the other cases. See
-[Authenticating to Domo](apidocs/guides/authenticating-to-domo.md).
+[Authenticating to Domo](https://domolibrary.datacrew.space/guides/authenticating-to-domo/).
 
 Never put a token in code or commit it.
 
 ## Optional extras
 
+```bash
+uv add "domolibrary[analysis,mcp]"
+pip install "domolibrary[analysis,mcp]"
+```
+
 | Extra | Adds |
 |---|---|
-| `mcp` | A local [MCP server](apidocs/about/mcp-server.md) exposing a few Domo tools to AI apps |
+| `mcp` | A local [MCP server](https://domolibrary.datacrew.space/about/mcp-server/) exposing a few Domo tools to AI apps |
 | `analysis` | The script analyzer, which recommends Magic ETL steps for a Python script |
 
 ## Logging
 
-domolibrary logs through crew-logger. See [logging](docs/usage_guides/logging.md).
+domolibrary logs through crew-logger. See [logging](https://github.com/datacrew-space/domolibrary/blob/main/docs/usage_guides/logging.md).
 
 ## Development
 
@@ -94,7 +102,7 @@ uv run ruff format --check .
 ```
 
 Tests marked `integration` call a real Domo instance; see
-[tests/integration](tests/integration/README.md).
+[tests/integration](https://github.com/datacrew-space/domolibrary/blob/main/tests/integration/README.md).
 
 API reference docs are built from the source:
 
@@ -103,9 +111,9 @@ uv sync --group docs --extra mcp --extra analysis
 uv run mkdocs serve
 ```
 
-See also [CODING_STANDARDS.md](CODING_STANDARDS.md), [GLOSSARY.md](GLOSSARY.md)
-and [SECURITY.md](SECURITY.md).
+See also [CODING_STANDARDS.md](https://github.com/datacrew-space/domolibrary/blob/main/CODING_STANDARDS.md), [GLOSSARY.md](https://github.com/datacrew-space/domolibrary/blob/main/GLOSSARY.md)
+and [SECURITY.md](https://github.com/datacrew-space/domolibrary/blob/main/SECURITY.md).
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](https://github.com/datacrew-space/domolibrary/blob/main/LICENSE).

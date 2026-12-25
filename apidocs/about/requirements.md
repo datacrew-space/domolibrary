@@ -8,7 +8,7 @@ description: The Python version domolibrary needs and the main packages it insta
 ## Python 3.13 or newer
 
 domolibrary declares `requires-python = ">=3.13"`. Older versions are not
-supported, and the installer refuses them.
+supported. On an older Python, an unpinned install gets domolibrary 4.x instead.
 [Install](../getting-started/install.md) shows how uv fetches Python for you.
 
 ## Main runtime packages
@@ -19,7 +19,7 @@ supported, and the installer refuses them.
 | `pydantic` (2.0 or newer) | Validating and shaping data. |
 | `pandas` | Returning tabular data from DataSets. |
 | `python-dotenv` | Reading credentials from a `.env` file. |
-| `cl` (1.5.0 or newer) | [crew-logger](https://github.com/datacrew-space/crew-logger), installed from GitHub at a pinned commit. Not the PyPI project of the same name. |
+| `crew-logger` (1.7.0 or newer) | Logging. See [crew-logger](https://github.com/datacrew-space/crew-logger). |
 
 The full list is in `pyproject.toml`.
 

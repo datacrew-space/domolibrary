@@ -8,7 +8,7 @@ fake response secret must appear in none of them.
 
 import httpx
 import pytest
-from cl import CrewLogger
+from crew_logger import CrewLogger
 
 import domolibrary.auth as dmda
 from domolibrary.auth import token as dmda_token

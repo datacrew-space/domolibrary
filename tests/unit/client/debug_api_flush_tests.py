@@ -1,9 +1,8 @@
 """``debug_api=True`` output reaches the console in a short script (issue #1810).
 
-``cl`` buffers records (batch of 100, 30 s flush). A script that ends right
-after one route call never reaches either trigger, so the documented recipe
-printed nothing. The documented ``async with`` auth pattern now flushes on exit,
-and ``flush_logs()`` is the public call for scripts that do not use it.
+crew_logger writes console lines before the awaited log call returns, so the
+line is there as soon as the route call is. The documented ``async with`` auth
+pattern and ``flush_logs()`` still flush, for handlers that queue records.
 
 Every ``httpx`` client is a ``MockTransport`` and sockets are blocked, so no
 test here can reach a network.
@@ -68,12 +67,10 @@ async def _one_debug_call(auth: dmda_token.DomoTokenAuth) -> None:
 
 
 @pytest.mark.unit
-async def test_debug_api_line_is_buffered_until_flushed(debug_logging, capsys):
-    """Pins the cause: without a flush the line is not on the console yet."""
+async def test_debug_api_line_is_on_the_console_without_a_flush(debug_logging, capsys):
     await _one_debug_call(_auth())
 
-    assert MARKER not in capsys.readouterr().out
-    await flush_logs()
+    assert MARKER in capsys.readouterr().out
 
 
 @pytest.mark.unit

@@ -196,7 +196,7 @@ def _truncate_for_log(value: Any, max_len: int) -> Any:
 
 
 def _log_method_for_entry(http_method: str) -> str:
-    """Map request verb to cl ``LogEntry.method`` (HTTP verbs or COMMENT)."""
+    """Map request verb to crew_logger ``LogEntry.method`` (HTTP verbs or COMMENT)."""
     m = (http_method or "").upper()
     if m in ("GET", "POST", "PUT", "DELETE", "PATCH"):
         return m
@@ -263,7 +263,7 @@ async def _log_get_data_unsuccessful(
     result: rgd.ResponseGetData,
     request_metadata: rgd.RequestMetadata,
 ) -> None:
-    """Log ERROR when HTTP response is not successful (``http_details`` sanitized by cl).
+    """Log ERROR when HTTP response is not successful (``http_details`` sanitized by crew_logger).
 
     Logs at DEBUG instead when the status was declared with ``expected_statuses``.
     """

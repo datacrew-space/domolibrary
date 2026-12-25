@@ -83,7 +83,7 @@ class DomoAuth(ABC):
 
     @staticmethod
     async def _flush_logs_on_exit(*, body_raised: bool) -> None:
-        """Flush buffered log records so a script ending here keeps them (#1810).
+        """Send queued log records before a script ending here exits (#1810).
 
         On a clean exit a flush failure propagates. When the ``async with`` body
         already raised, a log destination that cannot be written is reported on
@@ -93,7 +93,7 @@ class DomoAuth(ABC):
         if not body_raised:
             await flush_logs()
             return
-        # cl reports per-handler failures itself. What can still escape is an
+        # crew_logger reports per-handler failures itself. What can still escape is an
         # unwritable destination, including a bad DOMOLIBRARY_LOG_STREAM.
         try:
             await flush_logs()

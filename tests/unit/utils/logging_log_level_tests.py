@@ -49,7 +49,7 @@ class TestLogLevelControl:
 
     async def test_log_level_extracted_from_context_enum(self, logger, original_level):
         """Test that log_level is extracted from context when provided as LogLevel enum."""
-        from cl.client.enums import LogLevel
+        from crew_logger.client.enums import LogLevel
 
         @log_call(level_name="test")
         async def test_function(context: RouteContext | None = None):

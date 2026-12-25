@@ -1,9 +1,14 @@
 """ColoredLogger *_sync methods: level filtering and exclusion apply like the async ones."""
 
-import cl.logger as cl_logger_module
+import crew_logger.logger as crew_logger_module
 import pytest
 
-from domolibrary.utils.logging.colored_logger import ColoredLogger, get_colored_logger
+from domolibrary.utils.logging.colored_logger import (
+    ColoredLogger,
+    get_colored_logger,
+    log_call,
+)
+from domolibrary.utils.logging.expected_status import expected_statuses
 
 
 @pytest.fixture
@@ -11,15 +16,15 @@ def log_path(tmp_path, monkeypatch):
     # A real crew-logger writing to a real file; DEFAULT_LOG_PATH is read at import
     # time, so patch the module attribute rather than the environment.
     path = tmp_path / "domolibrary-sync.log"
-    monkeypatch.setattr(cl_logger_module, "DEFAULT_LOG_PATH", str(path))
-    monkeypatch.setattr(cl_logger_module, "_global_logger", None)
+    monkeypatch.setattr(crew_logger_module, "DEFAULT_LOG_PATH", str(path))
+    monkeypatch.setattr(crew_logger_module, "_global_logger", None)
     return path
 
 
 @pytest.fixture
 def file_logger(log_path):
     return ColoredLogger(
-        cl_logger_module.get_logger("domolibrary_sync_tests"), min_level="DEBUG"
+        crew_logger_module.get_logger("domolibrary_sync_tests"), min_level="DEBUG"
     )
 
 
@@ -52,7 +57,7 @@ async def test_exception_sync_inside_a_loop_records_the_exception(
     assert "boom-from-domolibrary" in _text(log_path)
 
 
-def test_sync_method_below_min_level_is_dropped_before_reaching_cl():
+def test_sync_method_below_min_level_is_dropped_before_reaching_crew_logger():
     # Below the threshold nothing is forwarded, so this passes even on a
     # crew-logger without the sync API: it proves the wrapper filters first.
     quiet = ColoredLogger(get_colored_logger()._logger, min_level="ERROR")
@@ -76,3 +81,36 @@ def test_sync_method_honours_exclude_patterns():
 def test_every_async_level_has_an_explicit_sync_twin(name):
     # Defined on the class itself, not resolved through __getattr__.
     assert f"{name}_sync" in vars(ColoredLogger)
+
+
+def test_log_call_on_a_sync_function_accepts_a_colored_logger(file_logger, log_path):
+    # crew_logger calls ``log_sync`` with ``color`` and ``level_name`` keywords.
+    @log_call(logger=file_logger, level_name="probe")
+    def decorated_sync_probe():
+        return 1
+
+    assert decorated_sync_probe() == 1
+    assert "decorated_sync_probe" in _text(log_path)
+
+
+class _StatusError(Exception):
+    def __init__(self, status):
+        super().__init__(f"status {status}")
+        self.status = status
+
+
+@pytest.mark.parametrize(("status", "logged"), [(404, False), (500, True)])
+async def test_sync_log_call_demotes_expected_statuses(log_path, status, logged):
+    @log_call()
+    def failing_sync_probe():
+        raise _StatusError(status)
+
+    @expected_statuses(404)
+    async def route():
+        failing_sync_probe()
+
+    with pytest.raises(_StatusError):
+        await route()
+
+    # The default handlers are at INFO, so a record demoted to DEBUG is not written.
+    assert ("failing_sync_probe" in _text(log_path)) is logged

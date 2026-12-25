@@ -14,8 +14,8 @@ import uuid
 
 import pandas as pd
 import pytest
-from cl import CrewLogger
-from cl.client.enums import LogLevel
+from crew_logger import CrewLogger
+from crew_logger.client.enums import LogLevel
 
 from domolibrary.classes.DomoDataset.core import DomoDataset
 from domolibrary.routes import dataset as dataset_routes

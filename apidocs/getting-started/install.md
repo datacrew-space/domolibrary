@@ -25,31 +25,21 @@ uv --version
 
 ## Install the package
 
-domolibrary 5 is not on PyPI yet, so you install it from GitHub:
-
 ```bash
 mkdir my-domo-scripts
 cd my-domo-scripts
 uv init --python 3.13
-uv add "cl @ git+https://github.com/datacrew-space/crew-logger@85291f8713ac6881b35c950020ef504f276d28f7" \
-       "domolibrary @ git+https://github.com/datacrew-space/domolibrary"
+uv add domolibrary
 ```
 
-On Windows PowerShell, put the `uv add` command on one line.
-
-!!! warning "There is a different `cl` on PyPI"
-    The name `cl` on PyPI belongs to an unrelated project. The logger
-    domolibrary needs is
-    [crew-logger](https://github.com/datacrew-space/crew-logger). Install it from
-    GitHub as above, at the commit shown: later commits renamed the package to
-    `crew_logger`, which this release does not import yet.
+With pip, inside a Python 3.13 virtual environment: `pip install domolibrary`.
 
 ## Optional extras
 
 `analysis` is for the script analyzer and `mcp` for the MCP server:
 
 ```bash
-uv add "domolibrary[analysis,mcp] @ git+https://github.com/datacrew-space/domolibrary"
+uv add "domolibrary[analysis,mcp]"
 ```
 
 ## Check it
@@ -64,7 +54,7 @@ You should see a version number such as `5.0.0`.
 
 | What you see | Likely cause | Fix |
 |---|---|---|
-| `ImportError` mentioning `cl` | The unrelated `cl` from PyPI got installed | `uv remove cl`, then run the `uv add` command above again |
+| The version number starts with `4.` | Your Python or your project allows Python older than 3.13, so an older release was chosen | Set `requires-python = ">=3.13"` in `pyproject.toml`, run `uv python pin 3.13`, then `uv add "domolibrary>=5"` |
 | "requirements are unsatisfiable", or `requires a different Python` | Your project allows Python older than 3.13 | Set `requires-python = ">=3.13"` in `pyproject.toml`, run `uv python pin 3.13`, then `uv sync` |
 
 ## Next
